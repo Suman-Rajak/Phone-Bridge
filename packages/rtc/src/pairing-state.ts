@@ -15,6 +15,9 @@ export type PairingSnapshot = {
   url: string | null;
   sas: string | null;
   failure: PairingFailure | null;
+  cameraLocked?: boolean;
+  /** Resolution divisor the phone currently applies to its shared camera. */
+  cameraScale?: number;
   cameraStream?: MediaStream;
   diagnostics: Diagnostics;
 };

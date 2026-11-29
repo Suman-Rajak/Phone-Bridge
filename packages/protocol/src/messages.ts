@@ -127,6 +127,10 @@ export const messageSchemas = {
   "ink.end": envelope.extend({ type: z.literal("ink.end"), ...stroke }),
   "ink.undo": envelope.extend({ type: z.literal("ink.undo") }),
   "ink.clear": envelope.extend({ type: z.literal("ink.clear") }),
+  "doccam.lock": envelope.extend({
+    type: z.literal("doccam.lock"),
+    locked: z.boolean(),
+  }),
   "doccam.state": envelope.extend({
     type: z.literal("doccam.state"),
     active: z.boolean(),
@@ -173,6 +177,7 @@ const phoneMessages = new Set<Message["type"]>([
   "ink.end",
   "ink.undo",
   "ink.clear",
+  "doccam.lock",
   "doccam.state",
 ]);
 

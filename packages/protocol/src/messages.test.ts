@@ -131,6 +131,11 @@ const samples = {
   },
   "ink.undo": { from: phone, valid: {}, invalid: { steps: 3 } },
   "ink.clear": { from: phone, valid: {}, invalid: { all: true } },
+  "doccam.lock": {
+    from: phone,
+    valid: { locked: true },
+    invalid: { locked: "true" },
+  },
   "doccam.state": {
     from: phone,
     valid: { active: true, facingMode: "environment" },

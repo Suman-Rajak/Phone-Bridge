@@ -26,6 +26,7 @@ import {
 import { initialPairing } from "./pairing-state.ts";
 import type { PairingFailure, PairingSnapshot } from "./pairing-state.ts";
 import { sendBulk } from "./bulk-transfer.ts";
+import { adaptSenderQuality } from "./adaptive-quality.ts";
 
 export type TransferMessage = Extract<
   Message,
@@ -38,6 +39,7 @@ export type TransferMessage = Extract<
       | "file.reject"
       | "file.done"
       | "file.cancel"
+      | "doccam.lock"
       | "clip.text";
   }
 >;
@@ -50,11 +52,33 @@ type TransferObserver = {
   bulk?(chunk: BulkChunk): void;
 };
 
+/** Phone-to-laptop presenter commands on the ordered control channel. */
+export type PresenterMessage = Extract<
+  Message,
+  {
+    type:
+      | "slide.next"
+      | "slide.prev"
+      | "slide.goto"
+      | "laser.set"
+      | "pointer.recenter";
+  }
+>;
+/** One orientation sample on the unreliable `rt` channel. */
+export type PointerSample = Extract<Message, { type: "pointer.sample" }>;
+type PresenterObserver = {
+  control?(message: PresenterMessage): void;
+  /** `latencyMs` is clock-synced one-way delay, or null before clock sync. */
+  sample?(message: PointerSample, latencyMs: number | null): void;
+};
+
 type PairingOptions = {
   role: SignalRole;
   signaling: URL;
   siteOrigin: string;
   publish(snapshot: PairingSnapshot): void;
+  /** Development hook that receives the active camera sender, then null on release. */
+  onCameraSender?(sender: RTCRtpSender | null): void;
 };
 
 const stallMs = 5_000;
@@ -80,6 +104,7 @@ export class PairingSession {
   private readonly abort = new AbortController();
   private readonly channels = new Map<ChannelName, RTCDataChannel>();
   private readonly transferObservers = new Set<TransferObserver>();
+  private readonly presenterObservers = new Set<PresenterObserver>();
   private statsTimer: ReturnType<typeof setInterval> | undefined;
   private clockTimer: ReturnType<typeof setInterval> | undefined;
   private restartTimer: ReturnType<typeof setTimeout> | undefined;
@@ -134,7 +159,7 @@ export class PairingSession {
             !stream.getVideoTracks().length &&
             this.state.cameraStream === stream
           )
-            this.publish({ cameraStream: undefined });
+            this.publish({ cameraStream: undefined, cameraLocked: false });
         };
       };
       peer.ondatachannel = ({ channel }) => this.registerChannel(channel);
@@ -195,6 +220,7 @@ export class PairingSession {
     this.peer?.close();
     this.pendingPings.clear();
     this.transferObservers.clear();
+    this.presenterObservers.clear();
   }
 
   /** Share video on the pinned phone connection until the caller releases it. */
@@ -211,7 +237,14 @@ export class PairingSession {
     )
       throw new Error("Reconnect in a browser with video sharing support.");
     const sender = peer.addTrack(track, stream);
+    const stopQuality = adaptSenderQuality(sender, (cameraScale) =>
+      this.publish({ cameraScale }),
+    );
+    this.options.onCameraSender?.(sender);
     return () => {
+      stopQuality();
+      this.options.onCameraSender?.(null);
+      this.publish({ cameraScale: undefined });
       if (!this.closed) peer.removeTrack(sender);
     };
   }
@@ -231,6 +264,44 @@ export class PairingSession {
       throw new Error("The transfer connection closed.");
     }
     this.sendControl(payload);
+  }
+
+  /** Observe presenter commands and pointer samples after wire validation. */
+  observePresenter(observer: PresenterObserver): () => void {
+    this.presenterObservers.add(observer);
+    return () => this.presenterObservers.delete(observer);
+  }
+
+  /** Send one presenter command over the ordered control channel. */
+  sendPresenter(payload: ControlPayload<PresenterMessage>): void {
+    if (
+      this.state.phase !== "connected" ||
+      this.channels.get("control")?.readyState !== "open"
+    ) {
+      throw new Error("The presenter connection closed.");
+    }
+    this.sendControl(payload);
+  }
+
+  /**
+   * Send a pointer sample on the unreliable, unordered `rt` channel only.
+   * Returns false when the sample was dropped; a later sample supersedes it.
+   */
+  sendPointerSample(payload: ControlPayload<PointerSample>): boolean {
+    const channel = this.channels.get("rt");
+    if (this.state.phase !== "connected" || channel?.readyState !== "open")
+      return false;
+    // Never queue stale positions behind a congested link.
+    if (channel.bufferedAmount > 4096) return false;
+    channel.send(
+      JSON.stringify({
+        v: protocolVersion,
+        id: crypto.randomUUID(),
+        t: performance.now(),
+        ...payload,
+      }),
+    );
+    return true;
   }
 
   /** Stream blob bytes over the reliable bulk channel. */
@@ -459,6 +530,10 @@ export class PairingSession {
       channel.onmessage = ({ data }) => {
         if (typeof data === "string") this.handleControl(data);
       };
+    if (name === "rt")
+      channel.onmessage = ({ data }) => {
+        if (typeof data === "string") this.handleRealtime(data);
+      };
     this.updateConnection();
   }
 
@@ -533,7 +608,8 @@ export class PairingSession {
       | ControlPayload<
           Extract<Message, { type: "hello" | "ping" | "pong" | "error" }>
         >
-      | ControlPayload<TransferMessage>,
+      | ControlPayload<TransferMessage>
+      | ControlPayload<PresenterMessage>,
     t = performance.now(),
   ): void {
     const channel = this.channels.get("control");
@@ -561,6 +637,22 @@ export class PairingSession {
     }
   }
 
+  private handleRealtime(raw: string): void {
+    const arrival = performance.now();
+    const received = decodeMessage(raw, {
+      channel: "rt",
+      from: this.options.role === "host" ? "phone" : "laptop",
+    });
+    if (!received.ok || received.message.type !== "pointer.sample") return;
+    const message = received.message;
+    // The sample time is on the phone clock; the offset maps it onto ours.
+    const latencyMs = this.clock
+      ? arrival - (message.t - this.clock.offsetMs)
+      : null;
+    for (const observer of this.presenterObservers)
+      observer.sample?.(message, latencyMs);
+  }
+
   private handleControl(raw: string): void {
     const arrival = performance.now();
     const received = decodeMessage(raw, {
@@ -576,6 +668,17 @@ export class PairingSession {
     }
     const message = received.message;
     switch (message.type) {
+      case "doccam.lock":
+        this.publish({ cameraLocked: message.locked });
+        return;
+      case "slide.next":
+      case "slide.prev":
+      case "slide.goto":
+      case "laser.set":
+      case "pointer.recenter":
+        for (const observer of this.presenterObservers)
+          observer.control?.(message);
+        return;
       case "scan.meta":
       case "scan.retake":
       case "file.offer":
