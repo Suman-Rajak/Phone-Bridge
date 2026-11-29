@@ -17,13 +17,15 @@
     "data:smartdoc": "node scripts/download-smartdoc.ts",
     "bench:vision": "node bench/vision/run.ts",
     "bench:rt": "node bench/rt/run.ts",
-    "evidence": "node scripts/evidence.ts"
+    "evidence": "node scripts/evidence.ts",
+    "assets:demo": "node scripts/make-demo-assets.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
     "@types/node": "24.19.3",
     "eslint": "10.15.0",
+    "pdf-lib": "1.17.1",
     "prettier": "3.10.1",
     "typescript": "5.9.3",
     "vite": "8.3.8",

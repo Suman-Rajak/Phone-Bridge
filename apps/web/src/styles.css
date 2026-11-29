@@ -129,14 +129,17 @@
   .ui-button[data-variant="primary"] {
     @apply bg-accent text-on-accent;
   }
-  .ui-button[data-variant="primary"]:hover:enabled {
+  .ui-button[data-variant="primary"]:hover:enabled,
+  a.ui-button[data-variant="primary"]:hover {
     background: color-mix(in srgb, var(--pb-accent), var(--pb-canvas) 12%);
   }
   .ui-button[data-variant="secondary"] {
     @apply border-line bg-surface text-ink;
   }
   .ui-button[data-variant="secondary"]:hover:enabled,
-  .ui-button[data-variant="ghost"]:hover:enabled {
+  .ui-button[data-variant="ghost"]:hover:enabled,
+  a.ui-button[data-variant="secondary"]:hover,
+  a.ui-button[data-variant="ghost"]:hover {
     @apply bg-subtle;
   }
   .ui-card {
@@ -313,8 +316,11 @@
 .pairing-link img {
   @apply rounded-panel border border-line;
 }
-.pairing-link > svg {
-  @apply size-16;
+.qr-placeholder {
+  @apply grid size-64 place-items-center rounded-panel border border-line bg-accent-soft text-accent-ink;
+}
+.qr-placeholder svg {
+  @apply size-14;
 }
 .verification-code {
   @apply grid justify-items-center gap-4 text-center;
@@ -551,7 +557,7 @@
   @apply size-4 rounded-full border-2 border-on-accent bg-accent shadow-panel;
 }
 .mode-bar {
-  @apply sticky bottom-0 mx-auto grid w-full max-w-xl grid-cols-5 gap-1 border-t border-line bg-surface px-2 pt-2;
+  @apply sticky bottom-0 mx-auto grid w-full max-w-xl grid-cols-4 gap-1 border-t border-line bg-surface px-2 pt-2;
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 .mode-bar .mode-button {
@@ -619,7 +625,7 @@
 .live-heading {
   @apply flex flex-wrap items-center gap-3;
 }
-.live-heading button {
+.live-heading > button:first-of-type {
   @apply ml-auto;
 }
 
@@ -635,13 +641,17 @@
 .presenter-heading {
   @apply flex items-center justify-between gap-3;
 }
+/* A quiet letterbox in the page; black only for the full-screen audience view. */
 .presenter-stage {
-  @apply relative grid aspect-video max-h-[70dvh] w-full place-items-center overflow-hidden rounded-control bg-black;
+  @apply relative grid aspect-video max-h-[70dvh] w-full place-items-center overflow-hidden rounded-control bg-subtle;
 }
 .presenter-stage:fullscreen {
-  @apply aspect-auto h-dvh max-h-none w-screen rounded-none;
+  @apply aspect-auto h-dvh max-h-none w-screen rounded-none bg-black;
 }
 .presenter-stage .spinner {
+  @apply text-muted;
+}
+.presenter-stage:fullscreen .spinner {
   @apply text-white;
 }
 .slide-frame {
@@ -707,4 +717,232 @@ img.clipboard-thumbnail,
 }
 .clipboard-image .clipboard-received {
   @apply w-full;
+}
+
+/* Laptop home: one centred QR card, the promise and a live status. */
+.laptop-main[data-home="true"] {
+  @apply max-w-3xl justify-items-center gap-6 text-center lg:pt-14;
+  grid-template-columns: minmax(0, 1fr);
+}
+.laptop-main[data-home="true"] .intro {
+  @apply content-center justify-items-center gap-2;
+}
+.laptop-main[data-home="true"] .intro h1 {
+  @apply text-heading;
+}
+.laptop-main[data-home="true"] .pairing-card {
+  @apply w-full max-w-lg gap-4 px-8 py-8;
+  grid-column: auto;
+  grid-row: auto;
+}
+.laptop-main[data-home="true"] .pairing-link img,
+.laptop-main[data-home="true"] .qr-placeholder {
+  @apply size-72;
+}
+/* Before the room exists: the code and its link caption (gap + one line). */
+.laptop-main[data-home="true"] .pairing-illustration {
+  @apply mb-7 size-72;
+}
+.laptop-main[data-home="true"] .pairing-card h2 {
+  @apply text-2xl text-balance;
+}
+.laptop-main[data-home="true"] .pairing-steps {
+  @apply w-full justify-items-center;
+}
+.laptop-main[data-home="true"] .pairing-steps ol {
+  @apply w-full text-left sm:grid-cols-3 sm:gap-6 sm:text-center;
+}
+@media (min-width: 40rem) {
+  .laptop-main[data-home="true"] .pairing-steps li {
+    @apply flex-col items-center gap-2;
+  }
+}
+.pairing-live {
+  @apply inline-flex items-center gap-2 text-sm text-muted;
+}
+.live-dot {
+  @apply size-2.5 rounded-full bg-accent;
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+/* Connect moment: the card morphs (View Transitions) and a check pops in. */
+.pairing-card {
+  view-transition-name: pairing-card;
+}
+.phone-workspace,
+.scan-workspace,
+.present-workspace {
+  view-transition-name: phone-card;
+}
+::view-transition-group(pairing-card),
+::view-transition-group(phone-card) {
+  animation-duration: 600ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.connected-card {
+  @apply grid justify-items-center gap-4;
+}
+.connected-card h2 {
+  @apply flex items-center gap-2 text-xl font-semibold tracking-tight;
+}
+.connected-card .verification-code > .icon-tile {
+  @apply hidden;
+}
+.connected-mark {
+  @apply grid size-8 shrink-0 place-items-center rounded-full bg-accent text-on-accent;
+  animation: connected-pop 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.connected-mark svg {
+  @apply size-5;
+}
+.connected-banner {
+  @apply flex items-center gap-3 rounded-control border border-line bg-accent-soft px-4 py-3 font-medium text-accent-ink;
+  animation: connected-pop 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes connected-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot,
+  .connected-mark,
+  .connected-banner {
+    animation: none;
+  }
+}
+
+/* Before/after: camera with the tracked outline beside the flattened page. */
+.live-raw,
+.live-flat {
+  @apply relative min-w-0;
+}
+.live-feed[data-compare="true"] {
+  @apply items-center gap-0.5;
+}
+.live-feed[data-compare="true"] > * {
+  grid-area: auto;
+}
+.live-feed[data-compare="true"] video,
+.live-feed[data-compare="true"] canvas {
+  @apply rounded-none;
+}
+.live-page canvas.live-outline {
+  @apply pointer-events-none absolute inset-0 size-full rounded-none;
+  color: var(--color-camera-locked);
+}
+.live-tag {
+  @apply absolute top-2 left-2 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white;
+}
+.live-split {
+  @apply grid gap-1 text-sm font-medium;
+}
+.live-split input {
+  @apply min-h-touch w-full accent-accent;
+}
+.live-heading button[aria-pressed="true"] {
+  @apply border-accent bg-accent-soft text-accent-ink;
+}
+
+/* Laptop home: the 60-second demo and a quiet footer under the QR code. */
+.demo-tour {
+  @apply grid w-full gap-6 border-t border-line pt-10;
+}
+.demo-tour-intro {
+  @apply grid justify-items-center gap-1;
+}
+.demo-tour h2 {
+  @apply text-lg font-semibold tracking-tight;
+}
+.demo-tour ol {
+  @apply grid gap-3 text-left sm:grid-cols-2;
+}
+.demo-tour li {
+  @apply grid grid-cols-[auto_1fr] content-start gap-x-4 gap-y-1 rounded-panel border border-line bg-surface p-5;
+}
+.demo-tour li .icon-tile {
+  grid-row: span 2;
+}
+.demo-downloads {
+  @apply flex flex-wrap justify-center gap-3;
+}
+.demo-downloads .muted {
+  @apply text-xs;
+}
+.home-footer {
+  @apply grid w-full justify-items-center gap-3 border-t border-line pt-6 pb-4 text-sm text-muted;
+}
+.home-footer p {
+  @apply max-w-lg text-balance;
+}
+.home-footer p svg {
+  @apply mr-1.5 inline-block size-4 align-[-0.15em] text-accent-ink;
+}
+.home-footer a {
+  @apply inline-flex min-h-touch items-center font-medium text-accent-ink underline underline-offset-4;
+}
+
+/* After pairing: the checklist ticks itself off as each step happens. */
+.demo-checklist {
+  @apply grid min-w-0 gap-3 p-4;
+}
+.demo-checklist-heading {
+  @apply flex items-baseline justify-between gap-3;
+}
+.demo-checklist h2 {
+  @apply text-xl font-semibold tracking-tight;
+}
+.demo-checklist ol {
+  @apply grid gap-2;
+}
+.demo-checklist li {
+  @apply flex items-start gap-3;
+}
+.demo-checklist li[data-done="true"] .step-title {
+  @apply text-muted line-through decoration-line;
+}
+.demo-check {
+  @apply mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 border-line text-on-accent;
+  transition:
+    background-color var(--pb-motion),
+    border-color var(--pb-motion);
+}
+.demo-checklist li[aria-current="step"] .demo-check {
+  @apply border-accent;
+}
+.demo-checklist li[data-done="true"] .demo-check {
+  @apply border-accent bg-accent;
+}
+.demo-check svg {
+  @apply size-3;
+  stroke-width: 3;
+}
+.demo-checklist .demo-downloads {
+  @apply justify-start;
+}
+.demo-checklist > .ui-button[data-variant="ghost"] {
+  @apply -ml-2 justify-self-start text-muted;
+}
+.demo-link {
+  @apply inline-flex min-h-touch items-center gap-2 justify-self-start text-sm font-medium text-accent-ink underline underline-offset-4;
+}
+.demo-link svg {
+  @apply size-4;
+}
+.phone-workspace[data-failed="true"] {
+  @apply min-h-0 flex-none;
 }

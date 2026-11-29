@@ -3,7 +3,6 @@ import {
   Clipboard,
   Laptop,
   Link2,
-  PenLine,
   Presentation,
   QrCode,
   ScanLine,
@@ -13,6 +12,8 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import type { PairingSnapshot } from "@phonebridge/rtc";
 import type { RetakeRequest } from "./scanner/scan-transfer";
 import {
+  ConnectedBanner,
+  ConnectedCard,
   PairingCode,
   PairingError,
   PairingStatus,
@@ -21,6 +22,7 @@ import {
 } from "./pairing";
 import { Brand, Button, Card, EmptyState, Spinner } from "./ui/primitives";
 import { PresentCard } from "./present/present-card";
+import { DemoChecklist, DemoTour, useDemoProgress } from "./demo/demo-tour";
 
 const LiveCamera = lazy(() => import("./live/live-camera"));
 const LivePage = lazy(() => import("./live/live-page"));
@@ -70,6 +72,11 @@ export function LaptopShell() {
   useEffect(() => {
     if (connected) setHasTray(true);
   }, [connected]);
+  const demo = useDemoProgress(session, {
+    connected,
+    live: Boolean(cameraStream),
+    presenting: Boolean(deck),
+  });
 
   return (
     <div className="app-shell">
@@ -77,6 +84,7 @@ export function LaptopShell() {
       <main
         className="laptop-main"
         data-connected={connected}
+        data-home={!connected && !hasTray}
         data-live={Boolean(cameraStream) && !deck}
         data-presenting={Boolean(deck)}
       >
@@ -98,11 +106,11 @@ export function LaptopShell() {
           )}
         </div>
         <div className="laptop-side">
-          <Card className="pairing-card">
+          <Card className="pairing-card" data-phase={phase}>
             {failure ? (
               <PairingError failure={failure} reconnect={reconnect} />
             ) : connected && sas ? (
-              <VerificationCode sas={sas} />
+              <ConnectedCard peerName={snapshot.peerName} sas={sas} />
             ) : (
               <>
                 {url && phase === "waiting" ? (
@@ -112,17 +120,21 @@ export function LaptopShell() {
                     <QrCode />
                   </div>
                 )}
-                <h2>Pair with a QR code</h2>
-                <p className="muted">
+                <h2>Scan with your phone camera. No app needed.</h2>
+                <p className="pairing-live" role="status">
+                  <span className="live-dot" aria-hidden="true" />
                   {phase === "connecting"
                     ? "Connecting to your phone…"
                     : url
-                      ? "Scan with your phone’s camera."
+                      ? "Waiting for your phone"
                       : "Preparing your pairing code…"}
                 </p>
               </>
             )}
           </Card>
+          {(connected || hasTray) && (
+            <DemoChecklist progress={demo} openSlides={setDeck} />
+          )}
           {(connected || hasTray) && (
             <Suspense fallback={<Spinner label="Loading clipboard" />}>
               <ClipboardPanel
@@ -181,6 +193,7 @@ export function LaptopShell() {
             </ol>
           </section>
         )}
+        {!connected && !hasTray && <DemoTour />}
       </main>
     </div>
   );
@@ -209,13 +222,6 @@ const modes = [
     text: "Connect to your laptop to control slides.",
   },
   {
-    id: "draw",
-    label: "Draw",
-    title: "Drawing tablet",
-    icon: PenLine,
-    text: "Connect to your laptop to draw.",
-  },
-  {
     id: "clipboard",
     label: "Clipboard",
     title: "Clipboard",
@@ -223,6 +229,7 @@ const modes = [
     text: "Connect to your laptop to share text and files.",
   },
 ] as const;
+const clipboardMode = modes.find(({ id }) => id === "clipboard")!;
 
 export function PhoneShell({ room }: { room: string }) {
   const [mode, setMode] = useState<(typeof modes)[number]>(modes[0]);
@@ -251,7 +258,11 @@ export function PhoneShell({ room }: { room: string }) {
     <div className="app-shell phone-shell">
       <AppHeader snapshot={snapshot} />
       <main className="phone-main">
-        <h1>{mode.title}</h1>
+        {/* Without a connection the tools cannot work, so drop them. */}
+        <h1>{failure ? "Not connected" : mode.title}</h1>
+        {phase === "connected" && (
+          <ConnectedBanner peerName={snapshot.peerName} />
+        )}
         {session && (
           <Suspense
             fallback={
@@ -264,7 +275,7 @@ export function PhoneShell({ room }: { room: string }) {
               session={phase === "connected" ? session : null}
               role="phone"
               visible={mode.id === "clipboard"}
-              showClipboard={() => setMode(modes[4])}
+              showClipboard={() => setMode(clipboardMode)}
             />
           </Suspense>
         )}
@@ -277,11 +288,12 @@ export function PhoneShell({ room }: { room: string }) {
             <FilePanel
               session={phase === "connected" ? session : null}
               visible={mode.id === "clipboard"}
-              showFiles={() => setMode(modes[4])}
+              showFiles={() => setMode(clipboardMode)}
             />
           </Suspense>
         )}
         <Card
+          data-failed={Boolean(failure)}
           className={
             showScanner || mode.id === "live"
               ? "scan-workspace"
@@ -327,7 +339,12 @@ export function PhoneShell({ room }: { room: string }) {
           )}
         </Card>
       </main>
-      <div className="mode-bar" role="group" aria-label="Phone tools">
+      <div
+        className="mode-bar"
+        role="group"
+        aria-label="Phone tools"
+        hidden={Boolean(failure)}
+      >
         {modes.map((item) => (
           <Button
             key={item.id}
