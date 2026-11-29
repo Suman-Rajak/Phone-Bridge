@@ -61,3 +61,7 @@
 - Reproduction — Run the complete Edge browser suite with four workers and again with two. One receiver reached 96.4 MB at 1.62 MB/s. The other reached 100 MB at 1.67 MB/s while verification was still pending.
 - Cause — The download assertion allowed only 60 seconds for both transport and final verification. At those rates transfer alone takes about 60 seconds.
 - Fix — Allow 90 seconds per direction and four minutes for the two-way flow. Continue verifying both downloaded hashes, file sizes, cancellation, and the measured throughput. [PR #16](https://github.com/Suman-Rajak/Phone-Bridge/pull/16)
+
+## T03 · Official SmartDoc sample could not be scored
+
+Running `pnpm bench:vision` on the checksum-verified archive failed to find background00/datasheet001.mp4. The XML names the original MP4 clips and the archive ships their AVI equivalents. The reader now prefers the exact path and falls back to a unique AVI in the matching background. The regression test failed on the original lookup and passed after the fix. [Benchmark tests](../../bench/vision/benchmark.test.ts)
