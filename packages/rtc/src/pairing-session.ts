@@ -1,6 +1,7 @@
 import {
   decodeMessage,
   decodeChunk,
+  deviceLabelSchema,
   decodeSignalServer,
   deriveSas,
   normalizeFingerprint,
@@ -77,6 +78,8 @@ type PairingOptions = {
   signaling: URL;
   siteOrigin: string;
   publish(snapshot: PairingSnapshot): void;
+  /** A short label for this device, sent to the peer in `hello`. */
+  deviceName?: string;
   /** Development hook that receives the active camera sender, then null on release. */
   onCameraSender?(sender: RTCRtpSender | null): void;
 };
@@ -141,6 +144,13 @@ export class PairingSession {
         }
       }
 
+      // The QR code needs both a room and the local fingerprint. Ask for the
+      // room first so the request is in flight while WebRTC starts up, which
+      // can hold the main thread for a while on a cold browser.
+      const roomRequest =
+        this.options.role === "host" ? this.createRoom() : undefined;
+      // Handled below; this only stops an early setup error leaving it unhandled.
+      roomRequest?.catch(() => undefined);
       const peer = new RTCPeerConnection({ iceServers });
       this.peer = peer;
       peer.onicecandidate = ({ candidate }) => {
@@ -188,16 +198,7 @@ export class PairingSession {
         const fingerprint = readDtlsFingerprint(
           peer.localDescription?.sdp ?? "",
         );
-        const response = await fetch(
-          new URL("/rooms", this.options.signaling),
-          {
-            method: "POST",
-            signal: this.abort.signal,
-          },
-        );
-        if (!response.ok) throw new Error("Room creation failed");
-        const payload = (await response.json()) as { room?: unknown };
-        room = roomTokenSchema.parse(payload.room);
+        room = await roomRequest;
         if (this.closed) return;
         const pairingUrl = new URL("/p/" + room, this.options.siteOrigin);
         pairingUrl.hash = "fp=" + fingerprint;
@@ -207,6 +208,16 @@ export class PairingSession {
     } catch (error) {
       this.handleFailure(error);
     }
+  }
+
+  private async createRoom(): Promise<string> {
+    const response = await fetch(new URL("/rooms", this.options.signaling), {
+      method: "POST",
+      signal: this.abort.signal,
+    });
+    if (!response.ok) throw new Error("Room creation failed");
+    const payload = (await response.json()) as { room?: unknown };
+    return roomTokenSchema.parse(payload.room);
   }
 
   close(): void {
@@ -558,6 +569,10 @@ export class PairingSession {
       type: "hello",
       device: this.options.role === "host" ? "laptop" : "phone",
       caps: [],
+      ...(this.options.deviceName &&
+      deviceLabelSchema.safeParse(this.options.deviceName).success
+        ? { name: this.options.deviceName }
+        : {}),
     });
     this.syncClock();
     this.clockTimer ??= setInterval(() => this.syncClock(), clockIntervalMs);
@@ -668,6 +683,9 @@ export class PairingSession {
     }
     const message = received.message;
     switch (message.type) {
+      case "hello":
+        if (message.name) this.publish({ peerName: message.name });
+        return;
       case "doccam.lock":
         this.publish({ cameraLocked: message.locked });
         return;

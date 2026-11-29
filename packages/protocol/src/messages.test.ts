@@ -19,8 +19,8 @@ const laptop = "laptop";
 const samples = {
   hello: {
     from: phone,
-    valid: { device: phone, caps: ["camera"] },
-    invalid: { caps: [true] },
+    valid: { device: phone, caps: ["camera"], name: "Pixel 8" },
+    invalid: { caps: [], name: "Phone‮" },
   },
   ping: { from: laptop, valid: { seq: 0 }, invalid: { seq: -1 } },
   pong: {

@@ -1,5 +1,6 @@
 import { Check, QrCode } from "lucide-react";
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { initialPairing } from "@phonebridge/rtc/state";
 import type {
   Diagnostics,
@@ -10,6 +11,33 @@ import type {
 import { Drawer } from "./ui/overlay";
 import { Button, ErrorState, StatusPill } from "./ui/primitives";
 import { exposeTestCamera } from "./test-hooks";
+import { readDeviceName } from "./device-name";
+
+type TransitionDocument = Document & {
+  startViewTransition?: (update: () => void) => unknown;
+};
+
+/** Morph the pairing card into the connected card where the browser can. */
+function revealConnection(update: () => void) {
+  const start = (document as TransitionDocument).startViewTransition;
+  const still =
+    typeof matchMedia === "function" &&
+    matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (typeof start !== "function" || still || document.hidden) {
+    update();
+    return;
+  }
+  // The transition runs the update at its next rendering opportunity, which a
+  // background or occluded tab may not get soon; never hold the state back.
+  let done = false;
+  const run = () => {
+    if (done) return;
+    done = true;
+    flushSync(update);
+  };
+  start.call(document, run);
+  setTimeout(run, 250);
+}
 
 const failures: Record<PairingFailure, { title: string; description: string }> =
   {
@@ -74,16 +102,26 @@ export function usePairing(role: "host" | "phone", room?: string) {
       new URLSearchParams(hash.slice(1)).get("fp") ?? undefined;
     let active = true;
     let activeSession: PairingSession | undefined;
+    let phase = initialPairing(role).phase;
     setSession(null);
     setSnapshot(initialPairing(role));
-    void import("@phonebridge/rtc").then(
-      ({ PairingSession }) => {
+    const publish = (next: PairingSnapshot) => {
+      const connecting = phase !== "connected" && next.phase === "connected";
+      phase = next.phase;
+      if (connecting) revealConnection(() => setSnapshot(next));
+      else setSnapshot(next);
+    };
+    // Otherwise the QR library starts loading only after the room exists.
+    if (role === "host") void import("qrcode");
+    void Promise.all([import("@phonebridge/rtc"), readDeviceName(role)]).then(
+      ([{ PairingSession }, deviceName]) => {
         if (!active) return;
         activeSession = new PairingSession({
           role,
           signaling,
           siteOrigin: origin,
-          publish: setSnapshot,
+          deviceName,
+          publish,
           // Dev builds only: E2E caps the encoder to create real WebRTC congestion.
           onCameraSender: import.meta.env.DEV ? exposeTestCamera : undefined,
         });
@@ -159,7 +197,10 @@ export function PairingCode({ url }: { url: string }) {
       {image ? (
         <img alt="Pairing QR code" src={image} width={256} height={256} />
       ) : (
-        <QrCode aria-hidden="true" />
+        // Same footprint as the code, so nothing moves when it appears.
+        <span className="qr-placeholder" aria-hidden="true">
+          <QrCode />
+        </span>
       )}
       Open pairing link
     </a>
@@ -288,5 +329,44 @@ export function PairingStatus({ snapshot }: { snapshot: PairingSnapshot }) {
         {advanced && <ConnectionDiagnostics diagnostics={diagnostics} />}
       </Drawer>
     </>
+  );
+}
+
+/** Laptop card after pairing: who joined, plus the code to compare. */
+export function ConnectedCard({
+  peerName,
+  sas,
+}: {
+  peerName?: string;
+  sas: string;
+}) {
+  return (
+    <div className="connected-card">
+      <h2>
+        <span className="connected-mark" aria-hidden="true">
+          <Check />
+        </span>
+        Connected to {peerName ?? "your phone"}
+      </h2>
+      <VerificationCode sas={sas} />
+    </div>
+  );
+}
+
+/** A brief confirmation on the phone that fades after a few seconds. */
+export function ConnectedBanner({ peerName }: { peerName?: string }) {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(false), 3000);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!visible) return null;
+  return (
+    <p className="connected-banner" role="status">
+      <span className="connected-mark" aria-hidden="true">
+        <Check />
+      </span>
+      Connected to {peerName ?? "your laptop"}
+    </p>
   );
 }
