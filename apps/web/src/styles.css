@@ -49,6 +49,8 @@
     --pb-shadow: 0 14px 36px #17352b0c, 0 2px 5px #17352b0a;
     --pb-backdrop: #09171075;
     --pb-motion: 180ms;
+    /* The laser stays red in both themes so it reads as a pointer. */
+    --pb-laser: #ff2d2d;
   }
 
   [data-theme="dark"] {
@@ -561,6 +563,9 @@
 .mode-bar .mode-button[aria-pressed="true"] {
   @apply bg-accent-soft text-accent-ink;
 }
+.scan-actions button[aria-pressed="true"] {
+  @apply border-accent bg-accent-soft text-accent-ink;
+}
 
 @keyframes overlay-in {
   from {
@@ -610,4 +615,96 @@
 }
 .live-feed {
   position: relative;
+}
+.live-heading {
+  @apply flex flex-wrap items-center gap-3;
+}
+.live-heading button {
+  @apply ml-auto;
+}
+
+.present-card {
+  @apply grid min-w-0 gap-3 p-4;
+}
+.present-card h2 {
+  @apply text-xl font-semibold tracking-tight;
+}
+.laptop-main[data-presenting="true"] .scan-inbox:not(.presenter-panel) {
+  display: none;
+}
+.presenter-heading {
+  @apply flex items-center justify-between gap-3;
+}
+.presenter-stage {
+  @apply relative grid aspect-video max-h-[70dvh] w-full place-items-center overflow-hidden rounded-control bg-black;
+}
+.presenter-stage:fullscreen {
+  @apply aspect-auto h-dvh max-h-none w-screen rounded-none;
+}
+.presenter-stage .spinner {
+  @apply text-white;
+}
+.slide-frame {
+  @apply relative;
+}
+.slide-frame canvas {
+  @apply block;
+}
+.slide-frame .ink-layer,
+.slide-frame .laser-layer {
+  @apply pointer-events-none absolute inset-0 size-full;
+}
+.presenter-controls {
+  @apply flex flex-wrap gap-3;
+}
+.presenter-hint {
+  @apply text-sm;
+}
+.present-workspace {
+  @apply grid gap-5 p-4 text-center;
+}
+.present-workspace .verification-code {
+  @apply gap-2 border-t border-line pt-4;
+}
+.present-workspace .verification-code > .icon-tile {
+  @apply hidden;
+}
+.clicker {
+  @apply grid gap-3;
+}
+.clicker-slides {
+  @apply grid grid-cols-2 gap-3;
+}
+.clicker-slides .ui-button {
+  @apply min-h-28 text-lg;
+}
+.laser-button {
+  @apply min-h-24 w-full touch-none text-lg select-none;
+  -webkit-touch-callout: none;
+}
+.laser-button[aria-pressed="true"] {
+  @apply border-accent bg-accent-soft text-accent-ink;
+}
+.presenter-stage .exit-fullscreen {
+  @apply absolute top-4 right-4 opacity-30 transition-opacity;
+}
+.presenter-stage .exit-fullscreen:hover,
+.presenter-stage .exit-fullscreen:focus-visible {
+  @apply opacity-100;
+}
+.clipboard-image {
+  @apply grid justify-items-start gap-3 border-t border-line pt-3;
+}
+.clipboard-image .progress-group {
+  @apply w-full;
+}
+.clipboard-thumbnail {
+  @apply grid justify-items-start gap-2;
+}
+img.clipboard-thumbnail,
+.clipboard-thumbnail img {
+  @apply max-h-48 max-w-full rounded-control border border-line object-contain;
+}
+.clipboard-image .clipboard-received {
+  @apply w-full;
 }

@@ -20,6 +20,7 @@ import {
   VerificationCode,
 } from "./pairing";
 import { Brand, Button, Card, EmptyState, Spinner } from "./ui/primitives";
+import { PresentCard } from "./present/present-card";
 
 const LiveCamera = lazy(() => import("./live/live-camera"));
 const LivePage = lazy(() => import("./live/live-page"));
@@ -27,6 +28,8 @@ const ScanPreview = lazy(() => import("./scanner/scan-preview"));
 const ScanInbox = lazy(() => import("./scanner/scan-inbox"));
 const FilePanel = lazy(() => import("./files/file-panel"));
 const ClipboardPanel = lazy(() => import("./clipboard/clipboard-panel"));
+const Presenter = lazy(() => import("./present/presenter"));
+const Clicker = lazy(() => import("./present/clicker"));
 
 function AppHeader({ snapshot }: { snapshot: PairingSnapshot }) {
   return (
@@ -63,6 +66,7 @@ export function LaptopShell() {
   const connected = phase === "connected";
   const cameraStream = connected ? snapshot.cameraStream : undefined;
   const [hasTray, setHasTray] = useState(false);
+  const [deck, setDeck] = useState<File | null>(null);
   useEffect(() => {
     if (connected) setHasTray(true);
   }, [connected]);
@@ -73,15 +77,18 @@ export function LaptopShell() {
       <main
         className="laptop-main"
         data-connected={connected}
-        data-live={Boolean(cameraStream)}
+        data-live={Boolean(cameraStream) && !deck}
+        data-presenting={Boolean(deck)}
       >
         <div className="intro">
           <h1>
-            {cameraStream
-              ? "Document camera"
-              : connected
-                ? "Scanner"
-                : "Connect your phone"}
+            {deck
+              ? "Presenter"
+              : cameraStream
+                ? "Document camera"
+                : connected
+                  ? "Scanner"
+                  : "Connect your phone"}
           </h1>
           {!connected && (
             <p>
@@ -129,15 +136,28 @@ export function LaptopShell() {
               <FilePanel session={connected ? session : null} allowDrop />
             </Suspense>
           )}
+          {(connected || hasTray) && <PresentCard open={setDeck} />}
         </div>
+        {deck && (
+          <Suspense fallback={<Spinner label="Loading presenter" />}>
+            <Presenter
+              session={connected ? session : null}
+              file={deck}
+              close={() => setDeck(null)}
+            />
+          </Suspense>
+        )}
         {(connected || hasTray) && (
           <Suspense fallback={<Spinner label="Loading scanner" />}>
             <ScanInbox session={connected ? session : null} />
           </Suspense>
         )}
-        {cameraStream && (
+        {cameraStream && !deck && (
           <Suspense fallback={<Spinner label="Loading live page" />}>
-            <LivePage stream={cameraStream} />
+            <LivePage
+              stream={cameraStream}
+              locked={Boolean(snapshot.cameraLocked)}
+            />
           </Suspense>
         )}
         {!connected && !hasTray && (
@@ -265,7 +285,9 @@ export function PhoneShell({ room }: { room: string }) {
           className={
             showScanner || mode.id === "live"
               ? "scan-workspace"
-              : "phone-workspace"
+              : phase === "connected" && mode.id === "present"
+                ? "present-workspace"
+                : "phone-workspace"
           }
         >
           {failure ? (
@@ -274,7 +296,15 @@ export function PhoneShell({ room }: { room: string }) {
             <>
               {mode.id === "live" && session && (
                 <Suspense fallback={<Spinner label="Loading camera" />}>
-                  <LiveCamera session={session} />
+                  <LiveCamera
+                    session={session}
+                    reduced={(snapshot.cameraScale ?? 1) > 1}
+                  />
+                </Suspense>
+              )}
+              {mode.id === "present" && session && (
+                <Suspense fallback={<Spinner label="Loading presenter" />}>
+                  <Clicker session={session} />
                 </Suspense>
               )}
               {showScanner && session && (

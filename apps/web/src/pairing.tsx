@@ -9,6 +9,7 @@ import type {
 } from "@phonebridge/rtc";
 import { Drawer } from "./ui/overlay";
 import { Button, ErrorState, StatusPill } from "./ui/primitives";
+import { exposeTestCamera } from "./test-hooks";
 
 const failures: Record<PairingFailure, { title: string; description: string }> =
   {
@@ -83,6 +84,8 @@ export function usePairing(role: "host" | "phone", room?: string) {
           signaling,
           siteOrigin: origin,
           publish: setSnapshot,
+          // Dev builds only: E2E caps the encoder to create real WebRTC congestion.
+          onCameraSender: import.meta.env.DEV ? exposeTestCamera : undefined,
         });
         setSession(activeSession);
         return activeSession.start(room, fingerprint);

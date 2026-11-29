@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, Flashlight } from "lucide-react";
+import { Camera, Flashlight, Lock } from "lucide-react";
 import type { PairingSession } from "@phonebridge/rtc";
 import { Button, EmptyState, ErrorState } from "../ui/primitives";
 import {
@@ -8,11 +8,18 @@ import {
   cameraError,
 } from "../scanner/camera-controls";
 
-export default function LiveCamera({ session }: { session: PairingSession }) {
+export default function LiveCamera({
+  session,
+  reduced = false,
+}: {
+  session: PairingSession;
+  reduced?: boolean;
+}) {
   const [running, setRunning] = useState(false);
   const [failure, setFailure] = useState("");
   const [track, setTrack] = useState<MediaStreamTrack | null>(null);
   const [torch, setTorch] = useState(false);
+  const [locked, setLocked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [torchError, setTorchError] = useState("");
   const video = useRef<HTMLVideoElement>(null);
@@ -74,6 +81,7 @@ export default function LiveCamera({ session }: { session: PairingSession }) {
     };
   }, [running, session]);
   function start() {
+    setLocked(false);
     setFailure("");
     setTorch(false);
     setBusy(false);
@@ -120,8 +128,18 @@ export default function LiveCamera({ session }: { session: PairingSession }) {
         <video ref={video} muted playsInline aria-label="Live camera preview" />
       </div>
       <p role="status">
-        {track ? "Sharing with your laptop" : "Opening camera…"}
+        {!track
+          ? "Opening camera…"
+          : locked
+            ? "Page locked on your laptop"
+            : "Sharing with your laptop"}
       </p>
+      {track && reduced && (
+        <p className="muted">
+          Lower quality while the connection is weak. Move closer to your Wi-Fi
+          router for a sharper picture.
+        </p>
+      )}
       <div className="scan-actions">
         {track && canToggleTorch(track) && (
           <Button
@@ -134,6 +152,26 @@ export default function LiveCamera({ session }: { session: PairingSession }) {
             Flashlight
           </Button>
         )}
+        <Button
+          variant="secondary"
+          aria-pressed={locked}
+          disabled={!track}
+          onClick={() => {
+            try {
+              session.sendTransferControl({
+                type: "doccam.lock",
+                locked: !locked,
+              });
+              setLocked(!locked);
+            } catch {
+              setFailure("Reconnect both devices and start sharing again.");
+              setRunning(false);
+            }
+          }}
+        >
+          <Lock />
+          Lock page
+        </Button>
         <Button variant="secondary" onClick={() => setRunning(false)}>
           Stop sharing
         </Button>
