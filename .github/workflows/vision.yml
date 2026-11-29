@@ -42,4 +42,14 @@ jobs:
         with:
           path: .datasets/smartdoc-2015/sampleDataset.tar.gz
           key: smartdoc-2015-sample-1ee5b7c290d707bd51c59f0b1c1a36f5
+      - name: Fetch official archive on a cache miss
+        run: |
+          archive=.datasets/smartdoc-2015/sampleDataset.tar.gz
+          if [[ ! -f "$archive" ]]; then
+            mkdir -p "$(dirname "$archive")"
+            curl --fail --location --retry 2 --max-time 90 --output "$archive" \
+              https://zenodo.org/api/records/1230218/files/sampleDataset.tar.gz/content ||
+              curl --fail --location --retry 2 --max-time 90 --output "$archive" \
+                'https://zenodo.org/records/1230218/files/sampleDataset.tar.gz?download=1'
+          fi
       - run: pnpm bench:vision --check
