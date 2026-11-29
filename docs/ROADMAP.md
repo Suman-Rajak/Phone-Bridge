@@ -339,11 +339,11 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test -- sensors`
 
 #### T21 · Real-device measurements
-- Stage: Test · Effort: low · Depends: T17, T20 · Human: H3 · Status: todo
+- Stage: Test · Effort: low · Depends: T17, T20 · Human: H3 · Status: blocked (H3)
 - Build: the human runs `bench/rt` and the doc-cam fps check; commit results with device names to `docs/test/results/`; any missed target becomes a bug-fix task.
 
 #### T22 · TURN and cross-network pairing
-- Stage: Build · Effort: high · Depends: T06 · Human: H4 · Status: todo
+- Stage: Build · Effort: high · Depends: T06 · Human: H4 · Status: blocked (H4)
 - Build: ADR-0004 provider choice (check current free tiers, e.g. Cloudflare Realtime TURN, Metered); the Worker issues short-lived TURN credentials from Wrangler secrets; connection doctor shows `relay`.
 - Done when: unit tests for credential issuing; the human confirms phone-on-mobile-data pairs with laptop-on-Wi-Fi.
 
@@ -385,7 +385,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Done when: the page renders from generated JSON; a test fails the build if any number on the page has no source file; screenshots captured in T27E include it.
 
 #### T28 · Security review 2
-- Stage: Review · Effort: xhigh · Depends: T26 · Status: todo
+- Stage: Review · Effort: xhigh · Depends: T26 · Status: in-progress
 - Build: repeat T15 over all code added since; update `docs/review/security-review.md`. Do not auto-merge.
 
 ### Phase 5 — Ship and document
