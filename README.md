@@ -55,6 +55,8 @@ To benchmark document detection, install FFmpeg and tar, then run `pnpm bench:vi
 
 To measure the laser pointer, open the laptop with `?debug=1`, present a PDF, hold the laser, and select **Record pointer trace**. Keep the phone still for the 10 s recording to measure jitter. Then run `pnpm bench:rt pointer-trace.json` for jitter in pixels, latency percentiles and the sample rate.
 
+The [Codex evidence pack](docs/evidence/EVIDENCE.md) links task records, source diffs, screenshots, and verification results.
+
 Build the web app with `pnpm --filter @phonebridge/web build`. Run `pnpm evidence` to print Codex trailers from the local Git history. Run `pnpm assets:demo` to regenerate the sample PDFs, icons and social preview in `apps/web/public/`.
 
 See the [roadmap](docs/ROADMAP.md) for feature milestones.
