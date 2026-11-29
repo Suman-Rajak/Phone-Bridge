@@ -37,6 +37,51 @@ test("doccam shares and flattens a page, handles graphics loss, and releases the
     await expect(laptop.getByText("Page flattened")).toBeVisible({
       timeout: 35000,
     });
+    const flattenedAt = Date.now();
+    // The session opens on the before/after view with the tracked outline.
+    const compare = laptop.getByRole("button", { name: "Before and after" });
+    await expect(compare).toHaveAttribute("aria-pressed", "true");
+    await expect(laptop.getByLabel("Live camera view")).toBeVisible();
+    await expect
+      .poll(() =>
+        laptop.locator(".live-outline").evaluate((node) => {
+          const outline = node as HTMLCanvasElement;
+          const { data } = outline
+            .getContext("2d")!
+            .getImageData(0, 0, outline.width, outline.height);
+          let lit = 0;
+          for (let i = 3; i < data.length; i += 4) if (data[i] > 200) lit++;
+          return lit;
+        }),
+      )
+      .toBeGreaterThan(200);
+    if (process.env.PLAYWRIGHT_EVIDENCE_DIR) {
+      await mkdir(process.env.PLAYWRIGHT_EVIDENCE_DIR, { recursive: true });
+      await laptop.screenshot({
+        path: join(process.env.PLAYWRIGHT_EVIDENCE_DIR, "T17-before-after.png"),
+      });
+    }
+    // Untouched, the clean view takes over about ten seconds after flatten.
+    await expect(compare).toHaveAttribute("aria-pressed", "false", {
+      timeout: 15_000,
+    });
+    expect(Date.now() - flattenedAt).toBeGreaterThan(8_000);
+    await expect(laptop.locator(".live-feed")).toHaveAttribute(
+      "data-compare",
+      "false",
+    );
+    // The user can bring it back and drag the split.
+    await compare.click();
+    await expect(compare).toHaveAttribute("aria-pressed", "true");
+    const paneWidth = () =>
+      laptop
+        .locator(".live-raw")
+        .evaluate((node) => node.getBoundingClientRect().width);
+    const even = await paneWidth();
+    await laptop.getByLabel("Before and after split").fill("30");
+    await expect.poll(paneWidth).toBeLessThan(even * 0.75);
+    await compare.click();
+    await expect(compare).toHaveAttribute("aria-pressed", "false");
     const canvas = laptop.getByRole("img", { name: "Flattened live page" });
     const image = await canvas.screenshot();
     const measurements = await laptop.evaluate(async (base64) => {

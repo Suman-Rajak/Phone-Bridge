@@ -9,6 +9,7 @@ import { openPageWindow } from "./page-popout";
 import type { Corners } from "@phonebridge/vision";
 import { Button, Card } from "../ui/primitives";
 import { createWarpRenderer } from "./warp-renderer";
+import { clampSplit, compareIntroMs, drawPageOutline } from "./page-outline";
 
 export default function LivePage({
   stream,
@@ -33,9 +34,37 @@ export default function LivePage({
   const generation = useRef(0);
   const renderWindow = useRef<Window>(window);
   const restartLoop = useRef<(() => void) | null>(null);
+  const outline = useRef<HTMLCanvasElement>(null);
+  const tracked = useRef<Corners | null>(null);
+  const [compare, setCompare] = useState(true);
+  const [split, setSplit] = useState(50);
+  const chosen = useRef(false);
+  const intro = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
     lock.current = locked;
   }, [locked]);
+  // Each session opens on the before/after view, timed from the first flatten.
+  useEffect(() => {
+    chosen.current = false;
+    tracked.current = null;
+    setCompare(true);
+    return () => {
+      clearTimeout(intro.current);
+      intro.current = undefined;
+    };
+  }, [stream]);
+  const showCompare = compare && !fallback;
+  useEffect(() => {
+    const overlay = outline.current;
+    if (!overlay || !showCompare) return;
+    drawPageOutline(overlay, tracked.current);
+    if (typeof ResizeObserver !== "function") return;
+    const observer = new ResizeObserver(() =>
+      drawPageOutline(overlay, tracked.current),
+    );
+    observer.observe(overlay);
+    return () => observer.disconnect();
+  }, [showCompare, split]);
   useEffect(
     () => () => {
       generation.current++;
@@ -139,6 +168,11 @@ export default function LivePage({
                 if (output.width !== size.width) output.width = size.width;
                 if (output.height !== size.height) output.height = size.height;
                 setStatus("Page flattened");
+                tracked.current = corners;
+                if (outline.current) drawPageOutline(outline.current, corners);
+                intro.current ??= setTimeout(() => {
+                  if (!chosen.current) setCompare(false);
+                }, compareIntroMs);
               },
               (error) =>
                 setStatus(
@@ -213,6 +247,18 @@ export default function LivePage({
             {fps} fps
           </span>
         )}
+        {!fallback && (
+          <Button
+            variant="secondary"
+            aria-pressed={compare}
+            onClick={() => {
+              chosen.current = true;
+              setCompare(!compare);
+            }}
+          >
+            Before and after
+          </Button>
+        )}
         <Button
           variant="secondary"
           disabled={opening}
@@ -222,22 +268,55 @@ export default function LivePage({
         </Button>
       </div>
       {popError && <p role="alert">{popError}</p>}
-      <div className="live-feed">
-        <video
-          ref={video}
-          autoPlay
-          playsInline
-          muted
-          aria-hidden={!fallback}
-          aria-label="Live camera view"
-        />
-        <canvas
-          ref={canvas}
-          hidden={fallback}
-          aria-label="Flattened live page"
-          role="img"
-        />
+      <div
+        className="live-feed"
+        data-compare={showCompare}
+        style={
+          showCompare
+            ? { gridTemplateColumns: `${split}fr ${100 - split}fr` }
+            : undefined
+        }
+      >
+        <div className="live-raw">
+          <video
+            ref={video}
+            autoPlay
+            playsInline
+            muted
+            aria-hidden={!fallback && !showCompare}
+            aria-label="Live camera view"
+          />
+          {showCompare && (
+            <>
+              <canvas
+                ref={outline}
+                className="live-outline"
+                aria-hidden="true"
+              />
+              <span className="live-tag">Camera</span>
+            </>
+          )}
+        </div>
+        <div className="live-flat" hidden={fallback}>
+          <canvas ref={canvas} aria-label="Flattened live page" role="img" />
+          {showCompare && <span className="live-tag">Flattened</span>}
+        </div>
       </div>
+      {showCompare && (
+        <label className="live-split">
+          Before and after split
+          <input
+            type="range"
+            min="20"
+            max="80"
+            value={split}
+            onChange={(event) => {
+              chosen.current = true;
+              setSplit(clampSplit(+event.target.value));
+            }}
+          />
+        </label>
+      )}
       {!fallback && (
         <div className="live-controls">
           <label>
