@@ -170,25 +170,25 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 ### Phase 1 — Foundation (week 1)
 
 #### T01 · Repo foundation
-- Stage: Build · Effort: medium · Depends: — · Status: done (PR #1)
+- Stage: Build · Effort: medium · Depends: — · Status: todo
 - Build: pnpm monorepo with the layout in 2.8; TypeScript strict; ESLint + Prettier; Vitest with one sample test; minimal Vite + React app in `apps/web` showing "PhoneBridge"; Tailwind v4; GitHub Actions running lint, typecheck, unit tests on every PR; `scripts/evidence.ts` stub that prints commit trailers; create `docs/plan/PROGRESS.md`, `docs/plan/QUESTIONS.md`, `docs/design/decisions.md`, `docs/test/bug-log.md`, and `README.md` with a Setup section that every later task keeps accurate.
 - Done when: `pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm dev` all work; CI passes on the PR.
 - Verify: `pnpm install && pnpm lint && pnpm typecheck && pnpm test`
 
 #### T01D · Design system and app shell
-- Stage: Build · Effort: medium · Depends: T01 · Status: done (PR #2)
+- Stage: Build · Effort: medium · Depends: T01 · Status: todo
 - Build: `docs/design/ui.md` defining the visual language (colour tokens for light and dark, type scale, spacing scale, radii, shadows, motion durations, icon style with `lucide-react`) and a short description of each main screen; implement tokens as Tailwind v4 theme variables; components in `apps/web/src/ui/`: Button (primary, secondary, ghost, sizes), Card, Sheet/Drawer, Modal, Toast, Progress bar, Spinner/Skeleton, Tabs, Segmented control, Status pill, Empty state, Error state; app shells for laptop (`/`) and phone (`/p/:token`, with bottom mode bar); a dev-only `/ui` gallery route showing every component in light and dark (excluded from production builds).
 - Done when: the gallery renders every component in both themes; axe checks pass on the gallery; screenshots at both viewports are attached to the PR and look consistent.
 - Verify: `pnpm test && pnpm test:e2e -- ui-gallery`
 
 #### T02 · Capability diagnostics + HTTPS dev guide
-- Stage: Understand · Effort: medium · Depends: T01 · Status: done (PR #3)
+- Stage: Understand · Effort: medium · Depends: T01 · Status: todo
 - Build: `/diagnostics` page that feature-detects camera, `ImageCapture`, `RelativeOrientationSensor`, `deviceorientation`, Clipboard read/write, File System Access, WebGL2, WebGPU, Document Picture-in-Picture, shown as a table. Write `docs/ship/dev-https.md`: step-by-step for making the dev server reachable over HTTPS from a phone (tunnel or locally trusted certificate). Write `docs/understand/browser-capabilities.md` (expected support; confirmed later by H3).
 - Done when: unit tests for each detector with mocked globals; page renders in Playwright Chromium.
 - Verify: `pnpm test && pnpm test:e2e -- diagnostics`
 
 #### T03 · Vision research, OpenCV packaging, detection, baseline
-- Stage: Understand · Effort: high · Depends: T01 · Human: H5 for the dataset · Status: done (PR #4)
+- Stage: Understand · Effort: high · Depends: T01 · Human: H5 for the dataset · Status: todo
 - Build:
   - ADR-0002: OpenCV.js packaging (official build vendored in `packages/vision/vendor/`, or `@techstark/opencv-js`). Load it in a Web Worker (browser) and in Node (tests).
   - `packages/vision` document detection, exactly:
@@ -202,11 +202,10 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
   - `scripts/download-smartdoc.ts` (SmartDoc 2015 Challenge 1; never commit the dataset; record its licence in `docs/understand/datasets.md`) and `bench/vision` computing polygon IoU against ground truth.
   - `docs/understand/document-detection.md` explaining the method.
 - Done when: synthetic tests recover corners within 2 px at 1000 px; if the dataset is available, `pnpm bench:vision` prints mean IoU and writes `bench/baseline.json`. If not, set only the benchmark part `blocked (H5)` and finish the rest.
-- Benchmark: blocked (H5), pending access to the official sample archive.
 - Verify: `pnpm test -- vision && pnpm bench:vision`
 
 #### T04 · Plan, design docs, protocol package
-- Stage: Plan · Effort: high (xhigh for the threat model) · Depends: T01 · Status: done (PR #5)
+- Stage: Plan · Effort: high (xhigh for the threat model) · Depends: T01 · Status: todo
 - Build: `docs/plan/prd.md`; `docs/design/architecture.md` with an SVG diagram; `docs/design/protocol.md`; `docs/design/threat-model.md`; ADR-0001 (signaling host: Cloudflare Worker + Durable Object, fallback Node + `ws`), ADR-0003 (WebGL2 first). Implement `packages/protocol`:
   - **Envelope:** `{ v: 1, id: uuid, t: senderMs, type, ...payload }`; on `v` mismatch reply `error {code: "version_mismatch"}`.
   - **Messages (zod schema each, validated on receive):**
@@ -228,22 +227,23 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test -- protocol && pnpm typecheck`
 
 #### T04S · Codex skills
-- Stage: Automate · Effort: medium · Depends: T04 · Status: blocked (H5)
+- Stage: Automate · Effort: medium · Depends: T04 · Status: todo
 - Build: check the official Codex docs for how repo-level skills are defined and where they live, then create: (1) `add-protocol-message` (schema + tests + `docs/design/protocol.md`); (2) `vision-bench` (run benchmark, compare with baseline, summarise); (3) `bug-fix` (reproduce → failing test → fix → log in `docs/test/bug-log.md`). Document them in `docs/automate/skills.md`. Use them in later tasks and tag each use with `Codex-Capabilities: skill:<name>`.
 - Done when: the skills exist in the documented location and each ran once successfully. If skills are unsupported in this Codex, ask (2.4) and keep them as Markdown playbooks in `docs/automate/`.
 
 #### T05 · Signaling Worker
-- Stage: Build · Effort: high · Depends: T04 · Human: H1 only if `wrangler dev` needs login · Status: done (PR #7)
+- Stage: Build · Effort: high · Depends: T04 · Human: H1 only if `wrangler dev` needs login · Status: todo
 - Build: `apps/signal`: create room with a 128-bit random token (base64url, 22 chars, `crypto.getRandomValues`); WebSocket messages `join {role: "host"|"phone", room}`, `peer-joined`, `sdp {description}`, `ice {candidate}`, `peer-left`, `error {code}`; relay `sdp`/`ice` between the two sockets only; one phone per room (second gets `room_full`); room expires 10 minutes after creation if unjoined (Durable Object alarm) and immediately when either side leaves; never log SDP, ICE or message contents.
 - Done when: unit tests with mocked sockets and time cover join, relay, room_full, expiry; runs with `wrangler dev`.
 - Verify: `pnpm test -- signal`
 
 #### T06 · Pairing, channels, clock sync, connection doctor
-- Stage: Build · Effort: xhigh · Depends: T05, T01D · Status: done (PR #8)
+- Stage: Build · Effort: xhigh · Depends: T05, T01D · Status: todo
 - Build:
   - Laptop `/`: create `RTCPeerConnection`, read its DTLS fingerprint from local SDP, get a room, show a QR for `https://<site>/p/<token>#fp=<fingerprint>` (fingerprint in the fragment so no server sees it), status line Waiting → Connecting → Connected.
   - Phone `/p/:token`: join, exchange SDP/ICE via the Worker. **Before accepting the laptop's description, compare its `a=fingerprint` with `fp` from the fragment; on mismatch abort with "Pairing not secure".**
   - Both show the SAS digits.
+  - **Magic moment (judge's first 10 seconds):** the laptop home is a large, centred QR code with a one-line promise ("Scan with your phone camera. No app needed.") and a live status. When the phone joins, play a short, satisfying connect animation on both screens (the QR card morphs into a "Connected" card with the phone's name, ~600 ms, respecting `prefers-reduced-motion`), then land directly in Scan mode on the phone and a ready workspace on the laptop. Target: QR visible within 1 s of page load; scan to connected in under 5 s on the same Wi-Fi; record both timings in `docs/test/results/`.
   - Channels: `control` (reliable, ordered, JSON), `bulk` (reliable, ordered, binary), `rt` (unordered, `maxRetransmits: 0`, pointer samples only).
   - Clock sync: 8 pings at start and every 30 s; offset = ((t2−t1)+(t3−t4))/2, RTT = (t4−t1)−(t3−t2); use the lowest-RTT sample.
   - Connection doctor (both sides), hidden behind a status pill ("Connected · same Wi-Fi") that opens an Advanced drawer: connection type from `getStats()` succeeded candidate pair (host = same network, srflx = through NAT, relay = TURN), RTT, outgoing bitrate, channel states, "Copy diagnostics".
@@ -253,26 +253,26 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test && pnpm test:e2e -- pairing`
 
 #### T07 · Real-device pairing check
-- Stage: Test · Effort: low · Depends: T06 · Human: H2, H3 · Status: blocked (H2, H3)
+- Stage: Test · Effort: low · Depends: T06 · Human: H2, H3 · Status: todo
 - Build: test steps for the human in `docs/test/device-matrix.md` (same Wi-Fi; laptop on phone hotspot); after results come back, fix failures with the bug-fix flow and record results.
 - Done when: both rows pass.
 
 ### Phase 2 — Scanner, PDF, files, clipboard (week 2)
 
 #### T08 · Phone preview detection
-- Stage: Build · Effort: high · Depends: T03, T06 · Status: done (PR #10)
+- Stage: Build · Effort: high · Depends: T03, T06 · Status: todo
 - Build: rear camera `getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } } })`; torch toggle when `track.getCapabilities().torch` exists; load OpenCV lazily in a worker when Scan mode opens (progress bar; HTTP caching); run T03 detection at ~15 fps on 320 px frames; smooth each corner with EMA α = 0.4 (*tune*); overlay green when locked, amber for fallback; fps counter with `?debug=1`. Create `e2e/fixtures/page.y4m` (short video of a document) and launch the phone context with `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream --use-file-for-fake-video-capture=e2e/fixtures/page.y4m`.
 - Done when: E2E with the fake camera shows a detected quadrilateral; no main-thread task > 50 ms.
 - Verify: `pnpm test:e2e -- scan-detect`
 
 #### T09 · Capture and send
-- Stage: Build · Effort: high · Depends: T08 · Status: done (PR #11)
+- Stage: Build · Effort: high · Depends: T08 · Status: todo
 - Build: auto-capture when for 500 ms (a) no corner moved more than 1.5% of the frame diagonal and (b) variance of the Laplacian of the 320 px grayscale frame ≥ 100 (*tune*); manual shutter always works; full-res capture via `ImageCapture.takePhoto()` where available, else draw the current frame at full track resolution; JPEG quality 0.92; send `scan.meta` (with normalized corners) + bulk transfer with SHA-256 check.
 - Done when: E2E capture arrives on the laptop with a matching hash.
 - Verify: `pnpm test:e2e -- scan-capture`
 
 #### T10 · Rectify, enhance, page tray
-- Stage: Build · Effort: high · Depends: T09 · Status: done (PR #12)
+- Stage: Build · Effort: high · Depends: T09 · Status: todo
 - Build (laptop, Web Worker):
   1. Refine: rerun detection at 1000 px; use it if within 3% of the phone's corners, else keep the phone's.
   2. Rectify: width = max(|TR−TL|, |BR−BL|), height = max(|BL−TL|, |BR−TR|); if height ÷ width is within 5% of 1.414 snap to A4; cap 2480 × 3508; `getPerspectiveTransform` + `warpPerspective` (cubic).
@@ -282,44 +282,44 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test -- vision && pnpm test:e2e -- tray`
 
 #### T11 · PDF export with exact size target
-- Stage: Build · Effort: high · Depends: T10 · Status: done (PR #13)
+- Stage: Build · Effort: high · Depends: T10 · Status: todo
 - Build (`packages/pdf`, Web Worker, `pdf-lib`): page size A4 when snapped, else pixels at 200 DPI. Size target algorithm: (1) encode each page at JPEG 0.8, its size = weight; (2) page budget = (target − 4 KB × pages) × weight ÷ total weight; (3) per page, binary search quality in [0.35, 0.95] for 8 steps for the largest size ≤ budget; if 0.35 is still too big, downscale × 0.85 and repeat; (4) assemble; if over target, cut the largest page's budget by 10% and redo it. Show the exact final size.
 - Done when: 5 fixture pages at a 500 KB target → 450–500 KB; impossible-at-0.35 case downscales and meets target; output opens in `pdfjs-dist` with correct order.
 - Verify: `pnpm test -- pdf`
 
 #### T12 · Vision benchmark gate in CI
-- Stage: Automate · Effort: medium · Depends: T03 · Human: H5 · Status: blocked (H5)
+- Stage: Automate · Effort: medium · Depends: T03 · Human: H5 · Status: todo
 - Build: CI caches the SmartDoc subset and fails a PR if mean IoU drops more than 0.02 below `bench/baseline.json`. Only a PR titled `bench: update baseline` with a justification may change the baseline.
 - Done when: a temporary breaking commit makes CI fail; reverting makes it pass.
 
 #### T13 · File drop
-- Stage: Build · Effort: high · Depends: T06 · Status: done (PR #14)
+- Stage: Build · Effort: high · Depends: T06 · Status: todo
 - Build: laptop drop zone + picker; phone `<input type="file" multiple>`; `file.offer` → auto-accept ≤ 50 MB, ask above → 16 KiB chunks on `bulk` with `bufferedAmountLowThreshold` = 1 MiB, pause above 8 MiB `bufferedAmount`, resume on `bufferedamountlow` → `file.done` with SHA-256 (`crypto.subtle.digest`) checked by the receiver; limit 500 MB; save with `showSaveFilePicker` where available else Blob download; progress with MB/s and cancel on both sides; sanitize received file names.
 - Done when: 100 MB both ways with matching hashes; cancel frees memory; throughput logged.
 - Verify: `pnpm test:e2e -- files`
 
 #### T14 · Text clipboard
-- Stage: Build · Effort: medium · Depends: T06 · Status: done (PR #15)
+- Stage: Build · Effort: medium · Depends: T06 · Status: todo
 - Build: phone text box + "Paste from phone" (`navigator.clipboard.readText()` on tap) + Send; laptop writes with `navigator.clipboard.writeText()` if focused, else toast with a Copy button; laptop → phone the same way (phone shows text with a Copy button). Render as text, never HTML.
 - Done when: Hindi + emoji round-trip E2E; no-focus path shows the Copy button.
 - Verify: `pnpm test:e2e -- clipboard`
 
 #### T15 · Security review 1
-- Stage: Review · Effort: xhigh · Depends: T06, T13, T14 · Human: H6 for `@codex review` · Status: blocked (H6)
+- Stage: Review · Effort: xhigh · Depends: T06, T13, T14 · Human: H6 for `@codex review` · Status: todo
 - Build: review pairing, fingerprint check, schema validation, file names, rendering of received text, permission prompts; write `docs/review/security-review.md`; fix findings in separate PRs. Do not auto-merge this PR.
 - Done when: every finding is fixed or accepted with a written reason.
 
 ### Phase 3 — Document camera, presenter, TURN (week 3)
 
 #### T16 · Doc-cam stream and WebGL2 warp
-- Stage: Build · Effort: xhigh · Depends: T06, T03 · Status: done (PR #16)
+- Stage: Build · Effort: xhigh · Depends: T06, T03 · Status: todo
 - Build: phone sends the rear camera as a video track (ideal 1920×1080, 30 fps) with torch toggle; laptop uploads each frame to a WebGL2 texture; fragment shader maps each output pixel through the inverse homography to the source (bilinear) with optional contrast/brightness; homography maths in TypeScript, unit-tested against OpenCV.
 - Done when: fake-camera E2E renders a rectified output; homography tests pass.
 - Verify: `pnpm test && pnpm test:e2e -- doccam`
 
 #### T17 · Doc-cam tracking, lock, pop-out
 - Stage: Build · Effort: high · Depends: T16 · Status: todo
-- Build: every 200 ms copy a 480 px frame to an `OffscreenCanvas` → vision worker → corners; EMA α = 0.3 (*tune*); keep last good corners on failure; "Lock page" from the phone freezes corners; "Pop out" via Document Picture-in-Picture where supported, else a normal window, so the user can share it in Meet/Zoom; fps counter.
+- Build: **Before/after view:** a toggle that shows the raw camera feed (with the detected page outline drawn on it) side by side with the flattened output, plus a draggable split slider; this is the default view for the first 10 seconds of every doc-cam session so judges see the transformation, then it switches to the clean output (user can toggle back). Every 200 ms copy a 480 px frame to an `OffscreenCanvas` → vision worker → corners; EMA α = 0.3 (*tune*); keep last good corners on failure; "Lock page" from the phone freezes corners; "Pop out" via Document Picture-in-Picture where supported, else a normal window, so the user can share it in Meet/Zoom; fps counter.
 - Done when: fake-camera E2E corners within 2% of expected; still-page jitter < 1% of diagonal.
 
 #### T18 · Adaptive quality
@@ -379,6 +379,11 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Done when: ≥ 15 screenshots across `app/` and `github/`; index complete; EVIDENCE.md links to it.
 - Verify: `pnpm evidence:screenshots`
 
+#### T27R · Public results page
+- Stage: Document · Effort: medium · Depends: T27, T21 · Status: todo
+- Build: a `/results` route linked from the landing page and README that shows the real measured numbers from `docs/test/results/` and `bench/` (generated into a JSON file at build time, never typed by hand): corner-detection IoU, scan arrival time, transfer speed, doc-cam fps, pointer jitter and latency, Lighthouse scores, test count and pass rate, each with the date measured, device used, and a link to the raw result file. Include a small "how we measured" note per metric. Show targets next to actual values honestly, including any that were missed.
+- Done when: the page renders from generated JSON; a test fails the build if any number on the page has no source file; screenshots captured in T27E include it.
+
 #### T28 · Security review 2
 - Stage: Review · Effort: xhigh · Depends: T26 · Status: todo
 - Build: repeat T15 over all code added since; update `docs/review/security-review.md`. Do not auto-merge.
@@ -391,11 +396,11 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 
 #### T30 · Documentation set
 - Stage: Document · Effort: low · Depends: T29 · Status: todo
-- Build: README written like a product page first and a developer guide second, in this order: (1) name, one-line pitch, prominent **Try it live** link, demo GIF; (2) "Use it in 30 seconds": three plain steps for normal users; (3) Features: each mode with a screenshot; (4) How it works: architecture diagram and a privacy line (nothing uploaded or stored); (5) Results: benchmark table; (6) Browser support and limitations; (7) Built with Codex: link to the Evidence Pack; (8) "Run it yourself": **clear setup instructions** from a fresh clone (prerequisites, install, run locally, HTTPS on phone, tests, deploy); (9) Contributing and licence. Keep developer detail out of sections 1–7; `docs/user-guide.md` per mode; `docs/troubleshooting.md`; `CONTRIBUTING.md`; JSDoc on every exported function in `packages/*`; `docs/design/*` matching the final code.
+- Build: README written like a product page first and a developer guide second, in this order: (1) name, one-line pitch, prominent **Try it live** link, demo GIF; (2) "Use it in 30 seconds": three plain steps for normal users; (3) Features: each mode with a screenshot; (4) How it works: architecture diagram and a privacy line (nothing uploaded or stored); (5) Results: headline numbers with a link to the live `/results` page; (6) Browser support and limitations; (7) Built with Codex: link to the Evidence Pack; (8) "Run it yourself": **clear setup instructions** from a fresh clone (prerequisites, install, run locally, HTTPS on phone, tests, deploy); (9) Contributing and licence. Keep developer detail out of sections 1–7; `docs/user-guide.md` per mode; `docs/troubleshooting.md`; `CONTRIBUTING.md`; JSDoc on every exported function in `packages/*`; `docs/design/*` matching the final code.
 - Done when: following the README in a fresh directory works exactly as written; every doc link resolves.
 
 #### T31 · Evidence Pack and submission check
-- Stage: Document · Effort: low · Depends: T30, T27E · Human: H7, H8 (only if Codex could not capture its own interface) · Status: todo
+- Stage: Document · Effort: low · Depends: T30, T27E, T27R · Human: H7, H8 (only if Codex could not capture its own interface) · Status: todo
 - Build: re-run screenshots against the live URL; check every task has `docs/evidence/sessions/T<NN>.md`; regenerate and finish `docs/evidence/EVIDENCE.md`; verify every item in 2.7 with a link to its proof; scan the repo and history for secrets, personal data and confidential code; confirm the repo is public (ask the human to change it if not).
 - Done when: every 2.7 item is ticked with a link.
 

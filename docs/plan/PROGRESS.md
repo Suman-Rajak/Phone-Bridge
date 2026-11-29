@@ -69,3 +69,25 @@ T15 is blocked on [H6](QUESTIONS.md#h6--codex-github-code-review-t15).
 ## T16 · Live document camera
 
 The phone streams its camera to the laptop, which flattens the page and offers contrast and brightness controls. The pixel check, OpenCV matrix comparison and graphics-loss fallback passed. Next is T17, live page tracking, lock and pop-out. [PR #16](https://github.com/Suman-Rajak/Phone-Bridge/pull/16) · [Session evidence](../evidence/sessions/T16.md)
+
+## T17 · Live page tracking, lock and pop-out
+
+The laptop follows the page every 200 ms, the phone can lock the corners, and **Pop out** opens a shareable live view. Corner error was 0.35% of the diagonal against a 2% limit, and still-page jitter was 0 against 1%. PR pending. [Session evidence](../evidence/sessions/T17.md)
+
+## T18 · Adaptive quality
+
+The phone lowers the shared camera's resolution in steps of 1, 1.5 and 2 when the encoder is bandwidth-limited or loss exceeds 5%, and steps back after 10 s of good conditions. CDP throttling does not reach WebRTC in Chromium, so the approved E2E caps the encoder's bitrate through a dev-only hook; the stream kept playing at a lower resolution and recovered to full width. PR pending.
+
+## T19 · Presenter
+
+The laptop presents a PDF with fit-to-screen, full screen and keyboard control; the phone has large Previous and Next buttons and **Hold for laser**. The E2E changed slides from the phone and keyboard, verified each slide's pixels, and entered and left full screen. Axe found no serious or critical issues on either device. PR pending.
+
+## T20 · Sensor pipeline and laser
+
+`packages/sensors` reads `RelativeOrientationSensor`, falls back to `deviceorientation`, filters each axis with a One Euro filter, and the phone streams `pointer.sample` at 60 Hz on `rt` only. On the synthetic at-rest trace the filter cut jitter by more than 70%. In the E2E, a 7.5° turn moved the dot to three quarters of the slide width, and every pointer sample went over `rt`. `pnpm bench:rt` reports jitter and latency from a recorded trace; real-device numbers wait for T21. PR pending.
+
+## T23 · Image clipboard
+
+Images travel as verified `clip-image` transfers. A focused laptop writes them to the clipboard as PNG, an unfocused one offers **Copy image**, and either device can download them. The E2E converted a phone JPEG to a 64 × 48 PNG on the laptop clipboard, downloaded a laptop image on the phone byte for byte, and rejected an SVG. PR pending.
+
+Next: T21 needs real-device measurements (H3), T22 needs a TURN provider and credentials (H4), and T24 waits until every Must and Should task is done.

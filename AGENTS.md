@@ -159,6 +159,7 @@ pnpm test:e2e       # Playwright (starts the web app and local signaling Worker)
 pnpm --filter @phonebridge/web build
 pnpm data:smartdoc  # download the official sample archive
 pnpm bench:vision   # score the SmartDoc sample and create the first baseline
+pnpm bench:rt <trace.json>  # pointer jitter (RMS px) and latency (p50/p95) from a presenter trace (?debug=1)
 pnpm evidence       # print Codex commit trailers
 ```
 
