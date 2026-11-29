@@ -30,17 +30,17 @@ Use Button for actions, Card for grouped content, and Status pill for short conn
 
 ## Screens
 
-| Screen              | Layout                                                                                                                                                   |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Laptop home         | A connection label in the header, a pairing card, and three pairing steps. The unpaired shell gives way to the active tool after pairing is implemented. |
-| Phone shell         | A tool heading, a workspace, and an always-accessible bottom tool bar. Camera modes will use the available workspace for the preview.                    |
-| Scanner             | Camera preview and shutter on the phone. A page tray, page editor, and export controls on the laptop.                                                    |
-| Document camera     | Live preview on the phone, with page controls near the bottom. A large flattened preview on the laptop.                                                  |
-| Presenter           | Slides and pointer on the laptop. Large previous, next, and laser controls on the phone.                                                                 |
-| Drawing tablet      | Full-width drawing surface on the phone. A whiteboard or slide with the ink overlay on the laptop.                                                       |
-| Clipboard and files | Text and file actions near the incoming items. Use progress and cancel controls for transfers.                                                           |
-| Advanced            | A drawer opened from connection status. Connection details and a copy action stay in the drawer.                                                         |
-| Browser diagnostics | A capability table with display-only status pills. Show HTTPS guidance above the table and alternatives alongside unavailable features.                  |
-| Component gallery   | A development-only view of the shared components, with a system, light, and dark theme selector.                                                         |
+| Screen              | Layout                                                                                                                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Laptop home         | A connection label in the header, a centred pairing card, three pairing steps, the 60-second demo with sample downloads, and a privacy footer. After pairing, a demo checklist sits beside the active tool. |
+| Phone shell         | A tool heading, a workspace, and an always-accessible bottom tool bar. Camera modes will use the available workspace for the preview.                                                                       |
+| Scanner             | Camera preview and shutter on the phone. A page tray, page editor, and export controls on the laptop.                                                                                                       |
+| Document camera     | Live preview on the phone, with page controls near the bottom. A large flattened preview on the laptop.                                                                                                     |
+| Presenter           | Slides and pointer on the laptop. Large previous, next, and laser controls on the phone.                                                                                                                    |
+| Drawing tablet      | Stretch (T24), not built. Hidden from the phone tool bar until it exists.                                                                                                                                   |
+| Clipboard and files | Text and file actions near the incoming items. Use progress and cancel controls for transfers.                                                                                                              |
+| Advanced            | A drawer opened from connection status. Connection details and a copy action stay in the drawer.                                                                                                            |
+| Browser diagnostics | A capability table with display-only status pills. Show HTTPS guidance above the table and alternatives alongside unavailable features.                                                                     |
+| Component gallery   | A development-only view of the shared components, with a system, light, and dark theme selector.                                                                                                            |
 
 Review laptop and phone screenshots at 1440 × 900 and 390 × 844 before opening a UI PR. Also test the phone layout at 360 px without horizontal scrolling. Run axe on the relevant screens and overlays.
