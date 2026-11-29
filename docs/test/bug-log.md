@@ -64,4 +64,8 @@
 
 ## T03 · Official SmartDoc sample could not be scored
 
-Running `pnpm bench:vision` on the checksum-verified archive failed to find background00/datasheet001.mp4. The XML names the original MP4 clips and the archive ships their AVI equivalents. The reader now prefers the exact path and falls back to a unique AVI in the matching background. The regression test failed on the original lookup and passed after the fix. [Benchmark tests](../../bench/vision/benchmark.test.ts)
+Running `pnpm bench:vision` on the checksum-verified archive failed to find background00/datasheet001.mp4. The XML names the original MP4 clips and the archive ships their AVI equivalents. The reader now prefers the exact path and falls back to a unique AVI in the matching background. The regression test failed on the original lookup and passed after the fix. [PR #19](https://github.com/Suman-Rajak/Phone-Bridge/pull/19) · [Benchmark tests](../../bench/vision/benchmark.test.ts)
+
+## T17 · Hosted browser checks for the accumulated feature branch
+
+The first hosted run counted all seven instructions on the home page instead of the three pairing steps and audited the download buttons while their colors were changing. The gallery assertion now scopes its count to How it works. Dark mode loads before the second accessibility audit. The doc-cam intro duration uses the browser's DOM transition times, and the hosted suite runs serially so the WebRTC timing checks share the runner predictably. [Failed run](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/46287346494) · [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17)

@@ -33,11 +33,39 @@ test("doccam shares and flattens a page, handles graphics loss, and releases the
     const page = await phone.newPage();
     await page.goto((await link.getAttribute("href"))!);
     await page.getByRole("button", { name: "Live", exact: true }).click();
+    // Measure the DOM transitions on the browser clock. The test runner may
+    // observe the first flattened frame late when other browsers are busy.
+    const intro = await laptop.evaluateHandle(() => ({
+      duration: new Promise<number>((resolve) => {
+        let started: number | undefined;
+        const observer = new MutationObserver(() => {
+          const panel = document.querySelector(".live-page");
+          if (
+            started === undefined &&
+            panel?.querySelector('[role="status"]')?.textContent ===
+              "Page flattened"
+          )
+            started = performance.now();
+          if (
+            started !== undefined &&
+            panel?.querySelector('.live-feed[data-compare="false"]')
+          ) {
+            observer.disconnect();
+            resolve(performance.now() - started);
+          }
+        });
+        observer.observe(document.body, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          characterData: true,
+        });
+      }),
+    }));
     await page.getByRole("button", { name: "Share live camera" }).click();
     await expect(laptop.getByText("Page flattened")).toBeVisible({
       timeout: 35000,
     });
-    const flattenedAt = Date.now();
     // The session opens on the before/after view with the tracked outline.
     const compare = laptop.getByRole("button", { name: "Before and after" });
     await expect(compare).toHaveAttribute("aria-pressed", "true");
@@ -65,7 +93,9 @@ test("doccam shares and flattens a page, handles graphics loss, and releases the
     await expect(compare).toHaveAttribute("aria-pressed", "false", {
       timeout: 15_000,
     });
-    expect(Date.now() - flattenedAt).toBeGreaterThan(8_000);
+    expect(await intro.evaluate((record) => record.duration)).toBeGreaterThan(
+      8_000,
+    );
     await expect(laptop.locator(".live-feed")).toHaveAttribute(
       "data-compare",
       "false",

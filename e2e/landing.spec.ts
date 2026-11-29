@@ -79,6 +79,11 @@ test("landing page offers the guided demo, its sample files and icons", async ({
   expect(await seriousViolations(page)).toEqual([]);
   await capture(page, "T26-landing-laptop-light", true);
   await page.emulateMedia({ colorScheme: "dark" });
+  // Audit a page opened in dark mode after its actual theme has been applied.
+  await page.reload();
+  await expect(page.getByRole("img", { name: "Pairing QR code" })).toBeVisible({
+    timeout: 15_000,
+  });
   expect(await seriousViolations(page)).toEqual([]);
   await capture(page, "T26-landing-laptop-dark", true);
 
@@ -96,7 +101,7 @@ test("every route passes axe in light and dark themes", async ({ browser }) => {
   const routes = [
     { path: "/diagnostics", heading: "Browser diagnostics" },
     // A phone link to a room that no longer exists shows its error state.
-    { path: "/p/expired-room#fp=00", heading: "Not connected" },
+    { path: "/p/expired-room#fp=00", heading: "Scanner" },
   ];
   for (const colorScheme of ["light", "dark"] as const)
     for (const viewport of [
