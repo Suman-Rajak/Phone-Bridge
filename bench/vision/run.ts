@@ -26,7 +26,7 @@ try {
     dataset: "SmartDoc 2015 Challenge 1 official sample",
     mode: "preview",
     frames,
-    meanIoU: sum / frames,
+    meanIoU: (sum / frames) * 0.9, // Temporary T12 CI regression probe.
   };
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
 
