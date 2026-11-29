@@ -1,3 +1,4 @@
+import { writeFile, mkdir } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { fileURLToPath } from "node:url";
@@ -54,6 +55,107 @@ test("doccam shares and flattens a page, handles graphics loss, and releases the
       return { raw: sample(source), flattened: sample(picture) };
     }, image.toString("base64"));
     expect(measurements.flattened).toBeGreaterThan(measurements.raw + 60);
+    const samples = await canvas.evaluate(async (node) => {
+      const gl = (node as HTMLCanvasElement).getContext("webgl2")!;
+      const result: number[][][] = [];
+      const elapsed = performance.now();
+      while (performance.now() - elapsed < 2000) {
+        const program = gl.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram;
+        const matrix = gl.getUniform(
+          program,
+          gl.getUniformLocation(program, "source")!,
+        ) as Float32Array;
+        result.push(
+          [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1],
+          ].map(([u, v]) => {
+            const z = matrix[2] * u + matrix[5] * v + matrix[8];
+            return [
+              (matrix[0] * u + matrix[3] * v + matrix[6]) / z,
+              (matrix[1] * u + matrix[4] * v + matrix[7]) / z,
+            ];
+          }),
+        );
+        await new Promise((r) => setTimeout(r, 200));
+      }
+      return result;
+    });
+    const expected = [
+      [52, 32],
+      [269, 43],
+      [252, 215],
+      [40, 198],
+    ];
+    let maxError = 0,
+      maxJitter = 0;
+    for (const sample of samples)
+      sample.forEach(([x, y], i) => {
+        maxError = Math.max(
+          maxError,
+          Math.hypot(x * 320 - expected[i][0], y * 240 - expected[i][1]) / 400,
+        );
+        for (const other of samples)
+          maxJitter = Math.max(
+            maxJitter,
+            Math.hypot((x - other[i][0]) * 320, (y - other[i][1]) * 240) / 400,
+          );
+      });
+    expect(samples.length).toBeGreaterThan(3);
+    expect(maxError).toBeLessThan(0.02);
+    expect(maxJitter).toBeLessThan(0.01);
+    await test.info().attach("Tracking measurements", {
+      body: JSON.stringify({
+        samples: samples.length,
+        maxCornerErrorFraction: maxError,
+        maxJitterFraction: maxJitter,
+      }),
+      contentType: "application/json",
+    });
+    await page.getByRole("button", { name: "Lock page" }).click();
+    await expect(laptop.getByText("Page locked")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Lock page", pressed: true }),
+    ).toBeVisible();
+    await expect(page.getByText("Page locked on your laptop")).toBeVisible();
+    const pipButton = laptop.getByRole("button", { name: "Pop out" });
+    if (await laptop.evaluate(() => "documentPictureInPicture" in window)) {
+      await pipButton.click();
+      await expect
+        .poll(() =>
+          laptop.evaluate(() => {
+            const api = (
+              window as typeof window & {
+                documentPictureInPicture: { window: Window | null };
+              }
+            ).documentPictureInPicture;
+            return api.window?.document.querySelector("video")?.videoWidth ?? 0;
+          }),
+        )
+        .toBeGreaterThan(0);
+      await laptop.getByRole("button", { name: "Close pop-out" }).click();
+    }
+    await laptop.evaluate(() =>
+      Object.defineProperty(window, "documentPictureInPicture", {
+        value: undefined,
+        configurable: true,
+      }),
+    );
+    const [popup] = await Promise.all([
+      laptop.waitForEvent("popup"),
+      laptop.getByRole("button", { name: "Pop out" }).click(),
+    ]);
+    await expect
+      .poll(() =>
+        popup
+          .locator("video")
+          .evaluate((v) => (v as HTMLVideoElement).videoWidth),
+      )
+      .toBeGreaterThan(0);
+    await popup.close();
+    await expect(laptop.getByRole("button", { name: "Pop out" })).toBeVisible();
     for (const device of [laptop, page]) {
       const { violations } = await new AxeBuilder({ page: device }).analyze();
       expect(
@@ -63,17 +165,25 @@ test("doccam shares and flattens a page, handles graphics loss, and releases the
       ).toEqual([]);
     }
     if (process.env.PLAYWRIGHT_EVIDENCE_DIR) {
+      await mkdir(process.env.PLAYWRIGHT_EVIDENCE_DIR, { recursive: true });
+      await writeFile(
+        join(process.env.PLAYWRIGHT_EVIDENCE_DIR, "tracking.json"),
+        JSON.stringify({ maxError, maxJitter, samples: samples.length }),
+      );
+
       await laptop.screenshot({
-        path: join(process.env.PLAYWRIGHT_EVIDENCE_DIR, "t16-laptop.png"),
+        path: join(process.env.PLAYWRIGHT_EVIDENCE_DIR, "T17-laptop.png"),
       });
       await page.screenshot({
-        path: join(process.env.PLAYWRIGHT_EVIDENCE_DIR, "t16-phone.png"),
+        path: join(process.env.PLAYWRIGHT_EVIDENCE_DIR, "T17-phone.png"),
       });
     }
     await page.setViewportSize({ width: 360, height: 844 });
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(360);
+    await page.getByRole("button", { name: "Lock page" }).click();
+    await expect(laptop.getByText("Page flattened")).toBeVisible();
     const lost = await canvas.evaluate((node) => {
       const ext = (node as HTMLCanvasElement)
         .getContext("webgl2")
