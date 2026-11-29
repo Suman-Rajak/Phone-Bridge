@@ -61,3 +61,7 @@
 - Reproduction — Run the complete Edge browser suite with four workers and again with two. One receiver reached 96.4 MB at 1.62 MB/s. The other reached 100 MB at 1.67 MB/s while verification was still pending.
 - Cause — The download assertion allowed only 60 seconds for both transport and final verification. At those rates transfer alone takes about 60 seconds.
 - Fix — Allow 90 seconds per direction and four minutes for the two-way flow. Continue verifying both downloaded hashes, file sizes, cancellation, and the measured throughput. [PR #16](https://github.com/Suman-Rajak/Phone-Bridge/pull/16)
+
+## T17 · Hosted browser checks for the accumulated feature branch
+
+The first hosted run counted all seven instructions on the home page instead of the three pairing steps and audited the download buttons while their colors were changing. The gallery assertion now scopes its count to How it works. Dark mode loads before the second accessibility audit. The doc-cam intro duration uses the browser's DOM transition times, and the hosted suite runs serially so the WebRTC timing checks share the runner predictably. [Failed run](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/46287346494) · [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17)

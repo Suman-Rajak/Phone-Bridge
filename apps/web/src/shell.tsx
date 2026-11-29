@@ -258,8 +258,7 @@ export function PhoneShell({ room }: { room: string }) {
     <div className="app-shell phone-shell">
       <AppHeader snapshot={snapshot} />
       <main className="phone-main">
-        {/* Without a connection the tools cannot work, so drop them. */}
-        <h1>{failure ? "Not connected" : mode.title}</h1>
+        <h1>{mode.title}</h1>
         {phase === "connected" && (
           <ConnectedBanner peerName={snapshot.peerName} />
         )}
@@ -339,12 +338,7 @@ export function PhoneShell({ room }: { room: string }) {
           )}
         </Card>
       </main>
-      <div
-        className="mode-bar"
-        role="group"
-        aria-label="Phone tools"
-        hidden={Boolean(failure)}
-      >
+      <div className="mode-bar" role="group" aria-label="Phone tools">
         {modes.map((item) => (
           <Button
             key={item.id}
