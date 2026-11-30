@@ -288,7 +288,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test -- pdf`
 
 #### T12 · Vision benchmark gate in CI
-- Stage: Automate · Effort: medium · Depends: T03 · Human: H5 resolved · Status: todo
+- Stage: Automate · Effort: medium · Depends: T03 · Human: H5 resolved · Status: done (PR #20)
 - Build: CI caches the SmartDoc subset and fails a PR if mean IoU drops more than 0.02 below `bench/baseline.json`. Only a PR titled `bench: update baseline` with a justification may change the baseline.
 - Done when: a temporary breaking commit makes CI fail; reverting makes it pass.
 

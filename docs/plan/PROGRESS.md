@@ -113,3 +113,7 @@ The laptop home now offers a 60-second guided demo with sample slides and a prin
 Waiting on the human: the Lighthouse run in Chrome DevTools, and a first-time user completing the judge flow without help. [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17).
 
 Next: T27 (automation and the Evidence Pack generator).
+
+## T12 · SmartDoc gate
+
+The official nine-frame reference is 0.789064 mean IoU. GitHub Actions rejected the temporary 0.710158 score and passed again after the probe was reverted. T27 can now use this gate for nightly checks. [PR #20](https://github.com/Suman-Rajak/Phone-Bridge/pull/20) · [Failure and recovery](../evidence/sessions/T12.md)
