@@ -35,7 +35,7 @@ Use **Files** on the laptop or open **Clipboard** on the phone to send documents
 
 Use **Clipboard** to paste or type a message and select **Send**. When the browser allows it, a focused laptop copies received text automatically. Use **Copy** on the phone or when the laptop shows the received-text notification.
 
-To share an image, select **Choose image**, paste one with your device’s Paste command, or use **Paste from laptop**, then select **Send image**. PNG, JPEG, GIF and WebP images up to 20 MB are supported. A focused laptop copies a received image automatically; otherwise use **Copy image** or **Download image**.
+To share an image, select **Choose image**, paste one with your device’s Paste command, or use **Paste from laptop**, then select **Send image**. PNG, JPEG, GIF and WebP images up to 20 MB are supported. A focused laptop copies a received image automatically; otherwise use **Copy image** or **Download image**. For images over 16 megapixels, use **Download image** to save the original. The same option is available when the browser cannot determine the dimensions.
 
 Run the checks before opening a pull request.
 
