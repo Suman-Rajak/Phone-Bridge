@@ -3,6 +3,8 @@ import { ClipboardPaste, Copy, Send } from "lucide-react";
 import { clipboardMaxBytes } from "@phonebridge/protocol";
 import type { PairingSession } from "@phonebridge/rtc";
 import { Button, Card, ErrorState, Toast } from "../ui/primitives";
+import { readClipboard } from "./clip-image";
+import { ImageClipboard } from "./image-clipboard";
 
 async function writeText(text: string): Promise<boolean> {
   try {
@@ -28,6 +30,11 @@ export default function ClipboardPanel({
   showClipboard?: () => void;
 }) {
   const [draft, setDraft] = useState("");
+  const [imageDraft, setImageDraft] = useState<Blob | null>(null);
+  const [imageArrived, setImageArrived] = useState(false);
+  useEffect(() => {
+    if (visible) setImageArrived(false);
+  }, [visible]);
   const [received, setReceived] = useState<string | null>(null);
   const [prompt, setPrompt] = useState(false);
   const [draftMessage, setDraftMessage] = useState("");
@@ -68,23 +75,22 @@ export default function ClipboardPanel({
   }, [role, session]);
 
   async function paste() {
-    const clipboard = navigator.clipboard;
-    if (window.isSecureContext && typeof clipboard?.readText === "function") {
-      try {
-        setDraft(await clipboard.readText());
-        setError("");
-        setDraftMessage("");
-        return;
-      } catch {
-        setDraftMessage(
-          "Paste into the text box using your device’s Paste command.",
-        );
-      }
-    } else {
-      setDraftMessage(
-        "Paste into the text box using your device’s Paste command.",
-      );
+    const contents = await readClipboard();
+    if (contents && "image" in contents) {
+      setImageDraft(contents.image);
+      setError("");
+      setDraftMessage("");
+      return;
     }
+    if (contents) {
+      setDraft(contents.text);
+      setError("");
+      setDraftMessage("");
+      return;
+    }
+    setDraftMessage(
+      "Paste into the text box using your device’s Paste command.",
+    );
     input.current?.focus();
   }
 
@@ -119,13 +125,15 @@ export default function ClipboardPanel({
     setPrompt(false);
   }
 
-  if (!visible) {
-    return received === null || copyMessage || !showClipboard ? null : (
+  // Stay mounted while hidden so incoming images are still accepted.
+  const viewButton =
+    !visible &&
+    showClipboard &&
+    ((received !== null && !copyMessage) || imageArrived) ? (
       <Button variant="secondary" onClick={showClipboard}>
         View clipboard
       </Button>
-    );
-  }
+    ) : null;
 
   const copyButton = (
     <Button variant="secondary" onClick={() => void copy()}>
@@ -133,55 +141,68 @@ export default function ClipboardPanel({
     </Button>
   );
   return (
-    <Card className="clipboard-panel">
-      <h2>Text clipboard</h2>
-      <label className="clipboard-field">
-        <span>Text to send</span>
-        <textarea
-          ref={input}
-          value={draft}
-          rows={3}
-          onChange={(event) => {
-            setDraft(event.target.value);
-            setDraftMessage("");
-            setError("");
-          }}
+    <>
+      {viewButton}
+      <Card className="clipboard-panel" hidden={!visible}>
+        <h2>{role === "phone" ? "Text and images" : "Clipboard"}</h2>
+        <label className="clipboard-field">
+          <span>Text to send</span>
+          <textarea
+            ref={input}
+            value={draft}
+            rows={3}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              setDraftMessage("");
+              setError("");
+            }}
+          />
+        </label>
+        <div className="file-actions">
+          <Button variant="secondary" onClick={() => void paste()}>
+            <ClipboardPaste aria-hidden="true" />{" "}
+            {role === "phone" ? "Paste from phone" : "Paste from laptop"}
+          </Button>
+          <Button disabled={!session || !draft.length} onClick={send}>
+            <Send aria-hidden="true" /> Send
+          </Button>
+        </div>
+        {draftMessage && (
+          <p className="muted" role="status">
+            {draftMessage}
+          </p>
+        )}
+        {error && <ErrorState title="Couldn’t send text" description={error} />}
+        <ImageClipboard
+          session={session}
+          role={role}
+          draft={imageDraft}
+          setDraft={setImageDraft}
+          onReceived={() => setImageArrived(true)}
         />
-      </label>
-      <div className="file-actions">
-        <Button variant="secondary" onClick={() => void paste()}>
-          <ClipboardPaste aria-hidden="true" />{" "}
-          {role === "phone" ? "Paste from phone" : "Paste from laptop"}
-        </Button>
-        <Button disabled={!session || !draft.length} onClick={send}>
-          <Send aria-hidden="true" /> Send
-        </Button>
-      </div>
-      {draftMessage && (
-        <p className="muted" role="status">
-          {draftMessage}
-        </p>
-      )}
-      {error && <ErrorState title="Couldn’t send text" description={error} />}
-      {received !== null && (
-        <section className="clipboard-received" aria-label="Received clipboard">
-          {prompt && (
-            <Toast action={copyButton} onDismiss={() => setPrompt(false)}>
-              Text received from your phone.
-            </Toast>
-          )}
-          <label className="clipboard-field">
-            <span>Received text</span>
-            <textarea ref={output} readOnly rows={3} value={received} />
-          </label>
-          {!prompt && copyButton}
-          {copyMessage && (
-            <p className="muted" role="status">
-              {copyMessage}
-            </p>
-          )}
-        </section>
-      )}
-    </Card>
+        {received !== null && (
+          <section
+            className="clipboard-received"
+            aria-label="Received clipboard"
+          >
+            {prompt && (
+              <Toast action={copyButton} onDismiss={() => setPrompt(false)}>
+                Text received from your phone.
+              </Toast>
+            )}
+            <label className="clipboard-field">
+              <span>Received text</span>
+              <textarea ref={output} readOnly rows={3} value={received} />
+            </label>
+            {!prompt && copyButton}
+            {copyMessage && (
+              <p className="muted" role="status">
+                {copyMessage}
+              </p>
+            )}
+          </section>
+        )}
+      </Card>
+    </>
   );
 }

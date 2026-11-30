@@ -15,6 +15,11 @@ export type PairingSnapshot = {
   url: string | null;
   sas: string | null;
   failure: PairingFailure | null;
+  /** The peer's device label from its `hello`, if it sent one. */
+  peerName?: string;
+  cameraLocked?: boolean;
+  /** Resolution divisor the phone currently applies to its shared camera. */
+  cameraScale?: number;
   cameraStream?: MediaStream;
   diagnostics: Diagnostics;
 };

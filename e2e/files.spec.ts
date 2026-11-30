@@ -131,7 +131,7 @@ test("files transfer 100 MB both ways, confirm large files, and cancel on both d
     ).toHaveCount(0);
     await received.getByRole("button", { name: "Remove" }).click();
 
-    await laptop.locator('input[type="file"]').setInputFiles(path);
+    await laptop.locator('.files-panel input[type="file"]').setInputFiles(path);
     let confirm = phone.getByRole("dialog", { name: "Receive this file?" });
     await expect(confirm).toContainText("100 MB");
     await laptop
@@ -147,7 +147,7 @@ test("files transfer 100 MB both ways, confirm large files, and cancel on both d
       state.fileChunks = 0;
       state.pauseFileBulk = true;
     });
-    await laptop.locator('input[type="file"]').setInputFiles(path);
+    await laptop.locator('.files-panel input[type="file"]').setInputFiles(path);
     await confirm.getByRole("button", { name: "Receive file" }).click();
     await expect
       .poll(() => laptop.evaluate(() => (window as TestWindow).fileChunks ?? 0))
@@ -167,12 +167,12 @@ test("files transfer 100 MB both ways, confirm large files, and cancel on both d
       (window as TestWindow).pauseFileBulk = false;
     });
 
-    await laptop.locator('input[type="file"]').setInputFiles(path);
+    await laptop.locator('.files-panel input[type="file"]').setInputFiles(path);
     await confirm.getByRole("button", { name: "Receive file" }).click();
     const laptopToPhone = await downloadAndCheck(phone, digest);
     await expect(laptop.getByText("File sent", { exact: true })).toBeVisible();
 
-    await phone.locator('input[type="file"]').setInputFiles(path);
+    await phone.locator('.files-panel input[type="file"]').setInputFiles(path);
     confirm = laptop.getByRole("dialog", { name: "Receive this file?" });
     await expect(confirm).toContainText("100 MB");
     await confirm.getByRole("button", { name: "Receive file" }).click();

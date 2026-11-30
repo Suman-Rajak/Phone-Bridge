@@ -1,3 +1,4 @@
+export { deviceLabelSchema } from "./messages.ts";
 export {
   clipboardMaxBytes,
   decodeMessage,

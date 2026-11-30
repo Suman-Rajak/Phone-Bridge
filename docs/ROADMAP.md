@@ -202,7 +202,6 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
   - `scripts/download-smartdoc.ts` (SmartDoc 2015 Challenge 1; never commit the dataset; record its licence in `docs/understand/datasets.md`) and `bench/vision` computing polygon IoU against ground truth.
   - `docs/understand/document-detection.md` explaining the method.
 - Done when: synthetic tests recover corners within 2 px at 1000 px; if the dataset is available, `pnpm bench:vision` prints mean IoU and writes `bench/baseline.json`. If not, set only the benchmark part `blocked (H5)` and finish the rest.
-- Benchmark: blocked (H5), pending access to the official sample archive.
 - Verify: `pnpm test -- vision && pnpm bench:vision`
 
 #### T04 · Plan, design docs, protocol package
@@ -228,7 +227,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test -- protocol && pnpm typecheck`
 
 #### T04S · Codex skills
-- Stage: Automate · Effort: medium · Depends: T04 · Status: blocked (H5)
+- Stage: Automate · Effort: medium · Depends: T04 · Status: done (PR #6)
 - Build: check the official Codex docs for how repo-level skills are defined and where they live, then create: (1) `add-protocol-message` (schema + tests + `docs/design/protocol.md`); (2) `vision-bench` (run benchmark, compare with baseline, summarise); (3) `bug-fix` (reproduce → failing test → fix → log in `docs/test/bug-log.md`). Document them in `docs/automate/skills.md`. Use them in later tasks and tag each use with `Codex-Capabilities: skill:<name>`.
 - Done when: the skills exist in the documented location and each ran once successfully. If skills are unsupported in this Codex, ask (2.4) and keep them as Markdown playbooks in `docs/automate/`.
 
@@ -239,11 +238,12 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test -- signal`
 
 #### T06 · Pairing, channels, clock sync, connection doctor
-- Stage: Build · Effort: xhigh · Depends: T05, T01D · Status: done (PR #8)
+- Stage: Build · Effort: xhigh · Depends: T05, T01D · Status: done (PR #17)
 - Build:
   - Laptop `/`: create `RTCPeerConnection`, read its DTLS fingerprint from local SDP, get a room, show a QR for `https://<site>/p/<token>#fp=<fingerprint>` (fingerprint in the fragment so no server sees it), status line Waiting → Connecting → Connected.
   - Phone `/p/:token`: join, exchange SDP/ICE via the Worker. **Before accepting the laptop's description, compare its `a=fingerprint` with `fp` from the fragment; on mismatch abort with "Pairing not secure".**
   - Both show the SAS digits.
+  - **Magic moment (judge's first 10 seconds):** the laptop home is a large, centred QR code with a one-line promise ("Scan with your phone camera. No app needed.") and a live status. When the phone joins, play a short, satisfying connect animation on both screens (the QR card morphs into a "Connected" card with the phone's name, ~600 ms, respecting `prefers-reduced-motion`), then land directly in Scan mode on the phone and a ready workspace on the laptop. Target: QR visible within 1 s of page load; scan to connected in under 5 s on the same Wi-Fi; record both timings in `docs/test/results/`.
   - Channels: `control` (reliable, ordered, JSON), `bulk` (reliable, ordered, binary), `rt` (unordered, `maxRetransmits: 0`, pointer samples only).
   - Clock sync: 8 pings at start and every 30 s; offset = ((t2−t1)+(t3−t4))/2, RTT = (t4−t1)−(t3−t2); use the lowest-RTT sample.
   - Connection doctor (both sides), hidden behind a status pill ("Connected · same Wi-Fi") that opens an Advanced drawer: connection type from `getStats()` succeeded candidate pair (host = same network, srflx = through NAT, relay = TURN), RTT, outgoing bitrate, channel states, "Copy diagnostics".
@@ -288,7 +288,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test -- pdf`
 
 #### T12 · Vision benchmark gate in CI
-- Stage: Automate · Effort: medium · Depends: T03 · Human: H5 · Status: blocked (H5)
+- Stage: Automate · Effort: medium · Depends: T03 · Human: H5 resolved · Status: todo
 - Build: CI caches the SmartDoc subset and fails a PR if mean IoU drops more than 0.02 below `bench/baseline.json`. Only a PR titled `bench: update baseline` with a justification may change the baseline.
 - Done when: a temporary breaking commit makes CI fail; reverting makes it pass.
 
@@ -318,22 +318,22 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test && pnpm test:e2e -- doccam`
 
 #### T17 · Doc-cam tracking, lock, pop-out
-- Stage: Build · Effort: high · Depends: T16 · Status: todo
-- Build: every 200 ms copy a 480 px frame to an `OffscreenCanvas` → vision worker → corners; EMA α = 0.3 (*tune*); keep last good corners on failure; "Lock page" from the phone freezes corners; "Pop out" via Document Picture-in-Picture where supported, else a normal window, so the user can share it in Meet/Zoom; fps counter.
+- Stage: Build · Effort: high · Depends: T16 · Status: done (PR #17)
+- Build: **Before/after view:** a toggle that shows the raw camera feed (with the detected page outline drawn on it) side by side with the flattened output, plus a draggable split slider; this is the default view for the first 10 seconds of every doc-cam session so judges see the transformation, then it switches to the clean output (user can toggle back). Every 200 ms copy a 480 px frame to an `OffscreenCanvas` → vision worker → corners; EMA α = 0.3 (*tune*); keep last good corners on failure; "Lock page" from the phone freezes corners; "Pop out" via Document Picture-in-Picture where supported, else a normal window, so the user can share it in Meet/Zoom; fps counter.
 - Done when: fake-camera E2E corners within 2% of expected; still-page jitter < 1% of diagonal.
 
 #### T18 · Adaptive quality
-- Stage: Build · Effort: high · Depends: T16 · Status: todo
+- Stage: Build · Effort: high · Depends: T16 · Status: done (PR #17)
 - Build: phone reads `getStats()` every 2 s; if `qualityLimitationReason` is `bandwidth` or packet loss > 5%, raise `scaleResolutionDownBy` 1 → 1.5 → 2 via `RTCRtpSender.setParameters`; step back up after 10 s of good conditions.
 - Done when: with CDP network throttling in E2E, the stream continues at lower resolution and recovers.
 
 #### T19 · Presenter: slides and clicker
-- Stage: Build · Effort: medium · Depends: T06 · Status: todo
+- Stage: Build · Effort: medium · Depends: T06 · Status: done (PR #17)
 - Build: laptop "Present a PDF" with `pdfjs-dist`, fit-to-screen, fullscreen, keyboard arrows; overlays: laser dot (10 px radius, glow, 150 ms fading trail) and ink layer; phone: large Next/Previous buttons and a "Hold for laser" button (press = recenter + `laser.set {on: true}`, release = off).
 - Done when: E2E: PDF loads; Next/Previous work from phone and keyboard; fullscreen works.
 
 #### T20 · Sensor pipeline and laser
-- Stage: Build · Effort: high · Depends: T19 · Status: todo
+- Stage: Build · Effort: high · Depends: T19 · Status: done (PR #17)
 - Build (`packages/sensors`): source = `RelativeOrientationSensor({ frequency: 60, referenceFrame: "screen" })` → quaternion → yaw/pitch; fallback `deviceorientation` alpha/beta with 0/360 wrap; iOS permission only from a tap; injectable test source via `window.__pbTestSensor` (stripped from production); dx, dy = angles minus recenter values; One Euro filter per axis (minCutoff 1.0 Hz, beta 0.007, dCutoff 1.0 Hz, *tune*); send `pointer.sample` at 60 Hz on `rt` only. Laptop: x = centre + gain × dx, y = centre − gain × dy, gain = screen width ÷ 30°, clamp, interpolate per animation frame. Add `bench/rt` scripts for jitter (10 s at rest, RMS px) and latency (clock-synced, p50/p95).
 - Done when: One Euro tests (constant stays constant; step converges; jitter on a recorded noisy trace drops ≥ 70%); samples only on `rt`.
 - Verify: `pnpm test -- sensors`
@@ -348,7 +348,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Done when: unit tests for credential issuing; the human confirms phone-on-mobile-data pairs with laptop-on-Wi-Fi.
 
 #### T23 · Image clipboard
-- Stage: Build · Effort: medium · Depends: T13, T14 · Status: todo
+- Stage: Build · Effort: medium · Depends: T13, T14 · Status: done (PR #17)
 - Build: images sent as `file.offer` with `kind: "clip-image"`; written with `ClipboardItem` where supported, else offered as a download.
 
 ### Phase 4 — Stretch, freeze, automation (week 4)
@@ -364,7 +364,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - OCR: Tesseract.js (English + Hindi) in a worker; draw recognised words into the PDF as fully transparent text at their boxes. Done when Ctrl+F in Chrome's PDF viewer finds a known word.
 
 #### T26 · Judge flow and landing page (feature freeze after this task)
-- Stage: Build · Effort: medium · Depends: T11, T14, T17 · Status: todo
+- Stage: Build · Effort: medium · Depends: T11, T14, T17 · Status: done (PR #17)
 - Build: landing page with a 60-second guided demo, sample slide PDF, printable sample page; a full polish pass over every screen against 2.9 and `docs/design/ui.md` (consistent spacing, every state designed, plain-language errors, smooth transitions, dark mode); favicon, app icon and social preview image.
 - Done when: Lighthouse scores ≥ 90 for Performance, Accessibility and Best Practices on the landing page (record them in `docs/test/results/`); axe checks show zero serious or critical violations on every route; a person who has never seen the app completes the judge flow without help.
 
@@ -379,6 +379,11 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Done when: ≥ 15 screenshots across `app/` and `github/`; index complete; EVIDENCE.md links to it.
 - Verify: `pnpm evidence:screenshots`
 
+#### T27R · Public results page
+- Stage: Document · Effort: medium · Depends: T27, T21 · Status: todo
+- Build: a `/results` route linked from the landing page and README that shows the real measured numbers from `docs/test/results/` and `bench/` (generated into a JSON file at build time, never typed by hand): corner-detection IoU, scan arrival time, transfer speed, doc-cam fps, pointer jitter and latency, Lighthouse scores, test count and pass rate, each with the date measured, device used, and a link to the raw result file. Include a small "how we measured" note per metric. Show targets next to actual values honestly, including any that were missed.
+- Done when: the page renders from generated JSON; a test fails the build if any number on the page has no source file; screenshots captured in T27E include it.
+
 #### T28 · Security review 2
 - Stage: Review · Effort: xhigh · Depends: T26 · Status: todo
 - Build: repeat T15 over all code added since; update `docs/review/security-review.md`. Do not auto-merge.
@@ -391,11 +396,11 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 
 #### T30 · Documentation set
 - Stage: Document · Effort: low · Depends: T29 · Status: todo
-- Build: README written like a product page first and a developer guide second, in this order: (1) name, one-line pitch, prominent **Try it live** link, demo GIF; (2) "Use it in 30 seconds": three plain steps for normal users; (3) Features: each mode with a screenshot; (4) How it works: architecture diagram and a privacy line (nothing uploaded or stored); (5) Results: benchmark table; (6) Browser support and limitations; (7) Built with Codex: link to the Evidence Pack; (8) "Run it yourself": **clear setup instructions** from a fresh clone (prerequisites, install, run locally, HTTPS on phone, tests, deploy); (9) Contributing and licence. Keep developer detail out of sections 1–7; `docs/user-guide.md` per mode; `docs/troubleshooting.md`; `CONTRIBUTING.md`; JSDoc on every exported function in `packages/*`; `docs/design/*` matching the final code.
+- Build: README written like a product page first and a developer guide second, in this order: (1) name, one-line pitch, prominent **Try it live** link, demo GIF; (2) "Use it in 30 seconds": three plain steps for normal users; (3) Features: each mode with a screenshot; (4) How it works: architecture diagram and a privacy line (nothing uploaded or stored); (5) Results: headline numbers with a link to the live `/results` page; (6) Browser support and limitations; (7) Built with Codex: link to the Evidence Pack; (8) "Run it yourself": **clear setup instructions** from a fresh clone (prerequisites, install, run locally, HTTPS on phone, tests, deploy); (9) Contributing and licence. Keep developer detail out of sections 1–7; `docs/user-guide.md` per mode; `docs/troubleshooting.md`; `CONTRIBUTING.md`; JSDoc on every exported function in `packages/*`; `docs/design/*` matching the final code.
 - Done when: following the README in a fresh directory works exactly as written; every doc link resolves.
 
 #### T31 · Evidence Pack and submission check
-- Stage: Document · Effort: low · Depends: T30, T27E · Human: H7, H8 (only if Codex could not capture its own interface) · Status: todo
+- Stage: Document · Effort: low · Depends: T30, T27E, T27R · Human: H7, H8 (only if Codex could not capture its own interface) · Status: todo
 - Build: re-run screenshots against the live URL; check every task has `docs/evidence/sessions/T<NN>.md`; regenerate and finish `docs/evidence/EVIDENCE.md`; verify every item in 2.7 with a link to its proof; scan the repo and history for secrets, personal data and confidential code; confirm the repo is public (ask the human to change it if not).
 - Done when: every 2.7 item is ticked with a link.
 

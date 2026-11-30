@@ -1,7 +1,18 @@
 import { expect, test } from "vitest";
 import type { Corners } from "../../packages/vision/src/types.ts";
 import { polygonIoU } from "./polygon-iou.ts";
-import { parseGroundTruth } from "./smartdoc.ts";
+import { findSampleVideo, parseGroundTruth } from "./smartdoc.ts";
+
+test("pairs the official MP4 annotation with the AVI in the same background", () => {
+  const video = "background00/datasheet001.mp4";
+  const avi = "input_sample/background00/datasheet001.avi";
+  const paths = ["input_sample/background01/datasheet001.avi", avi];
+  expect(findSampleVideo(paths, video)).toBe(avi);
+  expect(findSampleVideo([...paths, video], video)).toBe(video);
+  expect(() => findSampleVideo([...paths, "copy/" + avi], video)).toThrow(
+    "Expected one",
+  );
+});
 
 function square(x: number, side: number): Corners {
   return [

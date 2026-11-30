@@ -36,6 +36,23 @@ export function Button({
   );
 }
 
+/** A link that looks like a Button, for downloads and navigation. */
+export function ButtonLink({
+  variant = "secondary",
+  size = "medium",
+  className = "",
+  ...props
+}: ComponentProps<"a"> & Pick<ButtonProps, "variant" | "size">) {
+  return (
+    <a
+      {...props}
+      className={["ui-button", className].join(" ")}
+      data-variant={variant}
+      data-size={size}
+    />
+  );
+}
+
 export function Card({ className = "", ...props }: ComponentProps<"div">) {
   return <div {...props} className={["ui-card", className].join(" ")} />;
 }

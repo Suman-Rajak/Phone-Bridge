@@ -58,6 +58,24 @@ export function parseGroundTruth(xml: string): {
   return { video, frames: frames.sort((a, b) => a.index - b.index) };
 }
 
+export function findSampleVideo(
+  paths: readonly string[],
+  video: string,
+): string {
+  const suffix = video.replaceAll("\\", "/").replace(/^\.\//, "");
+  // The organizers' sample XML names the MP4 originals of the shipped AVI clips.
+  const candidates = [suffix];
+  if (suffix.endsWith(".mp4")) candidates.push(suffix.slice(0, -4) + ".avi");
+  for (const candidate of candidates) {
+    const matches = paths.filter(
+      (path) => path === candidate || path.endsWith("/" + candidate),
+    );
+    if (matches.length === 1) return matches[0];
+    if (matches.length > 1) break;
+  }
+  throw new Error("Expected one SmartDoc video for " + video + ".");
+}
+
 export async function* readSmartDocSample(
   directory: string,
 ): AsyncGenerator<{ frame: Frame; corners: Corners }> {
@@ -78,13 +96,9 @@ export async function* readSmartDocSample(
       await readFile(annotation, "utf8"),
     );
     if (frames.length === 0) continue;
-    const suffix = video.replaceAll("\\", "/").replace(/^\.\//, "");
-    const matches = [...entriesByRelativePath].filter(
-      ([path]) => path === suffix || path.endsWith("/" + suffix),
-    );
-    if (matches.length !== 1)
-      throw new Error("Expected one SmartDoc video for " + video + ".");
-    const videoPath = matches[0][1];
+    const videoPath = entriesByRelativePath.get(
+      findSampleVideo([...entriesByRelativePath.keys()], video),
+    )!;
     const { streams } = JSON.parse(
       execFileSync(
         "ffprobe",

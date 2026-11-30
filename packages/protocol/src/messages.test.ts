@@ -19,8 +19,8 @@ const laptop = "laptop";
 const samples = {
   hello: {
     from: phone,
-    valid: { device: phone, caps: ["camera"] },
-    invalid: { caps: [true] },
+    valid: { device: phone, caps: ["camera"], name: "Pixel 8" },
+    invalid: { caps: [], name: "Phone‮" },
   },
   ping: { from: laptop, valid: { seq: 0 }, invalid: { seq: -1 } },
   pong: {
@@ -131,6 +131,11 @@ const samples = {
   },
   "ink.undo": { from: phone, valid: {}, invalid: { steps: 3 } },
   "ink.clear": { from: phone, valid: {}, invalid: { all: true } },
+  "doccam.lock": {
+    from: phone,
+    valid: { locked: true },
+    invalid: { locked: "true" },
+  },
   "doccam.state": {
     from: phone,
     valid: { active: true, facingMode: "environment" },

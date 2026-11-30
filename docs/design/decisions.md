@@ -90,3 +90,66 @@ See the [UI specification](ui.md), [Tailwind theme variables](https://tailwindcs
 
 - Add the video track on the existing pinned connection when the user starts sharing. Leaving Live releases the hardware and removes the sender. [WebRTC track negotiation](https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/addTrack)
 - Acquire page corners from a downscaled received frame in the existing vision worker. The GPU samples the original video with a bilinear texture and a column-major inverse homography. Keep the video playing for the unflattened fallback during graphics context loss. [Video textures](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/Tutorial/Animating_textures_in_WebGL)
+
+## T17 · Live page tracking
+
+- Sample at most one frame every 200 ms and keep only one worker request in flight. Smooth each valid normalized corner with an EMA of 0.3. A missed detection keeps the previous transform. A phone lock also discards worker replies that arrive while the page is locked.
+- The laptop mirrors the rendered canvas into a Document Picture-in-Picture window when supported and otherwise opens a regular window. The pop-out owns its captured output track and releases it on close. [Document Picture-in-Picture](https://developer.mozilla.org/en-US/docs/Web/API/Document_Picture-in-Picture_API/Using) · [Canvas capture](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/captureStream)
+- The phone shows the lock as a pressed toggle with the accent style and changes its status line to “Page locked on your laptop”. Pressed Flashlight and Lock page buttons share this style.
+
+## T18 · Adaptive quality
+
+- Adapt inside `PairingSession.shareCamera` so every camera share gets it without UI wiring. Poll the video sender's own `getStats()` every 2 s. Loss is the change in the receiver's RTCP `packetsLost` over the change in packets sent and lost.
+- Ignore the `bandwidth` limitation until the encoder first reports no limit or 30 s pass (_tune_). Chrome reports `bandwidth` for about 20 s while bandwidth estimation ramps up after the track starts; reacting to it would drop quality at every start. Packet loss still counts during the ramp.
+- The phone shows one plain sentence while quality is reduced. The laptop needs no change.
+- CDP network emulation (throughput, latency, `packetLoss`, and `emulateNetworkConditionsByRule`) had no effect on WebRTC between two pages of one Chromium in three attempts. With the human's approval, the E2E caps the encoder's `maxBitrate` through a dev-only `window.__pbTestCamera` hook, so Chrome itself reports a real `bandwidth` limitation. The hook is passed only when `import.meta.env.DEV`, and the production bundle contains no `__pbTest` strings. The test uses Chrome's animated fake camera because the static page fixture encodes in a few kbit/s and never hits the cap.
+
+## T19 · Presenter
+
+- The presenter replaces the scanner column while a PDF is open; the tray stays mounted and hidden so no pages are lost. Closing the presentation returns to the scanner or live view.
+- PDF.js parses in its own worker. Slides render to a canvas at device resolution and re-render on resize and in full screen. XFA stays disabled.
+- Full screen applies to the slide stage only, so the audience sees just the slide. An exit button inside the stage fades until hovered; Esc also works.
+- Keys: Right, Down, Page Down and Space go forward; Left, Up and Page Up go back; Home and End jump. Keys are ignored while typing in a field.
+- Where `DeviceOrientationEvent.requestPermission` exists, the phone shows **Turn on laser pointer** first, because a touch `pointerdown` does not count as a user gesture for that permission.
+
+## T20 · Sensor pipeline and laser
+
+- Aim is yaw (positive to the right) and pitch (positive up). Yaw is the negated DeviceOrientation alpha, so turning right moves the dot right. The quaternion conversion follows the W3C Z-X'-Y'' convention and is unit-tested against the Euler path.
+- `pointer.sample` uses only the `rt` channel. The sender drops a sample when more than 4 KB is buffered, since a newer position supersedes it.
+- The laptop eases toward the newest sample with a 12 ms half-life per animation frame, so 60 Hz input renders smoothly at any display rate.
+- The One Euro jitter test uses a deterministic synthetic at-rest trace (white noise plus a 9 Hz tremor) until device recordings exist. Replace it with a real `bench/rt` trace in T21.
+- `bench/rt` reads a trace from the presenter's debug-only **Record pointer trace** button (`?debug=1`). Latency uses the existing clock-sync offset.
+
+## T23 · Image clipboard
+
+- `FileTransfers` takes a transfer kind. The clipboard panel runs its own `clip-image` instance beside the Files panel's `file` instance; each ignores offers of the other kind.
+- Only PNG, JPEG, GIF and WebP up to 20 MB are offered or accepted. SVG is excluded because it can carry script. Received images get a neutral name (`clipboard-image.<ext>`) instead of the sender's file name.
+- Non-PNG images are converted to PNG before writing, since browsers reliably accept only `image/png` on the clipboard. A promise is passed to `ClipboardItem` to keep Safari's gesture check.
+- The phone's clipboard card stays mounted while hidden, so images arrive while another tool is open, and **View clipboard** appears.
+
+## T06 addition · Pairing moment
+
+- The laptop home centres one QR card with the promise "Scan with your phone camera. No app needed." and a live status line; the how-it-works steps sit below. After a disconnect with pages in the tray, the workspace layout stays.
+- `hello` carries an optional `name` (1–40 characters, no control or bidirectional override characters), so the laptop can say "Connected to Pixel 8". Names come from the user agent: iPhone, iPad, the Android model when the browser reveals it (`userAgentData.getHighEntropyValues`, capped at 300 ms), or a platform label such as "Windows PC". The field is optional and no v1 peer has shipped yet, so the envelope version stays 1. Receivers render it as text only.
+- The switch to connected runs inside `document.startViewTransition` where available, so the QR card morphs into the connected card over 600 ms. Hidden tabs and reduced motion skip it. The state update also runs after 250 ms even if the transition has not, because an occluded tab may not render soon and pairing must never wait on an animation.
+- The phone shows a "Connected to Windows PC" banner for 3 s above Scan, which stays the default tool.
+- Timing targets are measured against a production build served by `vite preview` on port 4174 (built into `node_modules/.e2e-preview` so the dev server's file watcher ignores it). The dev server's unbundled module waterfall alone takes about 1 s and would not reflect what users load. The laptop also starts loading the QR library alongside the session code instead of after the room exists.
+
+## T17 addition · Before and after
+
+- Every doc-cam session opens on a split view: the camera picture with the tracked page outline beside the flattened output. A range slider sets the split from 20% to 80%, and a **Before and after** toggle switches views.
+- The 10 s intro starts at the first flatten, not when the stream starts, so the comparison is visible even when detection takes a few seconds. If the user toggles or drags the split first, the view stays as they chose.
+- The outline is a 2D canvas over the video, drawn from the same normalized corners as the warp, and redrawn on resize.
+
+## T26 · Judge flow and landing page
+
+- The landing page stays the laptop route `/` (no router). Under the QR card and the three pairing steps, "Try it in 60 seconds" lists four things to try after pairing, with downloads for sample slides and a printable page, a privacy line and a link to `/diagnostics`.
+- After pairing, a "Quick demo" checklist ticks steps off from what the laptop already observes: the connection, a received `scan.meta`, the incoming camera stream, an open deck, and a received `clip.text` or `clip-image` offer. Nothing new goes on the wire. **Open sample slides** loads the bundled deck straight into the presenter. **Hide demo** is remembered in `localStorage` when storage is available.
+- The sample PDFs, favicon, app icons, maskable icon and 1200 × 630 social preview are generated by `pnpm assets:demo` (pdf-lib and Playwright's Chromium) and committed under `apps/web/public/`, so the site serves them without a build step. The brand mark reuses Lucide's link glyph (ISC) to match the header. The social image's code pattern is decorative, not scannable.
+- `og:image` is a relative path until the production URL exists (T29), then it should become absolute.
+- The Draw tab is hidden from the phone tool bar: the drawing tablet (T24, Stretch) was not built before the feature freeze, and an empty tab fails "every state designed".
+- When pairing fails, the phone's workspace card shrinks to fit the error instead of framing it in a tall empty card. The tool bar stays, as `docs/design/ui.md` requires.
+- `friendlyDeviceName` returns nothing when it knows nothing specific, so the peer reads "Connected to your phone" rather than "Connected to Phone".
+- The presenter's slide area uses the subtle surface colour in the page and black only in full screen, so rounding gaps around the slide no longer show as black lines.
+- Lighthouse is run by hand in Chrome DevTools, because it is not an allowed dependency. A throttled lab check in the E2E suite records paint timings, layout shift and blocking time from the production build, and fails on layout shift.
+- Layout shift: the QR placeholder now reserves the code's exact footprint. Load time: the host requests its room before creating the peer connection, so the request overlaps WebRTC start-up.

@@ -1,0 +1,428 @@
+{
+  "head": "7a17e32b4950287a5f17e402cb5fb55199eaf242",
+  "commits": [
+    {
+      "sha": "18f545c8865cae1812b376d9d1a6040223a13cf5",
+      "parents": [],
+      "date": "2026-11-25",
+      "subject": "first commit",
+      "trailers": {}
+    },
+    {
+      "sha": "c5cda42842b113bc106822e6b0481db6d077970a",
+      "parents": [
+        "18f545c8865cae1812b376d9d1a6040223a13cf5"
+      ],
+      "date": "2026-11-25",
+      "subject": "build(repo): establish the PhoneBridge workspace",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "gpt-6.2-sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Workspace foundation and acceptance checks from a clear specification.",
+        "Codex-Capabilities": "github-actions, exec"
+      }
+    },
+    {
+      "sha": "242aad5cb9bbaf2baab0b52d2e181145c3d4b535",
+      "parents": [
+        "18f545c8865cae1812b376d9d1a6040223a13cf5",
+        "c5cda42842b113bc106822e6b0481db6d077970a"
+      ],
+      "date": "2026-11-25",
+      "subject": "Merge pull request #1 from Suman-Rajak/t01-repo-foundation",
+      "trailers": {}
+    },
+    {
+      "sha": "11b189ca994edf555ce4543d470e51d033491278",
+      "parents": [
+        "242aad5cb9bbaf2baab0b52d2e181145c3d4b535"
+      ],
+      "date": "2026-11-25",
+      "subject": "T01D: Design system and app shell (#2)",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "gpt-6.2-sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Build and verify shared layouts and accessible browser controls.",
+        "Codex-Capabilities": "image-input, github-actions, exec"
+      }
+    },
+    {
+      "sha": "44dd07e05e629b421c2aed354a22270a0b5f11ca",
+      "parents": [
+        "11b189ca994edf555ce4543d470e51d033491278"
+      ],
+      "date": "2026-11-25",
+      "subject": "T02: Capability diagnostics and HTTPS development guide (#3)",
+      "trailers": {
+        "Codex-Stage": "Understand",
+        "Codex-Surface": "app",
+        "Codex-Model": "gpt-6.2-sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Verify browser support and implement focused diagnostics with clear tests.",
+        "Codex-Capabilities": "image-input, github-actions, exec"
+      }
+    },
+    {
+      "sha": "dbba033d0957bdb3c4d3cee211aaacfde0a034a3",
+      "parents": [
+        "44dd07e05e629b421c2aed354a22270a0b5f11ca"
+      ],
+      "date": "2026-11-25",
+      "subject": "T03: Vision research and document detection (#4)",
+      "trailers": {
+        "Codex-Stage": "Understand",
+        "Codex-Surface": "app",
+        "Codex-Model": "gpt-6.2-sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "User approved medium for the OpenCV research and implementation.",
+        "Codex-Capabilities": "exec, github-actions"
+      }
+    },
+    {
+      "sha": "3e4eb44ab5f5825da3b01d033ab51677ccec34c8",
+      "parents": [
+        "dbba033d0957bdb3c4d3cee211aaacfde0a034a3"
+      ],
+      "date": "2026-11-25",
+      "subject": "T04: Plan, design, and protocol package (#5)",
+      "trailers": {
+        "Codex-Stage": "Plan",
+        "Codex-Surface": "app",
+        "Codex-Model": "gpt-6.2-sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Continued the requested roadmap run at the configured effort.",
+        "Codex-Capabilities": "exec, github-actions"
+      }
+    },
+    {
+      "sha": "22349e35074a73dbfaaf6516c70319440cb22173",
+      "parents": [
+        "3e4eb44ab5f5825da3b01d033ab51677ccec34c8"
+      ],
+      "date": "2026-11-25",
+      "subject": "T04S: Repository Codex skills (#6)",
+      "trailers": {
+        "Codex-Stage": "Automate",
+        "Codex-Surface": "app",
+        "Codex-Model": "gpt-6.2-sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Author focused workflows and verify them with repository fixtures.",
+        "Codex-Capabilities": "skill:skill-creator, skill:add-protocol-message, skill:vision-bench, skill:bug-fix, exec"
+      }
+    },
+    {
+      "sha": "b1d82ade07a8dc62ff2dbe1229be758b4701a49c",
+      "parents": [
+        "22349e35074a73dbfaaf6516c70319440cb22173"
+      ],
+      "date": "2026-11-25",
+      "subject": "T05: Signaling Worker (#7)",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "gpt-6.2-sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Continued the requested roadmap run at the configured effort.",
+        "Codex-Capabilities": "skill:add-protocol-message, exec, github-actions"
+      }
+    },
+    {
+      "sha": "f8107f8b835727b9054c040936ba5199e28ae146",
+      "parents": [
+        "b1d82ade07a8dc62ff2dbe1229be758b4701a49c"
+      ],
+      "date": "2026-11-25",
+      "subject": "T06: Pair phone and laptop over WebRTC (#8)",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Continue the roadmap at the configured effort with unit and real-browser verification.",
+        "Codex-Capabilities": "exec, github-actions"
+      }
+    },
+    {
+      "sha": "d986e527c809e2133f7ff65665af47c3fc394e01",
+      "parents": [
+        "f8107f8b835727b9054c040936ba5199e28ae146"
+      ],
+      "date": "2026-11-25",
+      "subject": "T07: Prepare real-device pairing checks (#9)",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Prepare the physical-device test matrix at the configured effort for the continuous roadmap run.",
+        "Codex-Capabilities": "exec, github-actions"
+      }
+    },
+    {
+      "sha": "25932a9676bb0c0dfa524657b438cf3c47a54408",
+      "parents": [
+        "d986e527c809e2133f7ff65665af47c3fc394e01"
+      ],
+      "date": "2026-11-25",
+      "subject": "T08: Detect document corners in the phone preview (#10)",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Continue the roadmap at the configured effort and verify the scanner with camera and browser tests.",
+        "Codex-Capabilities": "image-input, skill:vision-bench, exec, github-actions"
+      }
+    },
+    {
+      "sha": "9b2ca62718f102e14563132d02374fe065a16678",
+      "parents": [
+        "25932a9676bb0c0dfa524657b438cf3c47a54408"
+      ],
+      "date": "2026-11-25",
+      "subject": "T09: Capture documents and verify scan transfers (#11)",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Continue the configured roadmap run and test capture and verified delivery against a real WebRTC session.",
+        "Codex-Capabilities": "image-input, skill:add-protocol-message, exec, github-actions"
+      }
+    },
+    {
+      "sha": "c5a5cc68b3e1caf82ee9dd9160479940aea568ff",
+      "parents": [
+        "9b2ca62718f102e14563132d02374fe065a16678"
+      ],
+      "date": "2026-11-25",
+      "subject": "T10: Straighten and edit scanned pages in a tray (#12)",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Continue the configured roadmap run and verify page processing with synthetic geometry and browser actions.",
+        "Codex-Capabilities": "image-input, skill:add-protocol-message, exec, github-actions"
+      }
+    },
+    {
+      "sha": "d94e56a0347c7bab8775c0151a0086d1002787e5",
+      "parents": [
+        "c5a5cc68b3e1caf82ee9dd9160479940aea568ff"
+      ],
+      "date": "2026-11-25",
+      "subject": "T11: Export ordered scans to a target PDF size (#13)",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Continue the configured roadmap run and validate the size target with independent PDF parsing.",
+        "Codex-Capabilities": "image-input, skill:bug-fix, exec, github-actions"
+      }
+    },
+    {
+      "sha": "d895ce9058e9d67a0bd3cac3edac78106c2b1b26",
+      "parents": [
+        "d94e56a0347c7bab8775c0151a0086d1002787e5"
+      ],
+      "date": "2026-11-26",
+      "subject": "T13: Transfer verified files between paired devices (#14)",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Continue the configured roadmap run and verify two-way large files, backpressure, and cancellation in Chromium.",
+        "Codex-Capabilities": "image-input, exec, github-actions"
+      }
+    },
+    {
+      "sha": "97f607a2350ea07a3b43dcb81394adb8e079ca92",
+      "parents": [
+        "d895ce9058e9d67a0bd3cac3edac78106c2b1b26"
+      ],
+      "date": "2026-11-26",
+      "subject": "T14: Share text between paired devices (#15)",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Sol",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Implemented the scoped clipboard flow and tested permission fallback and adjacent scanner behavior.",
+        "Codex-Capabilities": "exec, github-actions, skill:bug-fix"
+      }
+    },
+    {
+      "sha": "fc2c1549cce9718d779d733753cfb11be843bc06",
+      "parents": [
+        "97f607a2350ea07a3b43dcb81394adb8e079ca92"
+      ],
+      "date": "2026-11-26",
+      "subject": "T16: Share and flatten the live document camera (#16)",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Implemented and tested the live WebRTC and perspective rendering path at the requested effort.",
+        "Codex-Capabilities": "exec, github-actions, image-input"
+      }
+    },
+    {
+      "sha": "9b85ce2030683dc0cedc6be7ddf93c6ab8251cc0",
+      "parents": [
+        "fc2c1549cce9718d779d733753cfb11be843bc06"
+      ],
+      "date": "2026-11-29",
+      "subject": "feat(sensors): add pointer tracking and realtime benchmarks",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Grouped the existing sensor pipeline with its trace measurements."
+      }
+    },
+    {
+      "sha": "59d8688bd20a5e7acd8d40cd43c6d4d7043e7dd8",
+      "parents": [
+        "9b85ce2030683dc0cedc6be7ddf93c6ab8251cc0"
+      ],
+      "date": "2026-11-29",
+      "subject": "feat(rtc): support camera quality changes and presenter controls",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Reviewed the protocol and RTC changes as one transport update."
+      }
+    },
+    {
+      "sha": "de2fd76b8e6eff05befdeb6b99f5b3623b5d50e9",
+      "parents": [
+        "59d8688bd20a5e7acd8d40cd43c6d4d7043e7dd8"
+      ],
+      "date": "2026-11-29",
+      "subject": "feat(web): integrate live tracking and PDF presentation",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Kept the shared shell, styles and workspace dependencies with the new views."
+      }
+    },
+    {
+      "sha": "2728d9df3fafd4a988f0c20899ffb1f12ff8ca0b",
+      "parents": [
+        "de2fd76b8e6eff05befdeb6b99f5b3623b5d50e9"
+      ],
+      "date": "2026-11-29",
+      "subject": "feat(clipboard): share verified clipboard images",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Grouped image clipboard handling with the associated file transfer changes."
+      }
+    },
+    {
+      "sha": "30d533ec08daf2e0f828939c99ea7dae9e1ace2c",
+      "parents": [
+        "2728d9df3fafd4a988f0c20899ffb1f12ff8ca0b"
+      ],
+      "date": "2026-11-29",
+      "subject": "test(e2e): cover camera quality, presentation and clipboard flows",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Preserved browser coverage and captured evidence for the pending features."
+      }
+    },
+    {
+      "sha": "5a949c9166aff890cf56a6b60f4fdf841a13ee71",
+      "parents": [
+        "30d533ec08daf2e0f828939c99ea7dae9e1ace2c"
+      ],
+      "date": "2026-11-29",
+      "subject": "docs(roadmap): update requirements and record feature progress",
+      "trailers": {
+        "Codex-Stage": "Plan",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Preserved the updated roadmap, decisions and progress notes as supplied."
+      }
+    },
+    {
+      "sha": "f5352f6994d4950ab1b0b586c89c6fdf86998ca9",
+      "parents": [
+        "5a949c9166aff890cf56a6b60f4fdf841a13ee71"
+      ],
+      "date": "2026-11-29",
+      "subject": "feat(pairing): identify paired devices and show connection feedback",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Grouped the existing pairing and device-name changes with their protocol and timing evidence."
+      }
+    },
+    {
+      "sha": "55ee32d1624a36f3216192d7d76b757b61fbc724",
+      "parents": [
+        "f5352f6994d4950ab1b0b586c89c6fdf86998ca9"
+      ],
+      "date": "2026-11-29",
+      "subject": "feat(doccam): compare the outlined camera feed with the flattened page",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Kept the live comparison implementation with its geometry checks and screenshot."
+      }
+    },
+    {
+      "sha": "18a2f82ad7bf8044a2e7cb1fec3b2b1df97af380",
+      "parents": [
+        "55ee32d1624a36f3216192d7d76b757b61fbc724"
+      ],
+      "date": "2026-11-29",
+      "subject": "feat(demo): add the guided landing flow and sample assets",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Grouped the guided flow, shared interface changes, and reproducible demo assets."
+      }
+    },
+    {
+      "sha": "7a17e32b4950287a5f17e402cb5fb55199eaf242",
+      "parents": [
+        "18a2f82ad7bf8044a2e7cb1fec3b2b1df97af380"
+      ],
+      "date": "2026-11-29",
+      "subject": "docs(evidence): record demo results and updated roadmap progress",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Preserved the supplied measurements, screenshots, decisions, and remaining human checkpoints."
+      }
+    }
+  ]
+}

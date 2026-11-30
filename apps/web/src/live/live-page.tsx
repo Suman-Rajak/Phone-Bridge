@@ -4,13 +4,20 @@ import {
   choosePageCorners,
   rectifiedPageSize,
 } from "@phonebridge/vision/rectify";
-import { createVisionWorker } from "@phonebridge/vision/worker";
-import type { VisionRequest, VisionResponse } from "@phonebridge/vision/worker";
+import { trackPage } from "./page-tracker";
+import { openPageWindow } from "./page-popout";
 import type { Corners } from "@phonebridge/vision";
 import { Button, Card } from "../ui/primitives";
 import { createWarpRenderer } from "./warp-renderer";
+import { clampSplit, compareIntroMs, drawPageOutline } from "./page-outline";
 
-export default function LivePage({ stream }: { stream: MediaStream }) {
+export default function LivePage({
+  stream,
+  locked,
+}: {
+  stream: MediaStream;
+  locked: boolean;
+}) {
   const video = useRef<HTMLVideoElement>(null),
     canvas = useRef<HTMLCanvasElement>(null);
   const [fallback, setFallback] = useState(false),
@@ -18,6 +25,90 @@ export default function LivePage({ stream }: { stream: MediaStream }) {
   const [retry, setRetry] = useState(0);
   const [contrast, setContrast] = useState(1),
     [brightness, setBrightness] = useState(0);
+  const lock = useRef(locked);
+  const [fps, setFps] = useState(0);
+  const [popError, setPopError] = useState("");
+  const [opening, setOpening] = useState(false);
+  const [popped, setPopped] = useState(false);
+  const closePop = useRef<(() => void) | null>(null);
+  const generation = useRef(0);
+  const renderWindow = useRef<Window>(window);
+  const restartLoop = useRef<(() => void) | null>(null);
+  const outline = useRef<HTMLCanvasElement>(null);
+  const tracked = useRef<Corners | null>(null);
+  const [compare, setCompare] = useState(true);
+  const [split, setSplit] = useState(50);
+  const chosen = useRef(false);
+  const intro = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => {
+    lock.current = locked;
+  }, [locked]);
+  // Each session opens on the before/after view, timed from the first flatten.
+  useEffect(() => {
+    chosen.current = false;
+    tracked.current = null;
+    setCompare(true);
+    return () => {
+      clearTimeout(intro.current);
+      intro.current = undefined;
+    };
+  }, [stream]);
+  const showCompare = compare && !fallback;
+  useEffect(() => {
+    const overlay = outline.current;
+    if (!overlay || !showCompare) return;
+    drawPageOutline(overlay, tracked.current);
+    if (typeof ResizeObserver !== "function") return;
+    const observer = new ResizeObserver(() =>
+      drawPageOutline(overlay, tracked.current),
+    );
+    observer.observe(overlay);
+    return () => observer.disconnect();
+  }, [showCompare, split]);
+  useEffect(
+    () => () => {
+      generation.current++;
+      closePop.current?.();
+    },
+    [stream, fallback],
+  );
+  async function pop() {
+    if (!canvas.current || opening) return;
+    if (popped) {
+      closePop.current?.();
+      return;
+    }
+    setOpening(true);
+    setPopError("");
+    const current = generation.current;
+    try {
+      const close = await openPageWindow(
+        canvas.current,
+        fallback ? stream : null,
+        (win, release) => {
+          if (current !== generation.current && win) {
+            release?.();
+            return;
+          }
+          closePop.current = release ?? null;
+          renderWindow.current = win ?? window;
+          restartLoop.current?.();
+          setPopped(Boolean(win));
+        },
+      );
+      if (current !== generation.current) close();
+      else closePop.current = close;
+    } catch (error) {
+      if (current === generation.current)
+        setPopError(
+          error instanceof Error
+            ? error.message
+            : "Allow pop-ups and try again.",
+        );
+    } finally {
+      setOpening(false);
+    }
+  }
   const tone = useRef({ contrast, brightness });
   useEffect(() => {
     tone.current = { contrast, brightness };
@@ -30,104 +121,73 @@ export default function LivePage({ stream }: { stream: MediaStream }) {
     setStatus("Finding page…");
     setFallback(false);
     let renderer: ReturnType<typeof createWarpRenderer> | undefined;
-    let worker: Worker | undefined,
-      raf = 0,
-      disposed = false;
+    let stopTracking: (() => void) | undefined;
+    let raf = 0,
+      owner = renderWindow.current,
+      disposed = false,
+      failed = false;
     let matrix = pageHomography(
       choosePageCorners(undefined, null, { width: 1, height: 1 }),
     );
-    let attempts = 0;
-    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let measured = false,
-      lastTime = -1;
+      lastFrame = -1,
+      frames = 0,
+      started = performance.now();
     function raw() {
-      clearTimeout(retryTimer);
-      cancelAnimationFrame(raf);
-      worker?.terminate();
+      failed = true;
+      owner.cancelAnimationFrame(raf);
+      stopTracking?.();
       setFallback(true);
       setStatus(
         "Page flattening is unavailable. Use the live camera view below.",
       );
     }
-    function find(v: HTMLVideoElement, c: HTMLCanvasElement) {
-      try {
-        const frame = document.createElement("canvas");
-        frame.width = Math.min(480, v.videoWidth);
-        frame.height = Math.max(
-          1,
-          Math.round((frame.width * v.videoHeight) / v.videoWidth),
-        );
-        const ctx = frame.getContext("2d");
-        if (!ctx) throw new Error("Frame unavailable");
-        ctx.drawImage(v, 0, 0, frame.width, frame.height);
-        const pixels = ctx.getImageData(0, 0, frame.width, frame.height);
-        const detector = createVisionWorker();
-        worker = detector;
-        detector.onerror = () => {
-          detector.terminate();
-          setStatus(
-            "Page detection is unavailable. Frame the page and try again.",
-          );
-        };
-        detector.onmessage = ({ data }: MessageEvent<VisionResponse>) => {
-          detector.terminate();
-          if (disposed) return;
-          if (
-            !("detection" in data) ||
-            !data.detection ||
-            data.detection.fallback
-          ) {
-            if (++attempts < 3) {
-              retryTimer = setTimeout(() => find(v, c), 400);
-              return;
-            }
-            setStatus("Frame all four corners and find the page again.");
-            return;
-          }
-          const corners = choosePageCorners(undefined, data.detection, frame);
-          matrix = pageHomography(corners);
-          const size = rectifiedPageSize(
-            corners.map((p) => ({
-              x: p.x * v.videoWidth,
-              y: p.y * v.videoHeight,
-            })) as Corners,
-          );
-          c.width = size.width;
-          c.height = size.height;
-          setStatus("Page flattened");
-        };
-        detector.postMessage(
-          {
-            id: 1,
-            mode: "preview",
-            frame: {
-              width: pixels.width,
-              height: pixels.height,
-              data: pixels.data,
-            },
-          } satisfies VisionRequest,
-          [pixels.data.buffer],
-        );
-      } catch {
-        setStatus(
-          "Page detection is unavailable. Frame the page and try again.",
-        );
-      }
-    }
     function paint() {
-      if (disposed || !player || !output || !renderer) return;
-      if (
-        player.readyState >= 2 &&
-        player.videoWidth &&
-        lastTime !== player.currentTime
-      ) {
+      if (disposed || failed || !player || !output || !renderer) return;
+      const frame =
+        typeof player.getVideoPlaybackQuality === "function"
+          ? player.getVideoPlaybackQuality().totalVideoFrames
+          : player.currentTime;
+      if (player.readyState >= 2 && player.videoWidth && lastFrame !== frame) {
         if (!measured) {
           measured = true;
           output.width = player.videoWidth;
           output.height = player.videoHeight;
-          find(player, output);
+          try {
+            stopTracking = trackPage(
+              player,
+              () => lock.current,
+              (corners) => {
+                matrix = pageHomography(corners);
+                const size = rectifiedPageSize(
+                  corners.map((p) => ({
+                    x: p.x * player.videoWidth,
+                    y: p.y * player.videoHeight,
+                  })) as Corners,
+                );
+                if (output.width !== size.width) output.width = size.width;
+                if (output.height !== size.height) output.height = size.height;
+                setStatus("Page flattened");
+                tracked.current = corners;
+                if (outline.current) drawPageOutline(outline.current, corners);
+                intro.current ??= setTimeout(() => {
+                  if (!chosen.current) setCompare(false);
+                }, compareIntroMs);
+              },
+              (error) =>
+                setStatus(
+                  error
+                    ? "Page detection is unavailable. Try finding the page again."
+                    : "Frame all four corners to flatten the page.",
+                ),
+            );
+          } catch {
+            setStatus(
+              "Page detection is unavailable. Try finding the page again.",
+            );
+          }
         }
-        lastTime = player.currentTime;
+        lastFrame = frame;
         try {
           renderer.draw(
             player,
@@ -139,9 +199,21 @@ export default function LivePage({ stream }: { stream: MediaStream }) {
           raw();
           return;
         }
+        frames++;
       }
-      raf = requestAnimationFrame(paint);
+      const now = performance.now();
+      if (now - started >= 1000) {
+        setFps(Math.round((frames * 1000) / (now - started)));
+        started = now;
+        frames = 0;
+      }
+      owner = renderWindow.current;
+      raf = owner.requestAnimationFrame(paint);
     }
+    restartLoop.current = () => {
+      owner.cancelAnimationFrame(raf);
+      paint();
+    };
     const lost = (event: Event) => {
       event.preventDefault();
       raw();
@@ -157,9 +229,9 @@ export default function LivePage({ stream }: { stream: MediaStream }) {
     }
     return () => {
       disposed = true;
-      clearTimeout(retryTimer);
-      cancelAnimationFrame(raf);
-      worker?.terminate();
+      restartLoop.current = null;
+      owner.cancelAnimationFrame(raf);
+      stopTracking?.();
       output.removeEventListener("webglcontextlost", lost);
       output.removeEventListener("webglcontextrestored", restored);
       renderer?.dispose();
@@ -168,23 +240,83 @@ export default function LivePage({ stream }: { stream: MediaStream }) {
   }, [stream, retry]);
   return (
     <Card className="scan-inbox live-page">
-      <p role="status">{status}</p>
-      <div className="live-feed">
-        <video
-          ref={video}
-          autoPlay
-          playsInline
-          muted
-          aria-hidden={!fallback}
-          aria-label="Live camera view"
-        />
-        <canvas
-          ref={canvas}
-          hidden={fallback}
-          aria-label="Flattened live page"
-          role="img"
-        />
+      <div className="live-heading">
+        <p role="status">{locked && !fallback ? "Page locked" : status}</p>
+        {!fallback && (
+          <span className="muted" aria-label="Render frame rate">
+            {fps} fps
+          </span>
+        )}
+        {!fallback && (
+          <Button
+            variant="secondary"
+            aria-pressed={compare}
+            onClick={() => {
+              chosen.current = true;
+              setCompare(!compare);
+            }}
+          >
+            Before and after
+          </Button>
+        )}
+        <Button
+          variant="secondary"
+          disabled={opening}
+          onClick={() => void pop()}
+        >
+          {popped ? "Close pop-out" : "Pop out"}
+        </Button>
       </div>
+      {popError && <p role="alert">{popError}</p>}
+      <div
+        className="live-feed"
+        data-compare={showCompare}
+        style={
+          showCompare
+            ? { gridTemplateColumns: `${split}fr ${100 - split}fr` }
+            : undefined
+        }
+      >
+        <div className="live-raw">
+          <video
+            ref={video}
+            autoPlay
+            playsInline
+            muted
+            aria-hidden={!fallback && !showCompare}
+            aria-label="Live camera view"
+          />
+          {showCompare && (
+            <>
+              <canvas
+                ref={outline}
+                className="live-outline"
+                aria-hidden="true"
+              />
+              <span className="live-tag">Camera</span>
+            </>
+          )}
+        </div>
+        <div className="live-flat" hidden={fallback}>
+          <canvas ref={canvas} aria-label="Flattened live page" role="img" />
+          {showCompare && <span className="live-tag">Flattened</span>}
+        </div>
+      </div>
+      {showCompare && (
+        <label className="live-split">
+          Before and after split
+          <input
+            type="range"
+            min="20"
+            max="80"
+            value={split}
+            onChange={(event) => {
+              chosen.current = true;
+              setSplit(clampSplit(+event.target.value));
+            }}
+          />
+        </label>
+      )}
       {!fallback && (
         <div className="live-controls">
           <label>
@@ -209,7 +341,11 @@ export default function LivePage({ stream }: { stream: MediaStream }) {
               onChange={(e) => setBrightness(+e.target.value)}
             />
           </label>
-          <Button variant="secondary" onClick={() => setRetry((n) => n + 1)}>
+          <Button
+            variant="secondary"
+            disabled={locked}
+            onClick={() => setRetry((n) => n + 1)}
+          >
             Find page again
           </Button>
         </div>

@@ -63,7 +63,7 @@ test("clipboard round-trips Hindi, emoji, and literal text and offers Copy when 
     await phone.goto((await link.getAttribute("href")) ?? "");
     await phone.getByRole("button", { name: "Clipboard", exact: true }).click();
     await expect(
-      laptop.getByRole("heading", { name: "Text clipboard" }),
+      laptop.getByRole("heading", { name: "Clipboard", exact: true }),
     ).toBeVisible({ timeout: 15_000 });
     await phone.getByRole("button", { name: "Paste from phone" }).click();
     await expect(phone.getByLabel("Text to send")).toHaveValue(greeting);

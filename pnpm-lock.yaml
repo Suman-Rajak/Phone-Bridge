@@ -20,6 +20,9 @@ importers:
       eslint:
         specifier: 10.15.0
         version: 10.15.0(jiti@2.7.0)(supports-color@10.2.2)
+      pdf-lib:
+        specifier: 1.17.1
+        version: 1.17.1
       prettier:
         specifier: 3.10.1
         version: 3.10.1
@@ -57,12 +60,18 @@ importers:
       '@phonebridge/rtc':
         specifier: workspace:*
         version: link:../../packages/rtc
+      '@phonebridge/sensors':
+        specifier: workspace:*
+        version: link:../../packages/sensors
       '@phonebridge/vision':
         specifier: workspace:*
         version: link:../../packages/vision
       lucide-react:
         specifier: 1.80.0
         version: 1.80.0(@types/react@19.3.2)(react@19.3.1)
+      pdfjs-dist:
+        specifier: 6.5.438
+        version: 6.5.438
       qrcode:
         specifier: 1.5.4
         version: 1.5.4
@@ -116,6 +125,8 @@ importers:
       '@phonebridge/protocol':
         specifier: workspace:*
         version: link:../protocol
+
+  packages/sensors: {}
 
   packages/vision:
     dependencies:

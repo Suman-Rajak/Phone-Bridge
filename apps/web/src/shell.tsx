@@ -3,7 +3,6 @@ import {
   Clipboard,
   Laptop,
   Link2,
-  PenLine,
   Presentation,
   QrCode,
   ScanLine,
@@ -13,6 +12,8 @@ import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import type { PairingSnapshot } from "@phonebridge/rtc";
 import type { RetakeRequest } from "./scanner/scan-transfer";
 import {
+  ConnectedBanner,
+  ConnectedCard,
   PairingCode,
   PairingError,
   PairingStatus,
@@ -20,6 +21,8 @@ import {
   VerificationCode,
 } from "./pairing";
 import { Brand, Button, Card, EmptyState, Spinner } from "./ui/primitives";
+import { PresentCard } from "./present/present-card";
+import { DemoChecklist, DemoTour, useDemoProgress } from "./demo/demo-tour";
 
 const LiveCamera = lazy(() => import("./live/live-camera"));
 const LivePage = lazy(() => import("./live/live-page"));
@@ -27,6 +30,8 @@ const ScanPreview = lazy(() => import("./scanner/scan-preview"));
 const ScanInbox = lazy(() => import("./scanner/scan-inbox"));
 const FilePanel = lazy(() => import("./files/file-panel"));
 const ClipboardPanel = lazy(() => import("./clipboard/clipboard-panel"));
+const Presenter = lazy(() => import("./present/presenter"));
+const Clicker = lazy(() => import("./present/clicker"));
 
 function AppHeader({ snapshot }: { snapshot: PairingSnapshot }) {
   return (
@@ -63,9 +68,15 @@ export function LaptopShell() {
   const connected = phase === "connected";
   const cameraStream = connected ? snapshot.cameraStream : undefined;
   const [hasTray, setHasTray] = useState(false);
+  const [deck, setDeck] = useState<File | null>(null);
   useEffect(() => {
     if (connected) setHasTray(true);
   }, [connected]);
+  const demo = useDemoProgress(session, {
+    connected,
+    live: Boolean(cameraStream),
+    presenting: Boolean(deck),
+  });
 
   return (
     <div className="app-shell">
@@ -73,15 +84,19 @@ export function LaptopShell() {
       <main
         className="laptop-main"
         data-connected={connected}
-        data-live={Boolean(cameraStream)}
+        data-home={!connected && !hasTray}
+        data-live={Boolean(cameraStream) && !deck}
+        data-presenting={Boolean(deck)}
       >
         <div className="intro">
           <h1>
-            {cameraStream
-              ? "Document camera"
-              : connected
-                ? "Scanner"
-                : "Connect your phone"}
+            {deck
+              ? "Presenter"
+              : cameraStream
+                ? "Document camera"
+                : connected
+                  ? "Scanner"
+                  : "Connect your phone"}
           </h1>
           {!connected && (
             <p>
@@ -91,11 +106,11 @@ export function LaptopShell() {
           )}
         </div>
         <div className="laptop-side">
-          <Card className="pairing-card">
+          <Card className="pairing-card" data-phase={phase}>
             {failure ? (
               <PairingError failure={failure} reconnect={reconnect} />
             ) : connected && sas ? (
-              <VerificationCode sas={sas} />
+              <ConnectedCard peerName={snapshot.peerName} sas={sas} />
             ) : (
               <>
                 {url && phase === "waiting" ? (
@@ -105,17 +120,21 @@ export function LaptopShell() {
                     <QrCode />
                   </div>
                 )}
-                <h2>Pair with a QR code</h2>
-                <p className="muted">
+                <h2>Scan with your phone camera. No app needed.</h2>
+                <p className="pairing-live" role="status">
+                  <span className="live-dot" aria-hidden="true" />
                   {phase === "connecting"
                     ? "Connecting to your phone…"
                     : url
-                      ? "Scan with your phone’s camera."
+                      ? "Waiting for your phone"
                       : "Preparing your pairing code…"}
                 </p>
               </>
             )}
           </Card>
+          {(connected || hasTray) && (
+            <DemoChecklist progress={demo} openSlides={setDeck} />
+          )}
           {(connected || hasTray) && (
             <Suspense fallback={<Spinner label="Loading clipboard" />}>
               <ClipboardPanel
@@ -129,15 +148,28 @@ export function LaptopShell() {
               <FilePanel session={connected ? session : null} allowDrop />
             </Suspense>
           )}
+          {(connected || hasTray) && <PresentCard open={setDeck} />}
         </div>
+        {deck && (
+          <Suspense fallback={<Spinner label="Loading presenter" />}>
+            <Presenter
+              session={connected ? session : null}
+              file={deck}
+              close={() => setDeck(null)}
+            />
+          </Suspense>
+        )}
         {(connected || hasTray) && (
           <Suspense fallback={<Spinner label="Loading scanner" />}>
             <ScanInbox session={connected ? session : null} />
           </Suspense>
         )}
-        {cameraStream && (
+        {cameraStream && !deck && (
           <Suspense fallback={<Spinner label="Loading live page" />}>
-            <LivePage stream={cameraStream} />
+            <LivePage
+              stream={cameraStream}
+              locked={Boolean(snapshot.cameraLocked)}
+            />
           </Suspense>
         )}
         {!connected && !hasTray && (
@@ -161,6 +193,7 @@ export function LaptopShell() {
             </ol>
           </section>
         )}
+        {!connected && !hasTray && <DemoTour />}
       </main>
     </div>
   );
@@ -189,13 +222,6 @@ const modes = [
     text: "Connect to your laptop to control slides.",
   },
   {
-    id: "draw",
-    label: "Draw",
-    title: "Drawing tablet",
-    icon: PenLine,
-    text: "Connect to your laptop to draw.",
-  },
-  {
     id: "clipboard",
     label: "Clipboard",
     title: "Clipboard",
@@ -203,6 +229,7 @@ const modes = [
     text: "Connect to your laptop to share text and files.",
   },
 ] as const;
+const clipboardMode = modes.find(({ id }) => id === "clipboard")!;
 
 export function PhoneShell({ room }: { room: string }) {
   const [mode, setMode] = useState<(typeof modes)[number]>(modes[0]);
@@ -232,6 +259,9 @@ export function PhoneShell({ room }: { room: string }) {
       <AppHeader snapshot={snapshot} />
       <main className="phone-main">
         <h1>{mode.title}</h1>
+        {phase === "connected" && (
+          <ConnectedBanner peerName={snapshot.peerName} />
+        )}
         {session && (
           <Suspense
             fallback={
@@ -244,7 +274,7 @@ export function PhoneShell({ room }: { room: string }) {
               session={phase === "connected" ? session : null}
               role="phone"
               visible={mode.id === "clipboard"}
-              showClipboard={() => setMode(modes[4])}
+              showClipboard={() => setMode(clipboardMode)}
             />
           </Suspense>
         )}
@@ -257,15 +287,18 @@ export function PhoneShell({ room }: { room: string }) {
             <FilePanel
               session={phase === "connected" ? session : null}
               visible={mode.id === "clipboard"}
-              showFiles={() => setMode(modes[4])}
+              showFiles={() => setMode(clipboardMode)}
             />
           </Suspense>
         )}
         <Card
+          data-failed={Boolean(failure)}
           className={
             showScanner || mode.id === "live"
               ? "scan-workspace"
-              : "phone-workspace"
+              : phase === "connected" && mode.id === "present"
+                ? "present-workspace"
+                : "phone-workspace"
           }
         >
           {failure ? (
@@ -274,7 +307,15 @@ export function PhoneShell({ room }: { room: string }) {
             <>
               {mode.id === "live" && session && (
                 <Suspense fallback={<Spinner label="Loading camera" />}>
-                  <LiveCamera session={session} />
+                  <LiveCamera
+                    session={session}
+                    reduced={(snapshot.cameraScale ?? 1) > 1}
+                  />
+                </Suspense>
+              )}
+              {mode.id === "present" && session && (
+                <Suspense fallback={<Spinner label="Loading presenter" />}>
+                  <Clicker session={session} />
                 </Suspense>
               )}
               {showScanner && session && (

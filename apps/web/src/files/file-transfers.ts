@@ -24,8 +24,17 @@ export type TransferView = {
 export type ReceivedFile = {
   id: string;
   name: string;
+  /** The sender's declared media type, already checked against `acceptMime`. */
+  mime: string;
   file: Blob;
   rate: number;
+};
+export type TransferKind = "file" | "clip-image";
+export type TransferOptions = {
+  /** Offers of other kinds belong to another FileTransfers instance. */
+  kind: TransferKind;
+  maxBytes: number;
+  acceptMime(mime: string): boolean;
 };
 export type FileNotice =
   "sent" | "canceled" | "declined" | "too_large" | "failed";
@@ -42,12 +51,17 @@ type Active = {
   timer?: ReturnType<typeof setTimeout>;
   digest?: string;
 };
-type Incoming = Active & { buffer?: BulkBuffer };
+type Incoming = Active & { buffer?: BulkBuffer; mime: string };
 type Outgoing = Active & { file: File };
 
 const progressInterval = 125;
 const inactiveMs = 30_000;
 const confirmationMs = 90_000;
+const fileOptions: TransferOptions = {
+  kind: "file",
+  maxBytes: maximumFileBytes,
+  acceptMime: () => true,
+};
 
 function transfer(id: string, name: string, size: number): Active {
   return {
@@ -72,6 +86,7 @@ export class FileTransfers {
       notice(value: FileNotice): void;
       received(value: ReceivedFile): void;
     },
+    private readonly options: TransferOptions = fileOptions,
   ) {
     this.unsubscribe = peer.observeTransfers({
       control: (message) => this.handleControl(message),
@@ -88,7 +103,7 @@ export class FileTransfers {
 
   send(files: readonly File[]): void {
     for (const file of files) {
-      if (file.size > maximumFileBytes) this.callbacks.notice("too_large");
+      if (file.size > this.options.maxBytes) this.callbacks.notice("too_large");
       else this.queue.push(file);
     }
     this.offerNext();
@@ -195,7 +210,7 @@ export class FileTransfers {
         name: outgoing.view.name,
         size: file.size,
         mime: file.type || "application/octet-stream",
-        kind: "file",
+        kind: this.options.kind,
       });
     } catch {
       this.failOutgoing(outgoing, "failed");
@@ -234,20 +249,24 @@ export class FileTransfers {
 
   private handleControl(message: TransferMessage): void {
     if (message.type === "file.offer") {
-      if (message.kind !== "file") return;
+      if (message.kind !== this.options.kind) return;
       if (
         this.incoming ||
-        message.size > maximumFileBytes ||
+        message.size > this.options.maxBytes ||
+        !this.options.acceptMime(message.mime) ||
         this.outgoing?.view.id === message.transferId
       ) {
         this.reply("file.reject", message.transferId);
         return;
       }
-      this.incoming = transfer(
-        message.transferId,
-        safeFileName(message.name),
-        message.size,
-      );
+      this.incoming = {
+        ...transfer(
+          message.transferId,
+          safeFileName(message.name),
+          message.size,
+        ),
+        mime: message.mime,
+      };
       this.arm(this.incoming);
       this.publish();
       if (message.size <= confirmAboveBytes) this.accept();
@@ -320,13 +339,14 @@ export class FileTransfers {
       );
       if (this.incoming !== incoming || !result.file) return;
       const { id, name, rate } = incoming.view;
+      const { mime } = incoming;
       this.peer.sendTransferControl({
         type: "file.done",
         transferId: id,
         sha256: result.digest,
       });
       this.clearIncoming(incoming);
-      this.callbacks.received({ id, name, file: result.file, rate });
+      this.callbacks.received({ id, name, mime, file: result.file, rate });
       this.publish();
     } catch {
       if (this.incoming !== incoming) return;
