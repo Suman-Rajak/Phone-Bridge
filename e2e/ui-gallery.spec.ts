@@ -105,7 +105,9 @@ test("laptop and phone shells at their intended viewports", async ({
   await expect(
     page.getByRole("heading", { name: "Connect your phone" }),
   ).toBeVisible();
-  await expect(page.getByRole("listitem")).toHaveCount(3);
+  await expect(
+    page.getByRole("region", { name: "How it works" }).getByRole("listitem"),
+  ).toHaveCount(3);
   await expectAccessible(page);
   await capture(page, "laptop");
 
@@ -114,7 +116,7 @@ test("laptop and phone shells at their intended viewports", async ({
   await page.goto("/p/example");
   await expect(page.getByRole("heading", { name: "Scanner" })).toBeVisible();
   const modeBar = page.getByRole("group", { name: "Phone tools" });
-  await expect(modeBar.getByRole("button")).toHaveCount(5);
+  await expect(modeBar.getByRole("button")).toHaveCount(4);
   await expectAccessible(page);
   await capture(page, "phone");
 

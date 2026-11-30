@@ -31,9 +31,12 @@ export async function downloadSmartDoc(): Promise<string> {
     if (cached) {
       bytes = await readFile(archive);
     } else {
-      const response = await fetch(record + "/files/" + name + "?download=1", {
-        signal: AbortSignal.timeout(60_000),
-      });
+      const response = await fetch(
+        "https://zenodo.org/api/records/1230218/files/" + name + "/content",
+        {
+          signal: AbortSignal.timeout(60_000),
+        },
+      );
       if (!response.ok) {
         throw new Error(
           "Zenodo returned HTTP " +

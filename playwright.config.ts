@@ -8,6 +8,8 @@ const signalURL = `http://127.0.0.1:${signalPort}`;
 
 export default defineConfig({
   testDir: "./e2e",
+  // The timing checks share one local signaling Worker and CPU on CI.
+  workers: process.env.CI ? 1 : undefined,
   use: {
     baseURL,
     channel: process.env.PLAYWRIGHT_CHANNEL || undefined,

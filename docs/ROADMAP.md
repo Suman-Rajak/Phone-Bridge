@@ -227,7 +227,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test -- protocol && pnpm typecheck`
 
 #### T04S · Codex skills
-- Stage: Automate · Effort: medium · Depends: T04 · Status: blocked (H5)
+- Stage: Automate · Effort: medium · Depends: T04 · Status: done (PR #6)
 - Build: check the official Codex docs for how repo-level skills are defined and where they live, then create: (1) `add-protocol-message` (schema + tests + `docs/design/protocol.md`); (2) `vision-bench` (run benchmark, compare with baseline, summarise); (3) `bug-fix` (reproduce → failing test → fix → log in `docs/test/bug-log.md`). Document them in `docs/automate/skills.md`. Use them in later tasks and tag each use with `Codex-Capabilities: skill:<name>`.
 - Done when: the skills exist in the documented location and each ran once successfully. If skills are unsupported in this Codex, ask (2.4) and keep them as Markdown playbooks in `docs/automate/`.
 
@@ -238,7 +238,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test -- signal`
 
 #### T06 · Pairing, channels, clock sync, connection doctor
-- Stage: Build · Effort: xhigh · Depends: T05, T01D · Status: done (PR pending)
+- Stage: Build · Effort: xhigh · Depends: T05, T01D · Status: done (PR #17)
 - Build:
   - Laptop `/`: create `RTCPeerConnection`, read its DTLS fingerprint from local SDP, get a room, show a QR for `https://<site>/p/<token>#fp=<fingerprint>` (fingerprint in the fragment so no server sees it), status line Waiting → Connecting → Connected.
   - Phone `/p/:token`: join, exchange SDP/ICE via the Worker. **Before accepting the laptop's description, compare its `a=fingerprint` with `fp` from the fragment; on mismatch abort with "Pairing not secure".**
@@ -288,7 +288,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test -- pdf`
 
 #### T12 · Vision benchmark gate in CI
-- Stage: Automate · Effort: medium · Depends: T03 · Human: H5 · Status: blocked (H5)
+- Stage: Automate · Effort: medium · Depends: T03 · Human: H5 resolved · Status: todo
 - Build: CI caches the SmartDoc subset and fails a PR if mean IoU drops more than 0.02 below `bench/baseline.json`. Only a PR titled `bench: update baseline` with a justification may change the baseline.
 - Done when: a temporary breaking commit makes CI fail; reverting makes it pass.
 
@@ -318,22 +318,22 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test && pnpm test:e2e -- doccam`
 
 #### T17 · Doc-cam tracking, lock, pop-out
-- Stage: Build · Effort: high · Depends: T16 · Status: done (PR pending)
+- Stage: Build · Effort: high · Depends: T16 · Status: done (PR #17)
 - Build: **Before/after view:** a toggle that shows the raw camera feed (with the detected page outline drawn on it) side by side with the flattened output, plus a draggable split slider; this is the default view for the first 10 seconds of every doc-cam session so judges see the transformation, then it switches to the clean output (user can toggle back). Every 200 ms copy a 480 px frame to an `OffscreenCanvas` → vision worker → corners; EMA α = 0.3 (*tune*); keep last good corners on failure; "Lock page" from the phone freezes corners; "Pop out" via Document Picture-in-Picture where supported, else a normal window, so the user can share it in Meet/Zoom; fps counter.
 - Done when: fake-camera E2E corners within 2% of expected; still-page jitter < 1% of diagonal.
 
 #### T18 · Adaptive quality
-- Stage: Build · Effort: high · Depends: T16 · Status: done (PR pending)
+- Stage: Build · Effort: high · Depends: T16 · Status: done (PR #17)
 - Build: phone reads `getStats()` every 2 s; if `qualityLimitationReason` is `bandwidth` or packet loss > 5%, raise `scaleResolutionDownBy` 1 → 1.5 → 2 via `RTCRtpSender.setParameters`; step back up after 10 s of good conditions.
 - Done when: with CDP network throttling in E2E, the stream continues at lower resolution and recovers.
 
 #### T19 · Presenter: slides and clicker
-- Stage: Build · Effort: medium · Depends: T06 · Status: done (PR pending)
+- Stage: Build · Effort: medium · Depends: T06 · Status: done (PR #17)
 - Build: laptop "Present a PDF" with `pdfjs-dist`, fit-to-screen, fullscreen, keyboard arrows; overlays: laser dot (10 px radius, glow, 150 ms fading trail) and ink layer; phone: large Next/Previous buttons and a "Hold for laser" button (press = recenter + `laser.set {on: true}`, release = off).
 - Done when: E2E: PDF loads; Next/Previous work from phone and keyboard; fullscreen works.
 
 #### T20 · Sensor pipeline and laser
-- Stage: Build · Effort: high · Depends: T19 · Status: done (PR pending)
+- Stage: Build · Effort: high · Depends: T19 · Status: done (PR #17)
 - Build (`packages/sensors`): source = `RelativeOrientationSensor({ frequency: 60, referenceFrame: "screen" })` → quaternion → yaw/pitch; fallback `deviceorientation` alpha/beta with 0/360 wrap; iOS permission only from a tap; injectable test source via `window.__pbTestSensor` (stripped from production); dx, dy = angles minus recenter values; One Euro filter per axis (minCutoff 1.0 Hz, beta 0.007, dCutoff 1.0 Hz, *tune*); send `pointer.sample` at 60 Hz on `rt` only. Laptop: x = centre + gain × dx, y = centre − gain × dy, gain = screen width ÷ 30°, clamp, interpolate per animation frame. Add `bench/rt` scripts for jitter (10 s at rest, RMS px) and latency (clock-synced, p50/p95).
 - Done when: One Euro tests (constant stays constant; step converges; jitter on a recorded noisy trace drops ≥ 70%); samples only on `rt`.
 - Verify: `pnpm test -- sensors`
@@ -348,7 +348,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Done when: unit tests for credential issuing; the human confirms phone-on-mobile-data pairs with laptop-on-Wi-Fi.
 
 #### T23 · Image clipboard
-- Stage: Build · Effort: medium · Depends: T13, T14 · Status: done (PR pending)
+- Stage: Build · Effort: medium · Depends: T13, T14 · Status: done (PR #17)
 - Build: images sent as `file.offer` with `kind: "clip-image"`; written with `ClipboardItem` where supported, else offered as a download.
 
 ### Phase 4 — Stretch, freeze, automation (week 4)
@@ -364,7 +364,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - OCR: Tesseract.js (English + Hindi) in a worker; draw recognised words into the PDF as fully transparent text at their boxes. Done when Ctrl+F in Chrome's PDF viewer finds a known word.
 
 #### T26 · Judge flow and landing page (feature freeze after this task)
-- Stage: Build · Effort: medium · Depends: T11, T14, T17 · Status: done (PR pending)
+- Stage: Build · Effort: medium · Depends: T11, T14, T17 · Status: done (PR #17)
 - Build: landing page with a 60-second guided demo, sample slide PDF, printable sample page; a full polish pass over every screen against 2.9 and `docs/design/ui.md` (consistent spacing, every state designed, plain-language errors, smooth transitions, dark mode); favicon, app icon and social preview image.
 - Done when: Lighthouse scores ≥ 90 for Performance, Accessibility and Best Practices on the landing page (record them in `docs/test/results/`); axe checks show zero serious or critical violations on every route; a person who has never seen the app completes the judge flow without help.
 

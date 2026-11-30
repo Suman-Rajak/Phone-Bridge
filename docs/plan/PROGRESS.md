@@ -72,23 +72,23 @@ The phone streams its camera to the laptop, which flattens the page and offers c
 
 ## T17 · Live page tracking, lock and pop-out
 
-The laptop follows the page every 200 ms, the phone can lock the corners, and **Pop out** opens a shareable live view. Corner error was 0.35% of the diagonal against a 2% limit, and still-page jitter was 0 against 1%. PR pending. [Session evidence](../evidence/sessions/T17.md)
+The laptop follows the page every 200 ms, the phone can lock the corners, and **Pop out** opens a shareable live view. Corner error was 0.35% of the diagonal against a 2% limit, and still-page jitter was 0 against 1%. [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17). [Session evidence](../evidence/sessions/T17.md)
 
 ## T18 · Adaptive quality
 
-The phone lowers the shared camera's resolution in steps of 1, 1.5 and 2 when the encoder is bandwidth-limited or loss exceeds 5%, and steps back after 10 s of good conditions. CDP throttling does not reach WebRTC in Chromium, so the approved E2E caps the encoder's bitrate through a dev-only hook; the stream kept playing at a lower resolution and recovered to full width. PR pending.
+The phone lowers the shared camera's resolution in steps of 1, 1.5 and 2 when the encoder is bandwidth-limited or loss exceeds 5%, and steps back after 10 s of good conditions. CDP throttling does not reach WebRTC in Chromium, so the approved E2E caps the encoder's bitrate through a dev-only hook; the stream kept playing at a lower resolution and recovered to full width. [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17).
 
 ## T19 · Presenter
 
-The laptop presents a PDF with fit-to-screen, full screen and keyboard control; the phone has large Previous and Next buttons and **Hold for laser**. The E2E changed slides from the phone and keyboard, verified each slide's pixels, and entered and left full screen. Axe found no serious or critical issues on either device. PR pending.
+The laptop presents a PDF with fit-to-screen, full screen and keyboard control; the phone has large Previous and Next buttons and **Hold for laser**. The E2E changed slides from the phone and keyboard, verified each slide's pixels, and entered and left full screen. Axe found no serious or critical issues on either device. [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17).
 
 ## T20 · Sensor pipeline and laser
 
-`packages/sensors` reads `RelativeOrientationSensor`, falls back to `deviceorientation`, filters each axis with a One Euro filter, and the phone streams `pointer.sample` at 60 Hz on `rt` only. On the synthetic at-rest trace the filter cut jitter by more than 70%. In the E2E, a 7.5° turn moved the dot to three quarters of the slide width, and every pointer sample went over `rt`. `pnpm bench:rt` reports jitter and latency from a recorded trace; real-device numbers wait for T21. PR pending.
+`packages/sensors` reads `RelativeOrientationSensor`, falls back to `deviceorientation`, filters each axis with a One Euro filter, and the phone streams `pointer.sample` at 60 Hz on `rt` only. On the synthetic at-rest trace the filter cut jitter by more than 70%. In the E2E, a 7.5° turn moved the dot to three quarters of the slide width, and every pointer sample went over `rt`. `pnpm bench:rt` reports jitter and latency from a recorded trace; real-device numbers wait for T21. [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17).
 
 ## T23 · Image clipboard
 
-Images travel as verified `clip-image` transfers. A focused laptop writes them to the clipboard as PNG, an unfocused one offers **Copy image**, and either device can download them. The E2E converted a phone JPEG to a 64 × 48 PNG on the laptop clipboard, downloaded a laptop image on the phone byte for byte, and rejected an SVG. PR pending.
+Images travel as verified `clip-image` transfers. A focused laptop writes them to the clipboard as PNG, an unfocused one offers **Copy image**, and either device can download them. The E2E converted a phone JPEG to a 64 × 48 PNG on the laptop clipboard, downloaded a laptop image on the phone byte for byte, and rejected an SVG. [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17).
 
 Next: T21 needs real-device measurements (H3), T22 needs a TURN provider and credentials (H4), and T24 waits until every Must and Should task is done.
 
@@ -98,18 +98,18 @@ The updated roadmap reset every status to `todo`; statuses were restored from me
 
 ## T06 addition · Pairing moment
 
-The laptop home centres the QR card with the promise line and a live status. On connect, the card morphs into "Connected to Pixel 8" and the phone shows "Connected to Windows PC" before landing in Scan. On a production build over loopback, the QR appeared after a median 837 ms (target 1 s) and pairing took a median 3.65 s (target 5 s); same-Wi-Fi device timings wait for H2 and H3. [Timings](../test/results/pairing-moment.md). PR pending.
+The laptop home centres the QR card with the promise line and a live status. On connect, the card morphs into "Connected to Pixel 8" and the phone shows "Connected to Windows PC" before landing in Scan. On a production build over loopback, the QR appeared after a median 837 ms (target 1 s) and pairing took a median 3.65 s (target 5 s); same-Wi-Fi device timings wait for H2 and H3. [Timings](../test/results/pairing-moment.md). [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17).
 
 ## T17 addition · Before and after
 
-Doc-cam sessions open on a split of the camera picture, with the tracked outline, beside the flattened page, then switch to the clean output 10 s after the first flatten unless the user chose a view. PR pending.
+Doc-cam sessions open on a split of the camera picture, with the tracked outline, beside the flattened page, then switch to the clean output 10 s after the first flatten unless the user chose a view. [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17).
 
 Next: T26, the judge flow and landing page.
 
 ## T26 · Judge flow and landing page
 
-The laptop home now offers a 60-second guided demo with sample slides and a printable page, and after pairing a checklist ticks itself off as each step happens. The site has a favicon, app icons, a manifest and a social preview image, all generated by `pnpm assets:demo`. Polish pass: the unbuilt Draw tab is hidden, the phone's failure screen drops its tools, generic devices read "your phone", and the slide area no longer shows black slivers. axe found no serious or critical violations on any route in either theme. The throttled lab check brought layout shift from 0.124 to 0. LCP and blocking time depend on Chrome's first WebRTC start-up, which took about 2 s on this machine's fresh browser. [Results](../test/results/lighthouse.md).
+The laptop home now offers a 60-second guided demo with sample slides and a printable page, and after pairing a checklist ticks itself off as each step happens. The site has a favicon, app icons, a manifest and a social preview image, all generated by `pnpm assets:demo`. Polish pass: the unbuilt Draw tab is hidden, the phone's failure card fits its message, generic devices read "your phone", and the slide area no longer shows black slivers. axe found no serious or critical violations on any route in either theme. The throttled lab check brought layout shift from 0.124 to 0. LCP and blocking time depend on Chrome's first WebRTC start-up, which took about 2 s on this machine's fresh browser. [Results](../test/results/lighthouse.md).
 
-Waiting on the human: the Lighthouse run in Chrome DevTools, and a first-time user completing the judge flow without help. PR pending.
+Waiting on the human: the Lighthouse run in Chrome DevTools, and a first-time user completing the judge flow without help. [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17).
 
 Next: T27 (automation and the Evidence Pack generator).
