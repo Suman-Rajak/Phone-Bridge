@@ -2,11 +2,11 @@
 
 Codex reviewed the feature branch through `a9445af` on 2026-11-29 for T28. The review follows the [threat model](../design/threat-model.md). T15's independent GitHub review and the physical-device checks are still open.
 
-## Open finding — clipboard image dimensions
+## Finding — clipboard image dimensions
 
 The receiver limits image offers to 20 MB and four raster MIME types. Once transfer verification finishes, the receiver can display the image in a thumbnail and convert it to PNG for the clipboard. The conversion decodes the image and allocates a canvas using its dimensions. Neither path checks a decoded-pixel budget. The transfer limit therefore leaves device memory use during preview and conversion unbounded by application policy. This finding comes from source inspection. Peak memory on phones has yet to be measured. [Transfer policy and conversion](../../apps/web/src/clipboard/clip-image.ts) · [Thumbnail and clipboard handling](../../apps/web/src/clipboard/image-clipboard.tsx)
 
-**Disposition requested.** Set a maximum decoded image size for automatic preview and clipboard conversion, or document acceptance of the remaining memory risk. A fix belongs in a separate PR with tests for both preview and conversion, including the direct PNG path.
+**Maintainer decision.** Images above 16,000,000 pixels are download-only. Codex implemented header checks in a worker before preview and clipboard conversion. A paired browser test sent a 4001 × 4000 PNG, observed no preview and no extra clipboard write, and downloaded identical bytes. Images with unreadable dimensions also use the download fallback. [Separate fix PR #21](https://github.com/Suman-Rajak/Phone-Bridge/pull/21)
 
 ## Controls reviewed
 

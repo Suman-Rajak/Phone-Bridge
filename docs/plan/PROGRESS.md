@@ -113,3 +113,7 @@ The laptop home now offers a 60-second guided demo with sample slides and a prin
 Waiting on the human: the Lighthouse run in Chrome DevTools, and a first-time user completing the judge flow without help. [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17).
 
 Next: T27 (automation and the Evidence Pack generator).
+
+## T28 · Security review
+
+Codex completed the source review and recorded the maintainer’s 16-megapixel decision. The browser regression verified the download-only path. Human merge and external review are pending. [Review #18](https://github.com/Suman-Rajak/Phone-Bridge/pull/18) · [Fix #21](https://github.com/Suman-Rajak/Phone-Bridge/pull/21)
