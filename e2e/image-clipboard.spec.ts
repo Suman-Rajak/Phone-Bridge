@@ -171,6 +171,37 @@ test("image clipboard copies phone images on the laptop and downloads laptop ima
     expect(download.suggestedFilename()).toBe("clipboard-image.png");
     expect((await readFile((await download.path())!)).equals(png)).toBe(true);
 
+    const photo = await makeImage(phone, "image/png", 4001, 4000);
+    await laptop.evaluate(() => {
+      (window as TestWindow).testClipboard.focused = true;
+    });
+    await phone.getByLabel("Image to share").setInputFiles({
+      name: "photo.png",
+      mimeType: "image/png",
+      buffer: photo,
+    });
+    await phone.getByRole("button", { name: "Send image" }).click();
+    const incoming = laptop.getByRole("region", { name: "Received image" });
+    await expect(
+      incoming.getByText(
+        "This image exceeds 16 megapixels. Download it to view it.",
+      ),
+    ).toBeVisible();
+    await expect(incoming.getByRole("img")).toHaveCount(0);
+    await expect(
+      incoming.getByRole("button", { name: "Copy image" }),
+    ).toHaveCount(0);
+    expect(
+      await laptop.evaluate(
+        () => (window as TestWindow).testClipboard.writes.length,
+      ),
+    ).toBe(2);
+    const [original] = await Promise.all([
+      laptop.waitForEvent("download"),
+      incoming.getByRole("link", { name: "Download image" }).click(),
+    ]);
+    expect(await readFile((await original.path())!)).toEqual(photo);
+
     if (process.env.PLAYWRIGHT_EVIDENCE_DIR) {
       await mkdir(process.env.PLAYWRIGHT_EVIDENCE_DIR, { recursive: true });
       await laptop.screenshot({

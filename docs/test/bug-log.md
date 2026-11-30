@@ -69,3 +69,7 @@ Running `pnpm bench:vision` on the checksum-verified archive failed to find back
 ## T17 · Hosted browser checks for the accumulated feature branch
 
 The first hosted run counted all seven instructions on the home page instead of the three pairing steps and audited the download buttons while their colors were changing. The gallery assertion now scopes its count to How it works. Dark mode loads before the second accessibility audit. The doc-cam intro duration uses the browser's DOM transition times, and the hosted suite runs serially so the WebRTC timing checks share the runner predictably. [Failed run](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/46287346494) · [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17)
+
+## T28 · Large clipboard images opened automatically
+
+A 4001 × 4000 PNG below the 20 MB transfer limit reached the thumbnail and automatic clipboard paths. The paired-browser regression initially failed because the laptop offered no download-only state. The receiver now inspects the image headers in a worker before previewing or copying it. Above 16 million pixels, it offers the verified original for download. The test also compares the downloaded bytes and checks that the clipboard write count stays unchanged. [Browser regression](../../e2e/image-clipboard.spec.ts)
