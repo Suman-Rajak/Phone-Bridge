@@ -1,0 +1,93 @@
+name: Package and deploy
+on:
+  pull_request:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - name: Build Pages site
+        run: pnpm --filter @phonebridge/web build
+        env:
+          VITE_SIGNAL_URL: ${{ github.event_name == 'pull_request' && vars.PREVIEW_SIGNAL_URL || vars.PRODUCTION_SIGNAL_URL }}
+      - name: Bundle signaling Worker locally
+        run: pnpm --filter @phonebridge/signal exec wrangler deploy --dry-run --outdir dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phonebridge-web
+          path: apps/web/dist
+          if-no-files-found: error
+  preview:
+    needs: package
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && vars.PAGES_PREVIEWS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: preview
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: phonebridge-web
+          path: site
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Deploy static preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          SIGNAL: ${{ vars.PREVIEW_SIGNAL_URL }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          : "${PROJECT:?Pages project required}" "${SIGNAL:?Preview Worker URL required}"
+          test ! -e site/_worker.js
+          npx --yes wrangler@4.168.0 pages deploy site --project-name "$PROJECT" --branch "pr-$PR" --no-bundle
+  release:
+    needs: package
+    if: github.event_name == 'push' && startsWith(github.ref,'refs/tags/v') && vars.PRODUCTION_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: phonebridge-web
+          path: apps/web/dist
+      - name: Deploy Worker and Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          ORIGINS: ${{ vars.PRODUCTION_ALLOWED_ORIGINS }}
+          SIGNAL: ${{ vars.PRODUCTION_SIGNAL_URL }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          : "${PROJECT:?Pages project required}" "${ORIGINS:?Production origin required}" "${SIGNAL:?Production Worker URL required}"
+          pnpm --filter @phonebridge/signal exec wrangler deploy --var "ALLOWED_ORIGINS:$ORIGINS"
+          pnpm --filter @phonebridge/signal exec wrangler pages deploy ../web/dist --project-name "$PROJECT" --branch "$BRANCH"
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+          fi
