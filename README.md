@@ -1,6 +1,6 @@
 # PhoneBridge
 
-**Try it live: [phonebridge-1hk.pages.dev](https://phonebridge-1hk.pages.dev).** Open it on your laptop and scan the QR code with your phone. Both devices need a recent browser; nothing is installed or uploaded.
+**Try it live: [phonebridge.dpdns.org](https://phonebridge.dpdns.org).** Open it on your laptop and scan the QR code with your phone. Both devices need a recent browser; nothing is installed or uploaded.
 
 PhoneBridge is a browser app in development that aims to turn a phone into a scanner, document camera, presentation clicker, drawing tablet, and clipboard for a laptop after one QR scan. The laptop and phone can already pair over WebRTC and display a shared verification code.
 
@@ -18,6 +18,8 @@ Open the local URL printed by Vite, usually `http://localhost:5173`.
 `pnpm dev` also starts the local signaling Worker at `http://127.0.0.1:8787`. Run `pnpm dev:web` or `pnpm dev:signal` to start either service independently.
 
 For a local pairing check on one machine, open the pairing link in a second browser tab and compare the four digits shown on both pages. Select the Connected status to see the connection type and the three data channels.
+
+After pairing, the laptop shows a sidebar with Scan, Live camera, Present and Clipboard & files. It switches to whichever tool you open on the phone, and you can pick any tool on the laptop too.
 
 For a quick tour, follow **Try it in 60 seconds** on the laptop home. It offers sample slides and a printable page to scan. After pairing, a checklist ticks off each step as you try it; select **Open sample slides** to present the bundled deck, or **Hide demo** to dismiss it.
 

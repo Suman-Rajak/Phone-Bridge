@@ -161,3 +161,41 @@ See the [UI specification](ui.md), [Tailwind theme variables](https://tailwindcs
 - No Content Security Policy yet: the threat model does not cover one, and the OpenCV WebAssembly, pdf.js and blob workers would need a policy tested against every mode. Raise it in the next security review.
 - The first deploy runs from a laptop with `wrangler login` (see `docs/ship/runbook.md`), because the Worker URL must exist before the site can be built against it. Later releases use the tag workflow from T27.
 - The Pages project name `phonebridge` resolved to `phonebridge-1hk.pages.dev`. `og:image` points at that absolute URL, and the landing E2E checks the same file by path so tests never depend on the live site.
+
+## UI redesign and device-run fixes (2026-12-01)
+
+- The connected laptop is a two-column workspace: a sidebar with the four tools, the connected device and the demo checklist, and one focused stage. Every panel stays mounted while hidden, so the tray, transfers and clipboard keep working in the background.
+- The phone now sends `mode.set` (already in the protocol, unused until now) on connect and on every tool change, and the laptop follows it. A camera stream or an opened deck also switches the laptop. When sharing stops, the laptop stays on Live camera with an empty state while the phone is still on Live.
+- The phone shows the verification code once, as a compact chip beside the tool heading, instead of a large block inside every tool.
+- The live doc-cam shows only the camera, with a hint to fit all four corners, until a page is found. The before/after split and its toggle appear only once a page is flattened, because before that both halves are the same picture.
+- Detection rejects a fallback estimate longer than 4:1 or with a corner more than 5% outside the frame (a spiral binding, a table edge). The SmartDoc score is unchanged.
+- Clean colour stretches between the darkest 1% and brightest 5% of background ratios instead of the absolute extremes, so a bright speck on a dark table can no longer turn the page black.
+- Motion is CSS only (no animation library), uses the design tokens, and stops under reduced motion.
+
+## Midnight redesign (2026-12-01)
+
+- At the maintainer's request, after reference designs, the whole interface moved to a dark "midnight" look with electric-blue glows, glass bars and pill controls. Dark is the main design and a matching light version follows the device setting, so the roadmap's light-and-dark rule still holds. The accent changed from green to blue, and the icons, social preview and sample PDFs were regenerated with `pnpm assets:demo`.
+- No laptop screen scrolls as a long page: the home page fits one screen (a test checks the page height at 1440 × 900), and the paired app is a full-height frame whose tools scroll inside their own panels. The demo moved into a dialog on the home page and a Quick demo menu after pairing; connection details moved into a header menu that opens for six seconds after pairing and stays open while disconnected.
+- Tool tabs replace the sidebar. Switching tools runs inside a View Transition, so the active pill glides to the new tab; skipped transitions are expected and their promise rejections are ignored.
+- The serif accent uses the system serif stack, so no web font or new dependency is needed.
+- The device chip uses its visible text (phone name and code) as its accessible name, and reads "Not connected" while disconnected so it never shares a name with the Reconnect button.
+
+## Scanning real notebook photos (2026-12-01)
+
+- Detection keeps the edge method first, so frames it already handles (and the SmartDoc gate) are unchanged. Only when it finds no outline does it try the paper mask: HSV saturation below 45 and brightness above 60% of the frame's 90th percentile, opened with an ellipse 8% of the shorter side, largest region, convex hull reduced to four points, then trimmed twice to the run of rectified columns and rows that are at least 60% paper (trimming at most 35% per side). Its result counts as a real detection, not an estimate.
+- The paper mask always runs at a 320 px longest side, the preview size: handwriting blurs into pale grey there while a binding stays dark, and the phone and laptop reach the same corners (the laptop only accepts refined corners within 3% of the phone's).
+- Black-and-white uses a 4%-of-width threshold window, an offset of 22 and a 3 px median filter. Very thick dark areas wider than the window come out hollow, an accepted trade-off for text documents.
+
+## Device-run UX fixes (2026-12-01)
+
+- Live tracking stabiliser: dead zone 0.006, jump threshold 0.12 with three confirmations, two confirmations before the first page, median of three, smoothing α from 0.3 (the roadmap's tunable EMA) up to 0.8 for fast motion, sampling every 120 ms.
+- The laptop's connection menu offers **Pair a new phone**, which drops the current phone and shows a fresh code in the same menu.
+- When a phone's link stops working, it shows a dedicated screen (what happened, three steps to pair again, and **Try this link again**) instead of an error card above an unusable tool bar.
+- Secondary pages (Built with Codex, Browser diagnostics) share a header with **Back to PhoneBridge**.
+- Interaction polish follows Emil Kowalski's design-engineering principles: buttons, tabs and chips scale to 0.97 on press; entering elements use a strong ease-out (cubic-bezier(0.23, 1, 0.32, 1)) in 160–240 ms; menus and dialogs grow from 96–97% scale with a fade, never from zero; hover styles only apply on hover-capable devices; codes use tabular numbers; empty tools show a centred, designed state.
+
+## Theme switch and calmer home (2026-12-01)
+
+- A sun/moon switch in every header flips between light and dark. The choice is stored in `localStorage` (`phonebridge.theme`) and applied by a tiny inline script before the first paint, so there is no flash; without a choice the device setting applies and is followed live. The dark media query is guarded with `:root:not([data-theme="light"])` so a light choice wins on a dark device.
+- At the maintainer's request the breathing glow and orbiting ring behind the home QR card were removed; the card keeps its soft shadow glow.
+- On phones narrower than 26rem the header shows only the logo mark (the name stays for screen readers) so the switch and status fit.

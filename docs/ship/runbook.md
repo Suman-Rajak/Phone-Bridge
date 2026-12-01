@@ -2,7 +2,13 @@
 
 PhoneBridge ships as two Cloudflare pieces: the signaling Worker (`apps/signal`, a Worker with one Durable Object class) and the static site on Cloudflare Pages (`apps/web/dist`). Neither stores user content. Both fit the free plans.
 
-Production today: the site is <https://phonebridge-1hk.pages.dev> (Pages project `phonebridge`) and the signaling Worker is <https://phonebridge-signal.rajaksuman670.workers.dev>, which allows only the site's origin.
+Production today: the site is <https://phonebridge.dpdns.org>, a custom domain on the Pages project `phonebridge` (DNS on Cloudflare; <https://phonebridge-1hk.pages.dev> still works). The signaling Worker is <https://phonebridge-signal.rajaksuman670.workers.dev>; its `ALLOWED_ORIGINS` must list both site origins:
+
+```sh
+pnpm --filter @phonebridge/signal exec wrangler deploy --var "ALLOWED_ORIGINS:https://phonebridge.dpdns.org,https://phonebridge-1hk.pages.dev"
+```
+
+A separate, unused Worker named `phonebridge` (a duplicate of the signaling server from an early deploy) once held the custom domain; the domain was moved to the Pages project.
 
 The examples use the Pages project name `phonebridge`, which gives the site `https://phonebridge.pages.dev`. If that name is taken, pick another and use the URL Wrangler prints instead.
 
