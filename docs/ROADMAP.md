@@ -391,7 +391,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 ### Phase 5 — Ship and document
 
 #### T29 · Production deploy and device matrix
-- Stage: Ship · Effort: medium · Depends: T26, T27 · Human: H1, H3 · Status: todo
+- Stage: Ship · Effort: medium · Depends: T26, T27 · Human: H1, H3 · Status: in-progress (deployed; waiting on H3)
 - Build: production deploy of Pages + Worker; `docs/ship/runbook.md` (deploy and rollback); live URL in README; the human runs the full device matrix in `docs/test/device-matrix.md`: Android Chrome + Windows Chrome on same Wi-Fi; Android + Windows Edge with laptop on phone hotspot; phone on mobile data + laptop on Wi-Fi (TURN); an iPhone on Safari if available.
 
 #### T30 · Documentation set

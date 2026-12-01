@@ -121,3 +121,7 @@ The official nine-frame reference is 0.789064 mean IoU. GitHub Actions rejected 
 ## T27 · Automation and evidence
 
 The evidence page and generator, nightly measurement workflow, Codex scheduled review and browser checks are in [PR #22](https://github.com/Suman-Rajak/Phone-Bridge/pull/22). Live preview and production release verification await the maintainer’s Cloudflare setup. [Session evidence](../evidence/sessions/T27.md)
+
+## T29 · Production deploy (in progress)
+
+The deploy runbook (first deploy, release workflow, checks and rollback) is in [docs/ship/runbook.md](../ship/runbook.md), and the site now ships Cloudflare Pages headers that stop pairing links leaking as referrers. Production is live at <https://phonebridge-1hk.pages.dev>, with the signaling Worker at `phonebridge-signal.rajaksuman670.workers.dev`. Checked from Node: every route returns 200 with the new headers, fingerprinted assets are cached as immutable, the Worker creates rooms for the site's origin and rejects other origins with 403, and the social preview uses an absolute URL. Chrome on the development laptop gets a connection reset from `pages.dev`, so a browser pairing check on the live site still needs another network or the phone. Waiting on the human: the device matrix (H3) and the GitHub release variables from the runbook.

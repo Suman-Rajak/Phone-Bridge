@@ -68,7 +68,8 @@ test("landing page offers the guided demo, its sample files and icons", async ({
       ?.getAttribute("content"),
   }));
   expect(head.description?.length).toBeGreaterThan(50);
-  for (const path of [...head.links, head.image!]) {
+  // og:image is absolute for link previews; check the same file locally.
+  for (const path of [...head.links, new URL(head.image!).pathname]) {
     const response = await request.get(path);
     expect(response.ok(), path).toBe(true);
   }

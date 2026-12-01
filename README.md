@@ -1,5 +1,7 @@
 # PhoneBridge
 
+**Try it live: [phonebridge-1hk.pages.dev](https://phonebridge-1hk.pages.dev).** Open it on your laptop and scan the QR code with your phone. Both devices need a recent browser; nothing is installed or uploaded.
+
 PhoneBridge is a browser app in development that aims to turn a phone into a scanner, document camera, presentation clicker, drawing tablet, and clipboard for a laptop after one QR scan. The laptop and phone can already pair over WebRTC and display a shared verification code.
 
 ## Setup

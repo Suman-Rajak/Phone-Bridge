@@ -153,3 +153,11 @@ See the [UI specification](ui.md), [Tailwind theme variables](https://tailwindcs
 - The presenter's slide area uses the subtle surface colour in the page and black only in full screen, so rounding gaps around the slide no longer show as black lines.
 - Lighthouse is run by hand in Chrome DevTools, because it is not an allowed dependency. A throttled lab check in the E2E suite records paint timings, layout shift and blocking time from the production build, and fails on layout shift.
 - Layout shift: the QR placeholder now reserves the code's exact footprint. Load time: the host requests its room before creating the peer connection, so the request overlaps WebRTC start-up.
+
+## T29 · Production deploy
+
+- The site relies on the Cloudflare Pages single-page fallback: with no top-level `404.html`, unknown paths such as `/p/<room>` and `/diagnostics` serve `index.html`.
+- `apps/web/public/_headers` sends `Referrer-Policy: no-referrer` on every page, so pairing links (which carry the room token) never leak as referrers, as the threat model asks. It also sends `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`, and marks the fingerprinted `/assets/*` files immutable for a year. A unit test keeps these rules in place.
+- No Content Security Policy yet: the threat model does not cover one, and the OpenCV WebAssembly, pdf.js and blob workers would need a policy tested against every mode. Raise it in the next security review.
+- The first deploy runs from a laptop with `wrangler login` (see `docs/ship/runbook.md`), because the Worker URL must exist before the site can be built against it. Later releases use the tag workflow from T27.
+- The Pages project name `phonebridge` resolved to `phonebridge-1hk.pages.dev`. `og:image` points at that absolute URL, and the landing E2E checks the same file by path so tests never depend on the live site.
