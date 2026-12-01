@@ -121,3 +121,7 @@ Codex completed the source review and recorded the maintainer’s 16-megapixel d
 ## T12 · SmartDoc gate
 
 The official nine-frame reference is 0.789064 mean IoU. GitHub Actions rejected the temporary 0.710158 score and passed again after the probe was reverted. T27 can now use this gate for nightly checks. [PR #20](https://github.com/Suman-Rajak/Phone-Bridge/pull/20) · [Failure and recovery](../evidence/sessions/T12.md)
+
+## T27 · Automation and evidence
+
+The evidence page and generator, nightly measurement workflow, Codex scheduled review and browser checks are in [PR #22](https://github.com/Suman-Rajak/Phone-Bridge/pull/22). Live preview and production release verification await the maintainer’s Cloudflare setup. [Session evidence](../evidence/sessions/T27.md)
