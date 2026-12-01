@@ -1,0 +1,55 @@
+name: SmartDoc
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - name: Check baseline update policy
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if ! git diff --quiet "$BASE_SHA" HEAD -- bench/baseline.json; then
+            if [[ "$PR_TITLE" != 'bench: update baseline' || ! "$PR_BODY" =~ [^[:space:]] ]]; then
+              echo 'Baseline changes require a PR titled "bench: update baseline" and a written justification.'
+              exit 1
+            fi
+          fi
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - name: Install video tools
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+      - uses: actions/cache@v5
+        with:
+          path: .datasets/smartdoc-2015/sampleDataset.tar.gz
+          key: smartdoc-2015-sample-1ee5b7c290d707bd51c59f0b1c1a36f5
+      - name: Fetch official archive on a cache miss
+        run: |
+          archive=.datasets/smartdoc-2015/sampleDataset.tar.gz
+          if [[ ! -f "$archive" ]]; then
+            mkdir -p "$(dirname "$archive")"
+            curl --fail --location --retry 2 --max-time 90 --output "$archive" \
+              https://zenodo.org/api/records/1230218/files/sampleDataset.tar.gz/content ||
+              curl --fail --location --retry 2 --max-time 90 --output "$archive" \
+                'https://zenodo.org/records/1230218/files/sampleDataset.tar.gz?download=1'
+          fi
+      - run: pnpm bench:vision --check

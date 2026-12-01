@@ -4,6 +4,7 @@ import type { PairingSession } from "@phonebridge/rtc";
 import { FileTransfers } from "../files/file-transfers";
 import type { FileNotice, FileStatus } from "../files/file-transfers";
 import { useBlobUrl } from "../scanner/use-blob-url";
+import { useImagePolicy } from "./use-image-policy";
 import { Button, ProgressBar, Toast } from "../ui/primitives";
 import {
   acceptClipImage,
@@ -52,7 +53,11 @@ export function ImageClipboard({
   const [received, setReceived] = useState<Blob | null>(null);
   const [copyMessage, setCopyMessage] = useState("");
   const [prompt, setPrompt] = useState(false);
-  const draftUrl = useBlobUrl(draft ?? undefined);
+  const draftPolicy = useImagePolicy(draft);
+  const receivedPolicy = useImagePolicy(received);
+  const draftUrl = useBlobUrl(
+    draftPolicy === "preview" ? (draft ?? undefined) : undefined,
+  );
   const receivedUrl = useBlobUrl(received ?? undefined);
   const peer = role === "host" ? "phone" : "laptop";
 
@@ -61,7 +66,6 @@ export function ImageClipboard({
       setStatus({ incoming: null, outgoing: null });
       return;
     }
-    let active = true;
     const transfers = new FileTransfers(
       session,
       {
@@ -74,27 +78,39 @@ export function ImageClipboard({
           setCopyMessage("");
           setPrompt(false);
           arrived.current?.();
-          if (role !== "host") return;
-          const focused =
-            typeof document.hasFocus === "function" && document.hasFocus();
-          void (focused ? writeImage(image) : Promise.resolve(false)).then(
-            (copied) => {
-              if (!active) return;
-              if (copied) setCopyMessage("Image copied to your clipboard.");
-              else setPrompt(true);
-            },
-          );
         },
       },
       clipImageTransfers,
     );
     controller.current = transfers;
     return () => {
-      active = false;
       controller.current = null;
       transfers.close();
     };
   }, [role, session]);
+
+  useEffect(() => {
+    if (
+      !session ||
+      role !== "host" ||
+      !received ||
+      receivedPolicy !== "preview"
+    )
+      return;
+    let active = true;
+    const focused =
+      typeof document.hasFocus === "function" && document.hasFocus();
+    void (focused ? writeImage(received) : Promise.resolve(false)).then(
+      (copied) => {
+        if (!active) return;
+        if (copied) setCopyMessage("Image copied to your clipboard.");
+        else setPrompt(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [session, role, received, receivedPolicy]);
 
   // Ctrl+V or the phone's Paste command anywhere on the page stages an image.
   useEffect(() => {
@@ -127,7 +143,7 @@ export function ImageClipboard({
   }
 
   async function copy() {
-    if (!received) return;
+    if (!received || receivedPolicy !== "preview") return;
     setPrompt(false);
     setCopyMessage(
       (await writeImage(received))
@@ -137,11 +153,12 @@ export function ImageClipboard({
   }
 
   const busy = status.outgoing ?? status.incoming;
-  const copyButton = canWriteImage() ? (
-    <Button variant="secondary" onClick={() => void copy()}>
-      <Copy aria-hidden="true" /> Copy image
-    </Button>
-  ) : null;
+  const copyButton =
+    receivedPolicy === "preview" && canWriteImage() ? (
+      <Button variant="secondary" onClick={() => void copy()}>
+        <Copy aria-hidden="true" /> Copy image
+      </Button>
+    ) : null;
 
   return (
     <div className="clipboard-image">
@@ -160,6 +177,17 @@ export function ImageClipboard({
       {draft ? (
         <figure className="clipboard-thumbnail">
           {draftUrl && <img src={draftUrl} alt="Image ready to send" />}
+          {draftPolicy === "oversize" && (
+            <p className="muted">
+              This image exceeds 16 megapixels. The other device can download
+              it.
+            </p>
+          )}
+          {draftPolicy === "unknown" && (
+            <p className="muted">
+              Preview unavailable. The other device can download this image.
+            </p>
+          )}
           <figcaption className="file-actions">
             <Button
               disabled={!session || Boolean(status.outgoing)}
@@ -195,7 +223,17 @@ export function ImageClipboard({
               Image received from your {peer}.
             </Toast>
           )}
-          {receivedUrl && (
+          {receivedPolicy === "oversize" && (
+            <p role="status">
+              This image exceeds 16 megapixels. Download it to view it.
+            </p>
+          )}
+          {receivedPolicy === "unknown" && (
+            <p role="status">
+              This image could not be previewed. Download it to view it.
+            </p>
+          )}
+          {receivedPolicy === "preview" && receivedUrl && (
             <img
               className="clipboard-thumbnail"
               src={receivedUrl}

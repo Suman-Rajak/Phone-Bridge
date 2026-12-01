@@ -117,3 +117,7 @@ Next: T27 (automation and the Evidence Pack generator).
 ## T28 · Security review
 
 Codex completed the source review and recorded the maintainer’s 16-megapixel decision. The browser regression verified the download-only path. Human merge and external review are pending. [Review #18](https://github.com/Suman-Rajak/Phone-Bridge/pull/18) · [Fix #21](https://github.com/Suman-Rajak/Phone-Bridge/pull/21)
+
+## T12 · SmartDoc gate
+
+The official nine-frame reference is 0.789064 mean IoU. GitHub Actions rejected the temporary 0.710158 score and passed again after the probe was reverted. T27 can now use this gate for nightly checks. [PR #20](https://github.com/Suman-Rajak/Phone-Bridge/pull/20) · [Failure and recovery](../evidence/sessions/T12.md)
