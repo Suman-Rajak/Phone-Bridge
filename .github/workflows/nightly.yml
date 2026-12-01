@@ -1,0 +1,49 @@
+name: Nightly measurements
+on:
+  schedule:
+    - cron: "15 19 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/nightly.yml
+      - .github/actions/smartdoc/action.yml
+      - scripts/record-nightly.ts
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/smartdoc
+      - name: Measure and compare
+        run: |
+          node bench/vision/run.ts --check > "$RUNNER_TEMP/score.json" || { cat "$RUNNER_TEMP/score.json"; exit 1; }
+          cat "$RUNNER_TEMP/score.json"
+      - name: Prepare measurement
+        if: always()
+        run: node scripts/record-nightly.ts "$RUNNER_TEMP/score.json" "$RUNNER_TEMP/measurement.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nightly-score
+          path: ${{ runner.temp }}/measurement.json
+          if-no-files-found: error
+  publish:
+    if: always() && github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    needs: measure
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nightly-score
+      - name: Commit the measured result
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          day=$(jq -r .date measurement.json)
+          file="repos/$GITHUB_REPOSITORY/contents/docs/test/results/$day-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          message=$(printf 'bench(nightly): record SmartDoc measurement for %s\n\nCodex-Stage: Test\nCodex-Surface: none\nCodex-Model: none\nCodex-Effort: low\nCodex-Why: Scheduled Actions recorded the detector output.\nCodex-Capabilities: github-actions' "$day")
+          jq -n --arg message "$message" --arg content "$(base64 -w0 measurement.json)" '{message:$message,content:$content}' | gh api --method PUT "$file" --input - --silent

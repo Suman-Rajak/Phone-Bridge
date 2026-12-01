@@ -369,7 +369,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Done when: Lighthouse scores ≥ 90 for Performance, Accessibility and Best Practices on the landing page (record them in `docs/test/results/`); axe checks show zero serious or critical violations on every route; a person who has never seen the app completes the judge flow without help.
 
 #### T27 · Automation and Evidence Pack generator
-- Stage: Automate · Effort: medium · Depends: T12 · Status: todo
+- Stage: Automate · Effort: medium · Depends: T12 · Status: in-progress
 - Build: nightly benchmark workflow (results committed to `docs/test/results/`); Firefox/WebKit best-effort E2E; release-on-tag workflow (production deploy + GitHub Release); PR preview deploys; a nightly scheduled task (a Codex scheduled task if available, otherwise a GitHub Actions cron) that checks benchmarks and dependency updates and opens an issue on regression; full `scripts/evidence.ts` reading trailers via `git log --format` with `%(trailers:key=...,valueonly)` and writing `docs/evidence/EVIDENCE.md` (per-stage sections with links, capabilities used, model/effort by stage with reasons, escalations, PRs with Codex reviews) and `evidence.json`; `/built-with-codex` page rendering it; `docs/automate/automations.md`.
 - Done when: every workflow has a green run; the Evidence Pack is generated from real history.
 

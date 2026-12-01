@@ -126,6 +126,7 @@ export function DemoTour() {
           <ShieldCheck aria-hidden="true" />
           Your phone and laptop connect directly. Nothing is uploaded or stored.
         </p>
+        <a href="/built-with-codex">Built with Codex</a>
         <a href="/diagnostics">Check what this browser supports</a>
       </footer>
     </>

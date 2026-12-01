@@ -163,6 +163,7 @@ pnpm bench:vision --check  # compare the official sample with the committed base
 pnpm bench:rt <trace.json>  # pointer jitter (RMS px) and latency (p50/p95) from a presenter trace (?debug=1)
 pnpm evidence       # print Codex commit trailers
 pnpm evidence --json HEAD  # export commit attribution for a revision
+pnpm evidence --write HEAD --github  # regenerate Markdown and JSON, refresh GitHub review records
 pnpm assets:demo    # regenerate sample PDFs, icons and social preview in apps/web/public
 ```
 

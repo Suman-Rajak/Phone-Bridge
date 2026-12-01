@@ -1,3 +1,5 @@
+import { writeFileSync, readFileSync } from "node:fs";
+import { buildReport, renderMarkdown, repoUrl } from "./evidence-report.ts";
 import { execFileSync } from "node:child_process";
 
 const keys = [
@@ -56,6 +58,52 @@ if (process.argv[2] === "--json") {
   process.stdout.write(
     JSON.stringify(ledger(process.argv[3] ?? "HEAD"), null, 2) + "\n",
   );
+} else if (process.argv[2] === "--write") {
+  const revision =
+    process.argv.slice(3).find((value: string) => value !== "--github") ??
+    "HEAD";
+  const source = ledger(revision);
+  const dir = new URL("../docs/evidence/", import.meta.url);
+  const snapshot = new URL("evidence.json", dir);
+  const previous = JSON.parse(readFileSync(snapshot, "utf8"));
+  let verifiedReviews: { number: number; url: string }[] =
+    previous.verifiedReviews ?? [];
+  let reviewsCheckedAt: string | null = previous.reviewsCheckedAt ?? null;
+  if (process.argv.includes("--github")) {
+    const raw = execFileSync(
+      "gh",
+      [
+        "pr",
+        "list",
+        "--repo",
+        repoUrl.split("github.com/")[1],
+        "--state",
+        "all",
+        "--limit",
+        "1000",
+        "--json",
+        "number,url,reviews",
+      ],
+      { encoding: "utf8" },
+    );
+    const prs = JSON.parse(raw) as {
+      number: number;
+      url: string;
+      reviews: { author?: { login?: string } }[];
+    }[];
+    verifiedReviews = prs
+      .filter((pr) =>
+        pr.reviews.some((r) =>
+          /^chatgpt-codex-connector(?:\[bot\])?$/.test(r.author?.login ?? ""),
+        ),
+      )
+      .map(({ number, url }) => ({ number, url }));
+    reviewsCheckedAt = new Date().toISOString().slice(0, 10);
+  }
+  const report = buildReport(source, verifiedReviews, reviewsCheckedAt);
+  writeFileSync(snapshot, JSON.stringify(report, null, 2) + "\n");
+  writeFileSync(new URL("EVIDENCE.md", dir), renderMarkdown(report));
+  process.stdout.write("Wrote evidence for " + source.head + "\n");
 } else {
   const trailers = execFileSync(
     "git",

@@ -4,14 +4,17 @@ import { Spinner } from "./ui/primitives";
 
 const Gallery = import.meta.env.DEV ? lazy(() => import("./ui/gallery")) : null;
 const Diagnostics = lazy(() => import("./diagnostics/diagnostics-page"));
+const EvidencePage = lazy(() => import("./evidence/evidence-page"));
 
 export function App({ pathname = "/" }: { pathname?: string }) {
   const Page =
     pathname === "/diagnostics"
       ? Diagnostics
-      : pathname === "/ui"
-        ? Gallery
-        : null;
+      : pathname === "/built-with-codex"
+        ? EvidencePage
+        : pathname === "/ui"
+          ? Gallery
+          : null;
 
   if (Page) {
     return (
