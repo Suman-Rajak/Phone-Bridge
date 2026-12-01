@@ -1,10 +1,13 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Presentation } from "lucide-react";
-import { Button, Card } from "../ui/primitives";
+import { Button, Card, ErrorState } from "../ui/primitives";
+import { fetchSampleSlides } from "../demo/demo-tour";
 
 /** Laptop entry point; kept free of pdf.js so it loads with the shell. */
 export function PresentCard({ open }: { open: (file: File) => void }) {
   const input = useRef<HTMLInputElement>(null);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   return (
     <Card className="present-card">
       <div>
@@ -25,10 +28,31 @@ export function PresentCard({ open }: { open: (file: File) => void }) {
           if (file) open(file);
         }}
       />
-      <Button variant="secondary" onClick={() => input.current?.click()}>
-        <Presentation aria-hidden="true" />
-        Present a PDF
-      </Button>
+      <div className="file-actions">
+        <Button onClick={() => input.current?.click()}>
+          <Presentation aria-hidden="true" />
+          Present a PDF
+        </Button>
+        <Button
+          variant="secondary"
+          disabled={loading}
+          onClick={() => {
+            setLoading(true);
+            setFailed(false);
+            fetchSampleSlides()
+              .then(open, () => setFailed(true))
+              .finally(() => setLoading(false));
+          }}
+        >
+          {loading ? "Opening slides…" : "Use sample slides"}
+        </Button>
+      </div>
+      {failed && (
+        <ErrorState
+          title="Couldn’t open the sample slides"
+          description="Check your connection and try again."
+        />
+      )}
     </Card>
   );
 }

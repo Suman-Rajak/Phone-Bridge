@@ -5,5 +5,9 @@ export type {
   PresenterMessage,
   TransferMessage,
 } from "./pairing-session.ts";
-export type { PairingFailure, PairingSnapshot } from "./pairing-state.ts";
+export type {
+  PairingFailure,
+  PairingSnapshot,
+  PhoneMode,
+} from "./pairing-state.ts";
 export type { Diagnostics } from "./diagnostics.ts";

@@ -1,4 +1,4 @@
-import type { SignalRole } from "@phonebridge/protocol";
+import type { Message, SignalRole } from "@phonebridge/protocol";
 import { emptyDiagnostics } from "./diagnostics.ts";
 import type { Diagnostics } from "./diagnostics.ts";
 
@@ -10,6 +10,9 @@ export type PairingFailure =
   | "room_missing"
   | "disconnected";
 
+/** The tool selected on the phone, sent as `mode.set`. */
+export type PhoneMode = Extract<Message, { type: "mode.set" }>["mode"];
+
 export type PairingSnapshot = {
   phase: "waiting" | "connecting" | "connected" | "error";
   url: string | null;
@@ -17,6 +20,8 @@ export type PairingSnapshot = {
   failure: PairingFailure | null;
   /** The peer's device label from its `hello`, if it sent one. */
   peerName?: string;
+  /** The phone's selected tool, so the laptop can show the matching workspace. */
+  peerMode?: PhoneMode;
   cameraLocked?: boolean;
   /** Resolution divisor the phone currently applies to its shared camera. */
   cameraScale?: number;

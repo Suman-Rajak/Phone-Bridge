@@ -74,6 +74,17 @@ export function rectifiedPageSize([tl, tr, br, bl]: Corners): PageSize {
   };
 }
 
+/** Ratio histogram for the clean stretch: 1,024 bins over ratios 0 to 4. */
+const ratioBins = 1024;
+const ratioCeiling = 4;
+/** Darkest share ignored by the stretch (sensor noise, deep shadow). */
+const inkClip = 0.01;
+/**
+ * Brightest share mapped to pure white. Most of a page is paper, so this lands
+ * on paper even where its edge glows beside a dark table.
+ */
+const paperClip = 0.05;
+
 function cleanColour(
   cv: OpenCvRuntime,
   image: InstanceType<OpenCvRuntime["Mat"]>,
@@ -108,24 +119,48 @@ function cleanColour(
 
     const rgba = image.data;
     const reference = background.data;
-    let min = Infinity;
-    let max = -Infinity;
+    // Paper sits near ratio 1 and ink below it. Stretch between robust
+    // percentiles, not the extremes: one bright speck on a dark tablecloth
+    // has a huge ratio, and a min-max stretch on it turned the page black.
+    const histogram = new Uint32Array(ratioBins);
     for (let pixel = 0; pixel < rgba.length; pixel += 4) {
       for (let channel = 0; channel < 3; channel++) {
         const index = pixel + channel;
         const ratio = rgba[index] / Math.max(1, reference[index]);
-        min = Math.min(min, ratio);
-        max = Math.max(max, ratio);
+        histogram[
+          Math.min(
+            ratioBins - 1,
+            Math.floor((ratio / ratioCeiling) * ratioBins),
+          )
+        ]++;
       }
     }
-    if (max === min) return;
+    const samples = (rgba.length / 4) * 3;
+    const percentile = (share: number) => {
+      const target = share * samples;
+      let seen = 0;
+      for (let bin = 0; bin < ratioBins; bin++) {
+        seen += histogram[bin];
+        if (seen >= target) return ((bin + 0.5) / ratioBins) * ratioCeiling;
+      }
+      return ratioCeiling;
+    };
+    const min = percentile(inkClip);
+    const max = percentile(1 - paperClip);
+    if (max <= min) return;
     const scale = 255 / (max - min);
     const totals = [0, 0, 0];
     for (let pixel = 0; pixel < rgba.length; pixel += 4) {
       for (let channel = 0; channel < 3; channel++) {
         const index = pixel + channel;
-        rgba[index] = Math.round(
-          (rgba[index] / Math.max(1, reference[index]) - min) * scale,
+        rgba[index] = Math.min(
+          255,
+          Math.max(
+            0,
+            Math.round(
+              (rgba[index] / Math.max(1, reference[index]) - min) * scale,
+            ),
+          ),
         );
         totals[channel] += rgba[index];
       }
@@ -194,9 +229,12 @@ export function rectifyPage(
     if (mode === "grayscale" || mode === "black-and-white") {
       cv.cvtColor(output, gray, cv.COLOR_RGBA2GRAY);
       if (mode === "black-and-white") {
+        // A wide window and a firm offset keep faint show-through from the
+        // back of the page and paper texture out of the ink; a small median
+        // then removes the remaining isolated specks.
         const blockSize = Math.max(
           3,
-          Math.round((width * 0.015 - 1) / 2) * 2 + 1,
+          Math.round((width * 0.04 - 1) / 2) * 2 + 1,
         );
         cv.adaptiveThreshold(
           gray,
@@ -205,8 +243,9 @@ export function rectifyPage(
           cv.ADAPTIVE_THRESH_GAUSSIAN_C,
           cv.THRESH_BINARY,
           blockSize,
-          10,
+          22,
         );
+        cv.medianBlur(gray, gray, 3);
       }
       cv.cvtColor(gray, output, cv.COLOR_GRAY2RGBA);
     }

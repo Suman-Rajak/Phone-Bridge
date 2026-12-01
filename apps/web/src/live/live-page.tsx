@@ -37,6 +37,9 @@ export default function LivePage({
   const outline = useRef<HTMLCanvasElement>(null);
   const tracked = useRef<Corners | null>(null);
   const [compare, setCompare] = useState(true);
+  // Until a page is found the "flattened" view is just the raw frame, so a
+  // before/after split would show the same picture twice.
+  const [found, setFound] = useState(false);
   const [split, setSplit] = useState(50);
   const chosen = useRef(false);
   const intro = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -53,7 +56,7 @@ export default function LivePage({
       intro.current = undefined;
     };
   }, [stream]);
-  const showCompare = compare && !fallback;
+  const showCompare = compare && !fallback && found;
   useEffect(() => {
     const overlay = outline.current;
     if (!overlay || !showCompare) return;
@@ -120,6 +123,7 @@ export default function LivePage({
     player.srcObject = stream;
     setStatus("Finding page…");
     setFallback(false);
+    setFound(false);
     let renderer: ReturnType<typeof createWarpRenderer> | undefined;
     let stopTracking: (() => void) | undefined;
     let raf = 0,
@@ -168,6 +172,7 @@ export default function LivePage({
                 if (output.width !== size.width) output.width = size.width;
                 if (output.height !== size.height) output.height = size.height;
                 setStatus("Page flattened");
+                setFound(true);
                 tracked.current = corners;
                 if (outline.current) drawPageOutline(outline.current, corners);
                 intro.current ??= setTimeout(() => {
@@ -247,7 +252,7 @@ export default function LivePage({
             {fps} fps
           </span>
         )}
-        {!fallback && (
+        {!fallback && found && (
           <Button
             variant="secondary"
             aria-pressed={compare}
@@ -283,9 +288,14 @@ export default function LivePage({
             autoPlay
             playsInline
             muted
-            aria-hidden={!fallback && !showCompare}
+            aria-hidden={!fallback && found && !showCompare}
             aria-label="Live camera view"
           />
+          {!fallback && !found && (
+            <p className="live-hint">
+              Show the whole page, with all four corners in view
+            </p>
+          )}
           {showCompare && (
             <>
               <canvas
@@ -297,7 +307,7 @@ export default function LivePage({
             </>
           )}
         </div>
-        <div className="live-flat" hidden={fallback}>
+        <div className="live-flat" hidden={fallback || !found}>
           <canvas ref={canvas} aria-label="Flattened live page" role="img" />
           {showCompare && <span className="live-tag">Flattened</span>}
         </div>

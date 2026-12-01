@@ -1,4 +1,5 @@
 import type { OpenCvRuntime } from "./opencv.ts";
+import { detectPaperQuad } from "./paper-mask.ts";
 import type {
   Corners,
   Detection,
@@ -8,6 +9,10 @@ import type {
 } from "./types.ts";
 
 const longestSide = { preview: 320, refine: 1000 };
+/** Even at a steep angle a page is never thinner than this; a binding strip is. */
+const maximumFallbackAspect = 4;
+/** How far, as a share of the frame, an estimated corner may sit outside it. */
+const fallbackMargin = 0.05;
 
 function medianIntensity(pixels: Uint8Array): number {
   const counts = new Uint32Array(256);
@@ -147,15 +152,39 @@ export function detectDocument(
     }
 
     let points: readonly Point[];
+    // Busy backgrounds can merge with the page border; then look for the
+    // page as bright, colourless paper instead.
+    const paper = best ? null : detectPaperQuad(cv, scale < 1 ? scaled : rgba);
     if (best) {
       points = best.points;
+    } else if (paper) {
+      points = paper;
     } else {
       const contour = contours.get(ranked[0].index);
       try {
         const rectangle = cv.minAreaRect(contour);
-        if (rectangle.size.width === 0 || rectangle.size.height === 0)
+        const { width: sideA, height: sideB } = rectangle.size;
+        if (sideA === 0 || sideB === 0) return null;
+        // A sliver (a spiral binding, a table edge) or a box spilling far
+        // outside the frame is not a page estimate worth drawing.
+        if (
+          Math.max(sideA, sideB) / Math.min(sideA, sideB) >
+          maximumFallbackAspect
+        )
           return null;
         points = cv.RotatedRect.points(rectangle);
+        const marginX = fallbackMargin * scaledWidth;
+        const marginY = fallbackMargin * scaledHeight;
+        if (
+          points.some(
+            ({ x, y }) =>
+              x < -marginX ||
+              y < -marginY ||
+              x > scaledWidth + marginX ||
+              y > scaledHeight + marginY,
+          )
+        )
+          return null;
       } finally {
         contour.delete();
       }
@@ -168,7 +197,7 @@ export function detectDocument(
           y: (y * height) / scaledHeight,
         })),
       ),
-      fallback: !best,
+      fallback: !best && !paper,
     };
   } finally {
     approximation.delete();

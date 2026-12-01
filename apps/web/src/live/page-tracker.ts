@@ -2,18 +2,7 @@ import type { Corners } from "@phonebridge/vision";
 import { validPageCorners } from "@phonebridge/vision/rectify";
 import { createVisionWorker } from "@phonebridge/vision/worker";
 import type { VisionRequest, VisionResponse } from "@phonebridge/vision/worker";
-
-/** Follow page motion while filtering small detector variations. */
-export function smoothCorners(
-  previous: Corners | undefined,
-  next: Corners,
-): Corners {
-  if (!previous) return next;
-  return next.map((p, i) => ({
-    x: previous[i].x + 0.3 * (p.x - previous[i].x),
-    y: previous[i].y + 0.3 * (p.y - previous[i].y),
-  })) as Corners;
-}
+import { createPageStabilizer } from "./page-stabilizer";
 
 export function trackPage(
   video: HTMLVideoElement,
@@ -29,6 +18,7 @@ export function trackPage(
     CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
   if (!context) throw new Error("Frame reader unavailable");
   const worker = createVisionWorker();
+  const stabilizer = createPageStabilizer();
   let previous: Corners | undefined,
     pending = false,
     stopped = false,
@@ -48,17 +38,25 @@ export function trackPage(
       fail();
       return;
     }
-    if (!("detection" in data) || !data.detection || data.detection.fallback) {
-      if (!previous) missing(false);
+    const detection =
+      "detection" in data && data.detection && !data.detection.fallback
+        ? (data.detection.corners.map((p) => ({
+            x: p.x / surface.width,
+            y: p.y / surface.height,
+          })) as Corners)
+        : null;
+    const shown = stabilizer.push(
+      detection && validPageCorners(detection) ? detection : null,
+    );
+    if (!shown) {
+      missing(false);
       return;
     }
-    const next = data.detection.corners.map((p) => ({
-      x: p.x / surface.width,
-      y: p.y / surface.height,
-    })) as Corners;
-    if (!validPageCorners(next)) return;
-    previous = smoothCorners(previous, next);
-    found(previous);
+    // Only redraw when the steady corners actually moved.
+    if (shown !== previous) {
+      previous = shown;
+      found(shown);
+    }
   };
   function sample() {
     if (
@@ -94,7 +92,7 @@ export function trackPage(
       fail();
     }
   }
-  const timer = setInterval(sample, 200);
+  const timer = setInterval(sample, 120);
   sample();
   return () => {
     stopped = true;

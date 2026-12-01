@@ -24,8 +24,10 @@
   --radius-control: 0.75rem;
   --radius-panel: 1.5rem;
   --spacing-touch: 2.75rem;
-  --text-display: clamp(2.65rem, 5.3vw, 5rem);
-  --text-display--line-height: 0.99;
+  --text-display: clamp(2.5rem, 5vw, 4.4rem);
+  --text-display--line-height: 1.02;
+  --font-serif:
+    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --text-heading: clamp(1.8rem, 3vw, 2.75rem);
   --text-heading--line-height: 1.1;
 }
@@ -34,59 +36,69 @@
   :root,
   [data-theme="light"] {
     color-scheme: light;
-    --pb-canvas: #f4f7f6;
-    --pb-surface: #fff;
-    --pb-subtle: #edf2f0;
-    --pb-ink: #152822;
-    --pb-muted: #4d6259;
-    --pb-line: #d5e0da;
-    --pb-accent: #12634d;
-    --pb-accent-ink: #135742;
-    --pb-accent-soft: #def0e7;
+    --pb-canvas: #f4f7ff;
+    --pb-surface: #ffffff;
+    --pb-subtle: #eef2fc;
+    --pb-ink: #0a1330;
+    --pb-muted: #4a5677;
+    --pb-line: #dbe2f2;
+    --pb-accent: #2450f0;
+    --pb-accent-ink: #1c43d6;
+    --pb-accent-soft: #e7edff;
     --pb-on-accent: #fff;
-    --pb-danger: #8d302a;
-    --pb-danger-soft: #f9e9e6;
-    --pb-shadow: 0 14px 36px #17352b0c, 0 2px 5px #17352b0a;
-    --pb-backdrop: #09171075;
+    --pb-danger: #b42335;
+    --pb-danger-soft: #fdecee;
+    --pb-shadow: 0 18px 40px -16px #1a2b6b33, 0 2px 6px #1a2b6b0f;
+    --pb-backdrop: #0a133080;
+    --pb-glow: #4d7cff;
+    --pb-glow-2: #7cc4ff;
+    --pb-glass: #ffffffb8;
     --pb-motion: 180ms;
     /* The laser stays red in both themes so it reads as a pointer. */
     --pb-laser: #ff2d2d;
   }
 
   [data-theme="dark"] {
-    --pb-canvas: #101b17;
-    --pb-surface: #172620;
-    --pb-subtle: #22332b;
-    --pb-ink: #eaf5ef;
-    --pb-muted: #b4c7bb;
-    --pb-line: #3a4e43;
-    --pb-accent: #85dfb8;
-    --pb-accent-ink: #9fe8c8;
-    --pb-accent-soft: #244b3b;
-    --pb-on-accent: #132d23;
-    --pb-danger: #ffb7ae;
-    --pb-danger-soft: #482e2b;
-    --pb-shadow: 0 14px 36px #0003, 0 2px 5px #0002;
-    --pb-backdrop: #0309069c;
+    --pb-canvas: #040814;
+    --pb-surface: #0b1326;
+    --pb-subtle: #121c36;
+    --pb-ink: #eef2ff;
+    --pb-muted: #9ba8cc;
+    --pb-line: #1e2a4d;
+    --pb-accent: #3361ff;
+    --pb-accent-ink: #8eacff;
+    --pb-accent-soft: #142352;
+    --pb-on-accent: #fff;
+    --pb-danger: #ff9aa5;
+    --pb-danger-soft: #3b1220;
+    --pb-shadow: inset 0 1px 0 #ffffff0f, 0 24px 60px -24px #000000d9;
+    --pb-backdrop: #01030ab3;
+    --pb-glow: #2f63ff;
+    --pb-glow-2: #59b6ff;
+    --pb-glass: #0b1326b8;
     color-scheme: dark;
   }
 
+  /* Follow the device unless the visitor picked a theme with the switch. */
   @media (prefers-color-scheme: dark) {
-    :root {
-      --pb-canvas: #101b17;
-      --pb-surface: #172620;
-      --pb-subtle: #22332b;
-      --pb-ink: #eaf5ef;
-      --pb-muted: #b4c7bb;
-      --pb-line: #3a4e43;
-      --pb-accent: #85dfb8;
-      --pb-accent-ink: #9fe8c8;
-      --pb-accent-soft: #244b3b;
-      --pb-on-accent: #132d23;
-      --pb-danger: #ffb7ae;
-      --pb-danger-soft: #482e2b;
-      --pb-shadow: 0 14px 36px #0003, 0 2px 5px #0002;
-      --pb-backdrop: #0309069c;
+    :root:not([data-theme="light"]) {
+      --pb-canvas: #040814;
+      --pb-surface: #0b1326;
+      --pb-subtle: #121c36;
+      --pb-ink: #eef2ff;
+      --pb-muted: #9ba8cc;
+      --pb-line: #1e2a4d;
+      --pb-accent: #3361ff;
+      --pb-accent-ink: #8eacff;
+      --pb-accent-soft: #142352;
+      --pb-on-accent: #fff;
+      --pb-danger: #ff9aa5;
+      --pb-danger-soft: #3b1220;
+      --pb-shadow: inset 0 1px 0 #ffffff0f, 0 24px 60px -24px #000000d9;
+      --pb-backdrop: #01030ab3;
+      --pb-glow: #2f63ff;
+      --pb-glow-2: #59b6ff;
+      --pb-glass: #0b1326b8;
       color-scheme: dark;
     }
   }
@@ -268,45 +280,6 @@
 .app-shell {
   @apply min-h-dvh bg-canvas text-ink;
 }
-.app-header {
-  @apply border-b border-line bg-surface;
-}
-.app-header-inner {
-  @apply mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:px-8;
-}
-.brand {
-  @apply flex items-center gap-2.5 font-bold tracking-tight;
-}
-.brand-mark {
-  @apply grid size-9 place-items-center rounded-control bg-accent text-on-accent;
-}
-.brand-mark svg {
-  @apply size-5;
-}
-.laptop-main {
-  @apply mx-auto grid max-w-6xl gap-7 px-5 py-12 sm:px-8 lg:gap-x-16 lg:gap-y-7 lg:pt-24;
-}
-.intro {
-  @apply grid content-end gap-4;
-}
-.laptop-main[data-connected="true"] .intro {
-  @apply content-center;
-}
-.laptop-main[data-connected="true"] .intro h1 {
-  @apply text-heading;
-}
-.intro h1 {
-  @apply max-w-lg text-display font-semibold tracking-tighter;
-}
-.intro > p {
-  @apply max-w-md text-lg leading-relaxed text-muted;
-}
-.pairing-card {
-  @apply grid min-h-80 content-center justify-items-center gap-3 p-6 text-center;
-}
-.laptop-side {
-  display: contents;
-}
 .pairing-card h2 {
   @apply text-xl font-semibold tracking-tight;
 }
@@ -348,48 +321,6 @@
 }
 .pairing-illustration svg {
   @apply size-14;
-}
-.pairing-steps {
-  @apply grid content-start gap-4;
-}
-.pairing-steps h2 {
-  @apply text-lg font-semibold tracking-tight;
-}
-.pairing-steps ol {
-  @apply grid gap-4;
-}
-.pairing-steps li {
-  @apply flex items-center gap-3;
-}
-@media (min-width: 64rem) {
-  .laptop-main {
-    grid-template-columns: 1.05fr 1fr;
-  }
-  .pairing-card {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-  .laptop-main[data-connected="true"] {
-    @apply gap-x-8 pt-12;
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.56fr);
-  }
-  .laptop-main[data-connected="true"] .intro {
-    grid-column: 1 / -1;
-  }
-  .laptop-main[data-connected="true"] .laptop-side {
-    @apply grid content-start gap-4;
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .laptop-main[data-connected="true"] .pairing-card {
-    @apply min-h-64 self-start;
-    grid-column: auto;
-    grid-row: auto;
-  }
-  .laptop-main[data-connected="true"] .scan-inbox {
-    grid-column: 1;
-    grid-row: 2;
-  }
 }
 
 .phone-shell {
@@ -556,19 +487,6 @@
 .corner-stage .corner-handle span {
   @apply size-4 rounded-full border-2 border-on-accent bg-accent shadow-panel;
 }
-.mode-bar {
-  @apply sticky bottom-0 mx-auto grid w-full max-w-xl grid-cols-4 gap-1 border-t border-line bg-surface px-2 pt-2;
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-}
-.mode-bar .mode-button {
-  @apply flex min-h-14 flex-col gap-1 px-0.5 text-xs text-muted;
-}
-.mode-bar .mode-button svg {
-  @apply size-5;
-}
-.mode-bar .mode-button[aria-pressed="true"] {
-  @apply bg-accent-soft text-accent-ink;
-}
 .scan-actions button[aria-pressed="true"] {
   @apply border-accent bg-accent-soft text-accent-ink;
 }
@@ -591,10 +509,6 @@
   .spinner svg {
     animation: none;
   }
-}
-
-.laptop-main[data-live="true"] .scan-inbox:not(.live-page) {
-  display: none;
 }
 .live-page canvas,
 .live-page video {
@@ -634,9 +548,6 @@
 }
 .present-card h2 {
   @apply text-xl font-semibold tracking-tight;
-}
-.laptop-main[data-presenting="true"] .scan-inbox:not(.presenter-panel) {
-  display: none;
 }
 .presenter-heading {
   @apply flex items-center justify-between gap-3;
@@ -717,45 +628,6 @@ img.clipboard-thumbnail,
 }
 .clipboard-image .clipboard-received {
   @apply w-full;
-}
-
-/* Laptop home: one centred QR card, the promise and a live status. */
-.laptop-main[data-home="true"] {
-  @apply max-w-3xl justify-items-center gap-6 text-center lg:pt-14;
-  grid-template-columns: minmax(0, 1fr);
-}
-.laptop-main[data-home="true"] .intro {
-  @apply content-center justify-items-center gap-2;
-}
-.laptop-main[data-home="true"] .intro h1 {
-  @apply text-heading;
-}
-.laptop-main[data-home="true"] .pairing-card {
-  @apply w-full max-w-lg gap-4 px-8 py-8;
-  grid-column: auto;
-  grid-row: auto;
-}
-.laptop-main[data-home="true"] .pairing-link img,
-.laptop-main[data-home="true"] .qr-placeholder {
-  @apply size-72;
-}
-/* Before the room exists: the code and its link caption (gap + one line). */
-.laptop-main[data-home="true"] .pairing-illustration {
-  @apply mb-7 size-72;
-}
-.laptop-main[data-home="true"] .pairing-card h2 {
-  @apply text-2xl text-balance;
-}
-.laptop-main[data-home="true"] .pairing-steps {
-  @apply w-full justify-items-center;
-}
-.laptop-main[data-home="true"] .pairing-steps ol {
-  @apply w-full text-left sm:grid-cols-3 sm:gap-6 sm:text-center;
-}
-@media (min-width: 40rem) {
-  .laptop-main[data-home="true"] .pairing-steps li {
-    @apply flex-col items-center gap-2;
-  }
 }
 .pairing-live {
   @apply inline-flex items-center gap-2 text-sm text-muted;
@@ -857,43 +729,11 @@ img.clipboard-thumbnail,
 .live-heading button[aria-pressed="true"] {
   @apply border-accent bg-accent-soft text-accent-ink;
 }
-
-/* Laptop home: the 60-second demo and a quiet footer under the QR code. */
-.demo-tour {
-  @apply grid w-full gap-6 border-t border-line pt-10;
-}
-.demo-tour-intro {
-  @apply grid justify-items-center gap-1;
-}
-.demo-tour h2 {
-  @apply text-lg font-semibold tracking-tight;
-}
-.demo-tour ol {
-  @apply grid gap-3 text-left sm:grid-cols-2;
-}
-.demo-tour li {
-  @apply grid grid-cols-[auto_1fr] content-start gap-x-4 gap-y-1 rounded-panel border border-line bg-surface p-5;
-}
-.demo-tour li .icon-tile {
-  grid-row: span 2;
-}
 .demo-downloads {
   @apply flex flex-wrap justify-center gap-3;
 }
 .demo-downloads .muted {
   @apply text-xs;
-}
-.home-footer {
-  @apply grid w-full justify-items-center gap-3 border-t border-line pt-6 pb-4 text-sm text-muted;
-}
-.home-footer p {
-  @apply max-w-lg text-balance;
-}
-.home-footer p svg {
-  @apply mr-1.5 inline-block size-4 align-[-0.15em] text-accent-ink;
-}
-.home-footer a {
-  @apply inline-flex min-h-touch items-center font-medium text-accent-ink underline underline-offset-4;
 }
 
 /* After pairing: the checklist ticks itself off as each step happens. */
@@ -945,4 +785,780 @@ img.clipboard-thumbnail,
 }
 .phone-workspace[data-failed="true"] {
   @apply min-h-0 flex-none;
+}
+.live-hint {
+  @apply absolute inset-x-3 bottom-3 rounded-control bg-black/65 px-3 py-2 text-center text-sm font-medium text-white;
+}
+
+/* ───────────── Midnight design: shell, home, app frame, phone ───────────── */
+
+:root {
+  --pb-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Ambient light: a blue horizon glow and a faint dot grid behind each screen. */
+.app-shell {
+  @apply relative isolate min-h-dvh bg-canvas text-ink;
+}
+.app-shell::before,
+.app-shell::after {
+  content: "";
+  @apply pointer-events-none fixed inset-0 -z-10;
+}
+.app-shell::before {
+  background:
+    radial-gradient(
+      62rem 26rem at 50% 118%,
+      color-mix(in srgb, var(--pb-glow) 60%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      34rem 22rem at 6% 104%,
+      color-mix(in srgb, var(--pb-glow-2) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      34rem 22rem at 94% 104%,
+      color-mix(in srgb, var(--pb-glow) 32%, transparent),
+      transparent 70%
+    );
+}
+.app-shell::after {
+  background: radial-gradient(
+      color-mix(in srgb, var(--pb-ink) 10%, transparent) 1px,
+      transparent 1.4px
+    )
+    0 0 / 22px 22px;
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 30%, #000, transparent);
+}
+.app-frame::before {
+  opacity: 0.45;
+}
+
+/* Floating glass header */
+.app-header {
+  @apply sticky top-0 z-40 px-3 pt-3;
+}
+.app-header-inner {
+  @apply mx-auto flex max-w-6xl items-center gap-3 rounded-full border border-line py-1.5 pr-1.5 pl-4;
+  background: var(--pb-glass);
+  backdrop-filter: saturate(1.6) blur(18px);
+  box-shadow: var(--pb-shadow);
+}
+.brand {
+  @apply flex shrink-0 items-center gap-2.5 font-semibold tracking-tight text-ink;
+}
+.brand-mark {
+  @apply grid size-8 place-items-center rounded-[0.65rem] text-white;
+  background: linear-gradient(150deg, #6b93ff, #2347e6);
+  box-shadow:
+    inset 0 0 0 1px #ffffff2e,
+    0 8px 22px -6px color-mix(in srgb, var(--pb-glow) 85%, transparent);
+}
+.brand-mark svg {
+  @apply size-[1.1rem];
+}
+.app-header-end {
+  @apply ml-auto flex items-center gap-2;
+}
+.app-header .status-pill {
+  @apply whitespace-nowrap;
+}
+.app-frame .app-header-inner {
+  @apply max-w-7xl;
+}
+.site-nav,
+.tool-tabs {
+  @apply mx-auto;
+}
+.site-nav {
+  @apply hidden items-center gap-1 rounded-full border border-line p-1 md:flex;
+  background: color-mix(in srgb, var(--pb-subtle) 70%, transparent);
+}
+.site-nav > * {
+  @apply inline-flex min-h-touch cursor-pointer items-center rounded-full px-4 text-sm font-medium text-muted;
+  transition:
+    background-color 200ms,
+    color 200ms;
+}
+.site-nav > *:hover {
+  @apply bg-surface text-ink;
+}
+
+/* Buttons and cards: a soft highlight and glow on primary actions. */
+.ui-button[data-variant="primary"] {
+  background-image: linear-gradient(180deg, #ffffff2e, transparent 65%);
+  box-shadow:
+    inset 0 0 0 1px #ffffff24,
+    0 10px 28px -12px color-mix(in srgb, var(--pb-glow) 90%, transparent);
+}
+.ui-button[data-variant="primary"]:hover:enabled,
+a.ui-button[data-variant="primary"]:hover {
+  box-shadow:
+    inset 0 0 0 1px #ffffff33,
+    0 14px 34px -10px color-mix(in srgb, var(--pb-glow) 95%, transparent);
+}
+.ui-button {
+  @apply rounded-full;
+}
+.ui-card {
+  @apply rounded-[1.6rem];
+}
+.overlay {
+  @apply rounded-[1.6rem];
+  background: color-mix(in srgb, var(--pb-surface) 94%, transparent);
+  backdrop-filter: blur(18px);
+}
+.overlay[data-layout="modal"] {
+  @apply max-w-lg;
+}
+
+/* Home: everything on one screen. */
+.home-shell {
+  @apply flex flex-col;
+  /* Glows reach past a phone's edges; never let them widen the page. */
+  overflow-x: clip;
+}
+.home {
+  @apply mx-auto grid w-full max-w-5xl flex-1 content-center justify-items-center gap-6 px-5 pt-6 pb-4 text-center;
+}
+.home > * {
+  animation: rise-in 800ms var(--pb-ease-out) both;
+}
+.home > :nth-child(2) {
+  animation-delay: 120ms;
+}
+.home > :nth-child(3) {
+  animation-delay: 240ms;
+}
+.home-hero {
+  @apply grid justify-items-center gap-4;
+}
+.eyebrow {
+  @apply inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-muted;
+  background: var(--pb-glass);
+}
+.eyebrow-dot {
+  @apply size-1.5 rounded-full bg-accent;
+  box-shadow: 0 0 10px 2px var(--pb-glow);
+}
+.home-hero h1 {
+  @apply text-display font-semibold text-balance;
+  letter-spacing: -0.035em;
+  padding-bottom: 0.08em;
+  background: linear-gradient(
+    180deg,
+    var(--pb-ink) 35%,
+    color-mix(in srgb, var(--pb-ink) 55%, var(--pb-glow-2))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.home-hero h1 em {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.home-hero p {
+  @apply max-w-xl text-base leading-relaxed text-muted sm:text-lg;
+}
+
+.hero-orb {
+  @apply relative grid w-full place-items-center;
+}
+.hero-card.pairing-card {
+  @apply grid w-full max-w-[22rem] justify-items-center gap-3 rounded-[2rem] px-6 pt-6 pb-5 text-center;
+  border-color: color-mix(in srgb, var(--pb-glow-2) 28%, var(--pb-line));
+  box-shadow:
+    var(--pb-shadow),
+    0 30px 90px -30px color-mix(in srgb, var(--pb-glow) 75%, transparent);
+}
+.hero-card h2 {
+  @apply text-base font-semibold text-balance;
+}
+.hero-card .pairing-link img,
+.hero-card .qr-placeholder {
+  @apply size-52;
+}
+.hero-card .pairing-illustration {
+  @apply mb-7 size-52;
+}
+.qr-frame {
+  @apply relative block overflow-hidden rounded-[1.4rem];
+}
+.qr-frame img {
+  @apply block;
+}
+.qr-frame::before,
+.qr-frame::after {
+  content: "";
+  @apply pointer-events-none absolute;
+}
+.qr-frame::before {
+  inset: 0.55rem;
+  background:
+    linear-gradient(var(--pb-accent), var(--pb-accent)) top left / 1.3rem 3px,
+    linear-gradient(var(--pb-accent), var(--pb-accent)) top left / 3px 1.3rem,
+    linear-gradient(var(--pb-accent), var(--pb-accent)) top right / 1.3rem 3px,
+    linear-gradient(var(--pb-accent), var(--pb-accent)) top right / 3px 1.3rem,
+    linear-gradient(var(--pb-accent), var(--pb-accent)) bottom left / 1.3rem 3px,
+    linear-gradient(var(--pb-accent), var(--pb-accent)) bottom left / 3px 1.3rem,
+    linear-gradient(var(--pb-accent), var(--pb-accent)) bottom right / 1.3rem
+      3px,
+    linear-gradient(var(--pb-accent), var(--pb-accent)) bottom right / 3px
+      1.3rem;
+  background-repeat: no-repeat;
+}
+.qr-frame::after {
+  inset: 0 0.55rem auto;
+  height: 3rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--pb-accent) 8%, transparent) 85%,
+    color-mix(in srgb, var(--pb-accent) 22%, transparent)
+  );
+  /* Faint, so phone cameras still read the code through it. */
+  border-bottom: 1.5px solid
+    color-mix(in srgb, var(--pb-accent) 70%, transparent);
+  animation: qr-scan 2.8s ease-in-out infinite;
+}
+@keyframes qr-scan {
+  0% {
+    transform: translateY(-3rem);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(13rem);
+    opacity: 0;
+  }
+}
+
+/* How it works: one compact strip under the code. */
+.pairing-steps {
+  @apply grid w-full max-w-3xl gap-3;
+}
+.pairing-steps h2 {
+  @apply text-xs font-semibold tracking-[0.2em] text-muted uppercase;
+}
+.pairing-steps ol {
+  @apply grid gap-2.5 sm:grid-cols-3;
+}
+.pairing-steps li {
+  @apply flex items-center gap-3 rounded-2xl border border-line p-3 text-left;
+  background: var(--pb-glass);
+}
+.pairing-steps .icon-tile {
+  @apply size-10;
+}
+.pairing-steps .step-title {
+  @apply text-sm;
+}
+.pairing-steps .muted {
+  @apply text-xs;
+}
+.home-footer {
+  @apply flex justify-center px-5 pb-5 text-xs text-muted;
+}
+.home-footer p {
+  @apply inline-flex items-center gap-2 text-center;
+}
+.home-footer svg {
+  @apply size-4 shrink-0 text-accent-ink;
+}
+
+/* The demo, shown in a dialog from the header. */
+.demo-tour {
+  @apply grid gap-4 text-left;
+}
+.demo-tour ol {
+  @apply grid gap-2.5;
+}
+.demo-tour li {
+  @apply flex items-start gap-3 rounded-2xl border border-line bg-subtle p-3;
+  animation: rise-in 500ms var(--pb-ease-out) both;
+}
+.demo-tour .step-title {
+  @apply text-ink;
+}
+.demo-downloads {
+  @apply flex flex-wrap gap-2;
+}
+.demo-downloads .muted {
+  @apply text-xs;
+}
+
+/* Connected: a full-height app frame; tools scroll inside, never the page. */
+.app-frame {
+  @apply flex h-dvh flex-col overflow-hidden;
+}
+.tool-tabs ul {
+  @apply flex gap-1 rounded-full border border-line p-1;
+  background: color-mix(in srgb, var(--pb-subtle) 70%, transparent);
+}
+.tool-tab {
+  @apply relative isolate inline-flex min-h-touch cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm font-medium whitespace-nowrap text-muted lg:px-4;
+  transition: color 220ms;
+}
+.tool-tab svg {
+  @apply size-[1.1rem] shrink-0;
+}
+.tool-tab:hover {
+  @apply text-ink;
+}
+.tool-tab[aria-current="page"] {
+  @apply text-white;
+}
+.tool-tab[aria-current="page"]::before {
+  content: "";
+  @apply absolute inset-0 -z-10 rounded-full bg-accent;
+  background-image: linear-gradient(180deg, #ffffff2e, transparent 65%);
+  box-shadow: 0 8px 24px -8px
+    color-mix(in srgb, var(--pb-glow) 90%, transparent);
+  view-transition-name: tool-pill;
+}
+@media (max-width: 63.99rem) {
+  .tool-tab > span:not(.tool-live) {
+    @apply sr-only;
+  }
+}
+.tool-live {
+  @apply size-2 rounded-full bg-[#ff5c63];
+  box-shadow: 0 0 8px #ff5c63;
+  animation: live-pulse 1.4s ease-in-out infinite;
+}
+.popover {
+  @apply relative;
+}
+.popover-trigger {
+  @apply inline-flex min-h-touch cursor-pointer items-center gap-2 rounded-full border border-line px-3 text-sm font-medium whitespace-nowrap text-ink;
+  background: color-mix(in srgb, var(--pb-subtle) 70%, transparent);
+  transition:
+    border-color 200ms,
+    background-color 200ms;
+}
+.popover-trigger svg {
+  @apply size-4 text-accent-ink;
+}
+.popover-trigger:hover,
+.popover-trigger[aria-expanded="true"] {
+  @apply border-accent;
+}
+@media (max-width: 79.99rem) {
+  .popover-trigger > span:not(.menu-badge) {
+    @apply sr-only;
+  }
+}
+.menu-badge {
+  @apply rounded-full bg-surface px-2 py-0.5 text-xs font-semibold tracking-wider text-ink tabular-nums;
+}
+.popover-panel {
+  @apply absolute top-[calc(100%+0.75rem)] right-0 z-50 w-[22rem] max-w-[calc(100vw-1.5rem)] text-left;
+  transform-origin: top right;
+  animation: pop-in 240ms var(--pb-ease-out) both;
+}
+.popover-panel > .ui-card {
+  box-shadow:
+    var(--pb-shadow),
+    0 30px 70px -30px color-mix(in srgb, var(--pb-glow) 55%, transparent);
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+.device-card.pairing-card {
+  @apply grid gap-3 p-5 text-left;
+}
+.device-card .connected-card {
+  @apply justify-items-start gap-3;
+}
+.device-card .connected-card h2,
+.device-card h2 {
+  @apply text-base;
+}
+.device-card .connected-mark {
+  @apply size-6;
+}
+.device-card .connected-mark svg {
+  @apply size-4;
+}
+.device-card .pairing-link,
+.device-card .pairing-illustration {
+  @apply justify-self-center;
+}
+.device-card .pairing-link img,
+.device-card .qr-placeholder {
+  @apply size-44;
+}
+.verification-chip {
+  @apply inline-flex items-center gap-3 rounded-full border border-line bg-subtle py-1 pr-1 pl-3 text-xs font-medium text-muted;
+}
+.verification-chip output {
+  @apply rounded-full bg-surface px-3 py-1 text-base font-semibold tracking-[0.2em] text-ink tabular-nums;
+}
+.tool-stage {
+  @apply mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-4 px-4 pt-5 pb-4 sm:px-6;
+}
+.stage-heading {
+  @apply flex flex-wrap items-baseline gap-x-4 gap-y-1;
+  animation: rise-in 360ms var(--pb-ease-out) both;
+}
+.stage-heading h1 {
+  @apply text-2xl font-semibold tracking-tight;
+}
+.stage-heading p {
+  @apply text-sm text-muted;
+}
+.tool-panel:not([hidden]) {
+  @apply grid min-h-0 flex-1 content-start gap-4 overflow-y-auto pb-1;
+  scrollbar-gutter: stable;
+  animation: panel-in 320ms var(--pb-ease-out) both;
+}
+.tool-panel > * {
+  grid-column: 1 / -1;
+}
+.clipboard-grid:not([hidden]) {
+  @apply items-start lg:grid-cols-2;
+}
+.clipboard-grid:not([hidden]) > * {
+  grid-column: auto;
+}
+.stage-empty {
+  @apply grid min-h-80 place-items-center p-8;
+}
+.tool-panel .present-card {
+  @apply gap-4 p-8;
+}
+.tool-panel .presenter-stage {
+  max-height: calc(100dvh - 19rem);
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+}
+::view-transition-group(tool-pill) {
+  animation-duration: 340ms;
+  animation-timing-function: var(--pb-ease-out);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+/* Phone: an app with a floating tab bar. */
+.phone-shell {
+  @apply flex min-h-dvh flex-col;
+}
+.phone-main {
+  @apply mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-4 pt-5 pb-28;
+}
+.phone-heading {
+  @apply flex flex-wrap items-center justify-between gap-3;
+}
+.phone-heading h1 {
+  @apply text-[1.75rem] font-semibold tracking-tight;
+  animation: slide-in 300ms var(--pb-ease-out) both;
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+.mode-bar {
+  @apply fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-4 gap-1 rounded-[1.6rem] border border-line p-1.5;
+  padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+  background: var(--pb-glass);
+  backdrop-filter: saturate(1.6) blur(18px);
+  box-shadow: var(--pb-shadow);
+}
+.mode-bar .mode-button {
+  @apply flex min-h-14 flex-col gap-1 rounded-[1.15rem] px-0.5 text-[0.7rem] text-muted;
+  transition:
+    background-color 220ms var(--pb-ease-out),
+    color 220ms,
+    box-shadow 220ms;
+}
+.mode-bar .mode-button svg {
+  @apply size-5;
+  transition: transform 260ms var(--pb-ease-out);
+}
+.mode-bar .mode-button[aria-pressed="true"] {
+  @apply bg-accent text-white;
+  background-image: linear-gradient(180deg, #ffffff2e, transparent 65%);
+  box-shadow: 0 10px 26px -10px
+    color-mix(in srgb, var(--pb-glow) 90%, transparent);
+}
+.mode-bar .mode-button[aria-pressed="true"] svg {
+  transform: translateY(-1px) scale(1.08);
+}
+.mode-bar .mode-button:active svg {
+  transform: scale(0.9);
+}
+.phone-workspace,
+.scan-workspace,
+.present-workspace {
+  animation: rise-in 360ms var(--pb-ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home > *,
+  .qr-frame::after,
+  .demo-tour li,
+  .tool-live,
+  .popover-panel,
+  .stage-heading,
+  .tool-panel:not([hidden]),
+  .phone-heading h1,
+  .phone-workspace,
+  .scan-workspace,
+  .present-workspace {
+    animation: none;
+  }
+}
+
+/* ───────────── Polish: feel, motion and secondary screens ───────────── */
+
+:root {
+  /* Strong ease-out for anything entering or responding to a press. */
+  --pb-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --pb-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+h1,
+h2,
+.state-title {
+  text-wrap: balance;
+}
+output,
+.menu-badge,
+.verification-chip output,
+.verification-code output {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Every press gives immediate, physical feedback. */
+.ui-button,
+.tool-tab,
+.popover-trigger,
+.site-nav > *,
+.mode-bar .mode-button {
+  transition-property:
+    background-color, border-color, color, box-shadow, transform;
+  transition-duration: 160ms;
+  transition-timing-function: var(--pb-ease-out);
+}
+.ui-button:active:enabled,
+a.ui-button:active,
+.tool-tab:active,
+.popover-trigger:active,
+.site-nav > *:active,
+.mode-bar .mode-button:active {
+  transform: scale(0.97);
+}
+/* Hover styling only where a pointer can actually hover. */
+@media (hover: none) {
+  .site-nav > *:hover,
+  .tool-tab:hover,
+  .popover-trigger:hover {
+    background: none;
+  }
+  .popover-trigger:hover {
+    border-color: var(--pb-line);
+  }
+}
+
+/* Menus grow out of the button that opened them. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+}
+.popover-panel {
+  animation: pop-in 200ms var(--pb-ease-out) both;
+}
+.overlay[open] {
+  animation: overlay-pop 240ms var(--pb-ease-out);
+}
+@keyframes overlay-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+.overlay[open]::backdrop {
+  animation: backdrop-in 240ms var(--pb-ease-out);
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Quieter pairing link under the code. */
+.pairing-link {
+  @apply gap-3 text-xs font-medium text-muted no-underline;
+}
+.pairing-link:hover {
+  @apply text-accent-ink;
+}
+
+/* Empty tools: a centred, designed state rather than a bare card. */
+.tool-panel .empty-state {
+  @apply justify-items-center py-10 text-center;
+}
+.tool-panel .empty-state .icon-tile {
+  @apply size-14 rounded-2xl;
+  box-shadow: 0 12px 30px -12px
+    color-mix(in srgb, var(--pb-glow) 70%, transparent);
+}
+.tool-panel .empty-state .icon-tile svg {
+  @apply size-6;
+}
+.tool-panel .empty-state .state-title {
+  @apply text-lg;
+}
+.tool-panel .empty-state .muted {
+  @apply max-w-sm;
+}
+.connected-card + .ui-button {
+  @apply w-full;
+}
+
+/* Secondary pages: a clear way back. */
+.back-link {
+  @apply -ml-2 gap-1.5 text-muted;
+}
+.back-link:hover {
+  @apply text-ink;
+}
+.page-header-brand {
+  @apply mx-auto hidden sm:block;
+}
+
+/* Phone after the connection is lost: one calm, centred screen. */
+.phone-lost {
+  @apply mx-auto grid w-full max-w-sm flex-1 content-center justify-items-center gap-5 px-6 pb-12 text-center;
+  animation: rise-in 420ms var(--pb-ease-out) both;
+}
+.phone-lost-icon {
+  @apply grid size-16 place-items-center rounded-3xl bg-danger-soft text-danger;
+  box-shadow: 0 16px 40px -16px
+    color-mix(in srgb, var(--pb-danger) 60%, transparent);
+}
+.phone-lost-icon svg {
+  @apply size-7;
+}
+.phone-lost-copy {
+  @apply grid gap-2;
+}
+.phone-lost-copy h1 {
+  @apply text-2xl font-semibold tracking-tight;
+}
+.phone-lost-copy p {
+  @apply text-muted;
+}
+.phone-lost-steps {
+  @apply grid w-full gap-2 rounded-2xl border border-line p-4 text-left text-sm text-muted;
+  background: var(--pb-glass);
+  counter-reset: step;
+}
+.phone-lost-steps li {
+  @apply flex items-start gap-3;
+  counter-increment: step;
+}
+.phone-lost-steps li::before {
+  content: counter(step);
+  @apply grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-semibold text-accent-ink;
+}
+.phone-lost-steps strong {
+  @apply font-semibold text-ink;
+}
+.phone-lost .ui-button {
+  @apply w-full;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover-panel,
+  .overlay[open],
+  .overlay[open]::backdrop,
+  .phone-lost {
+    animation: none;
+  }
+  .ui-button:active:enabled,
+  a.ui-button:active,
+  .tool-tab:active,
+  .popover-trigger:active,
+  .site-nav > *:active,
+  .mode-bar .mode-button:active {
+    transform: none;
+  }
+}
+
+/* Light/dark switch: the icons trade places with a small turn. */
+.theme-switch {
+  @apply relative grid size-touch shrink-0 cursor-pointer place-items-center rounded-full border border-line text-ink;
+  background: color-mix(in srgb, var(--pb-subtle) 70%, transparent);
+  transition:
+    border-color 160ms var(--pb-ease-out),
+    transform 160ms var(--pb-ease-out);
+}
+.theme-switch:hover {
+  @apply border-accent;
+}
+.theme-switch:active {
+  transform: scale(0.94);
+}
+.theme-switch svg {
+  @apply absolute size-[1.15rem];
+  transition:
+    opacity 240ms var(--pb-ease-out),
+    transform 240ms var(--pb-ease-out),
+    filter 240ms var(--pb-ease-out);
+}
+.theme-switch svg[data-active="false"] {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.6);
+  filter: blur(2px);
+}
+/* Colour changes glide instead of snapping when the theme flips. */
+:root[data-theme] body,
+:root[data-theme] .ui-card,
+:root[data-theme] .app-header-inner {
+  transition:
+    background-color 240ms var(--pb-ease-out),
+    border-color 240ms var(--pb-ease-out),
+    color 240ms var(--pb-ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch svg,
+  .theme-switch {
+    transition: none;
+  }
+}
+/* On narrow phones the header keeps the mark and gives the status room. */
+@media (max-width: 26rem) {
+  .app-header .brand-name {
+    @apply sr-only;
+  }
 }

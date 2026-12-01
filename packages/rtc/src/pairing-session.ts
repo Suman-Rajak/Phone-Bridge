@@ -25,7 +25,11 @@ import {
   readDtlsFingerprint,
 } from "./fingerprint.ts";
 import { initialPairing } from "./pairing-state.ts";
-import type { PairingFailure, PairingSnapshot } from "./pairing-state.ts";
+import type {
+  PairingFailure,
+  PairingSnapshot,
+  PhoneMode,
+} from "./pairing-state.ts";
 import { sendBulk } from "./bulk-transfer.ts";
 import { adaptSenderQuality } from "./adaptive-quality.ts";
 
@@ -107,6 +111,7 @@ export class PairingSession {
   private readonly abort = new AbortController();
   private readonly channels = new Map<ChannelName, RTCDataChannel>();
   private readonly transferObservers = new Set<TransferObserver>();
+  private mode: PhoneMode | undefined;
   private readonly presenterObservers = new Set<PresenterObserver>();
   private statsTimer: ReturnType<typeof setInterval> | undefined;
   private clockTimer: ReturnType<typeof setInterval> | undefined;
@@ -275,6 +280,17 @@ export class PairingSession {
       throw new Error("The transfer connection closed.");
     }
     this.sendControl(payload);
+  }
+
+  /**
+   * Phone only: tell the laptop which tool is open. The latest choice is also
+   * sent as soon as the connection opens, so the laptop starts in step.
+   */
+  sendMode(mode: PhoneMode): void {
+    if (this.options.role !== "phone") return;
+    this.mode = mode;
+    if (this.state.phase === "connected")
+      this.sendControl({ type: "mode.set", mode });
   }
 
   /** Observe presenter commands and pointer samples after wire validation. */
@@ -574,6 +590,7 @@ export class PairingSession {
         ? { name: this.options.deviceName }
         : {}),
     });
+    if (this.mode) this.sendControl({ type: "mode.set", mode: this.mode });
     this.syncClock();
     this.clockTimer ??= setInterval(() => this.syncClock(), clockIntervalMs);
     void this.readStats();
@@ -621,7 +638,10 @@ export class PairingSession {
   private sendControl(
     payload:
       | ControlPayload<
-          Extract<Message, { type: "hello" | "ping" | "pong" | "error" }>
+          Extract<
+            Message,
+            { type: "hello" | "ping" | "pong" | "error" | "mode.set" }
+          >
         >
       | ControlPayload<TransferMessage>
       | ControlPayload<PresenterMessage>,
@@ -685,6 +705,9 @@ export class PairingSession {
     switch (message.type) {
       case "hello":
         if (message.name) this.publish({ peerName: message.name });
+        return;
+      case "mode.set":
+        this.publish({ peerMode: message.mode });
         return;
       case "doccam.lock":
         this.publish({ cameraLocked: message.locked });
