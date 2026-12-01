@@ -1,5 +1,5 @@
 {
-  "head": "a41119fdb35388ee345a2fbfaec1b58e70ff7019",
+  "head": "ea9652046c34a9dd9995bb6a4cb5b717108f3f46",
   "commits": [
     {
       "sha": "18f545c8865cae1812b376d9d1a6040223a13cf5",
@@ -630,6 +630,102 @@
         "Codex-Why": "Linked the real failing and recovered benchmark runs.",
         "Codex-Capabilities": "github-actions"
       }
+    },
+    {
+      "sha": "ee4e46236134db0b497c5d4b5b8427c5c473145c",
+      "parents": [
+        "f4bd5997c11fa72a520ae8345fd8b0dcb7c6f47c"
+      ],
+      "date": "2026-12-01",
+      "subject": "T12: Gate CI on the official SmartDoc benchmark (#20)",
+      "trailers": {
+        "Codex-Stage": "Automate",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Verified the regression threshold with a temporary hosted failure and a passing revert.",
+        "Codex-Capabilities": "github-actions, skill:vision-bench"
+      }
+    },
+    {
+      "sha": "1f7d0ca8bf0ddcbbda5698887fdafbcf46de2d78",
+      "parents": [
+        "a41119fdb35388ee345a2fbfaec1b58e70ff7019",
+        "ee4e46236134db0b497c5d4b5b8427c5c473145c"
+      ],
+      "date": "2026-12-01",
+      "subject": "chore(automation): link the identical merged T12 base",
+      "trailers": {
+        "Codex-Stage": "Automate",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Aligned identical trees after the required squash merge without rewriting history."
+      }
+    },
+    {
+      "sha": "8ff6bae82632aee123ce90ebd4dab5f73e15c8ae",
+      "parents": [
+        "1f7d0ca8bf0ddcbbda5698887fdafbcf46de2d78"
+      ],
+      "date": "2026-12-01",
+      "subject": "ci(automation): schedule measurements and verify deployment packages",
+      "trailers": {
+        "Codex-Stage": "Automate",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Reused the measured gate and kept live Cloudflare deployments pending as requested.",
+        "Codex-Capabilities": "scheduled-task, github-actions"
+      }
+    },
+    {
+      "sha": "fe8c9611c98110e63cf60a162fbdeb29ef7beb86",
+      "parents": [
+        "8ff6bae82632aee123ce90ebd4dab5f73e15c8ae"
+      ],
+      "date": "2026-12-01",
+      "subject": "feat(evidence): generate and display lifecycle records from Git history",
+      "trailers": {
+        "Codex-Stage": "Automate",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Verified the ledger, stage views and browser checks against repository history.",
+        "Codex-Capabilities": "github-actions, scheduled-task"
+      }
+    },
+    {
+      "sha": "f3748542e5c07046acf19555b6b0dc5a528412d8",
+      "parents": [
+        "ee4e46236134db0b497c5d4b5b8427c5c473145c"
+      ],
+      "date": "2026-12-01",
+      "subject": "T28: Limit automatic clipboard image previews to 16 megapixels (#21)",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Implemented the approved finding disposition and verified the paired-browser regression.",
+        "Codex-Capabilities": "skill:bug-fix"
+      }
+    },
+    {
+      "sha": "ea9652046c34a9dd9995bb6a4cb5b717108f3f46",
+      "parents": [
+        "fe8c9611c98110e63cf60a162fbdeb29ef7beb86",
+        "f3748542e5c07046acf19555b6b0dc5a528412d8"
+      ],
+      "date": "2026-12-01",
+      "subject": "chore(automation): include the verified clipboard fix",
+      "trailers": {
+        "Codex-Stage": "Automate",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Generated the evidence snapshot from the integrated feature history."
+      }
     }
   ],
   "stages": [
@@ -681,7 +777,8 @@
         "f5352f6994d4950ab1b0b586c89c6fdf86998ca9",
         "55ee32d1624a36f3216192d7d76b757b61fbc724",
         "18a2f82ad7bf8044a2e7cb1fec3b2b1df97af380",
-        "f4bd5997c11fa72a520ae8345fd8b0dcb7c6f47c"
+        "f4bd5997c11fa72a520ae8345fd8b0dcb7c6f47c",
+        "f3748542e5c07046acf19555b6b0dc5a528412d8"
       ]
     },
     {
@@ -740,7 +837,12 @@
         "9d73bc1a9f7d08645e343cdc12262384c9737275",
         "29f52ea14cc657231366e97cae0dfa19729a3d3b",
         "3c0bd03a3e6ec4a5b19ac35db83b3ca8a1b00bf4",
-        "73c7102bc271e3c6e73797c4cbd90ce362e5782e"
+        "73c7102bc271e3c6e73797c4cbd90ce362e5782e",
+        "ee4e46236134db0b497c5d4b5b8427c5c473145c",
+        "1f7d0ca8bf0ddcbbda5698887fdafbcf46de2d78",
+        "8ff6bae82632aee123ce90ebd4dab5f73e15c8ae",
+        "fe8c9611c98110e63cf60a162fbdeb29ef7beb86",
+        "ea9652046c34a9dd9995bb6a4cb5b717108f3f46"
       ]
     }
   ],
