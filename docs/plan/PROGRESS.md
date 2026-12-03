@@ -139,3 +139,7 @@ The interface was rebuilt in a dark midnight style with electric-blue glows and 
 Live tracking now holds a steady page (median, dead zone and confirmed jumps), the laptop can pair a new phone from its connection menu, a phone whose link stops working gets a clear reconnect screen, secondary pages have a back button, and press and menu motion was tightened. [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23).
 
 Codex verified the production domain returned HTTP 200 on 2026-12-02. The full physical device matrix remains open under H3. [Redesign verification and screenshots](../evidence/sessions/T26R.md)
+
+## T30 · Documentation set (2026-12-04)
+
+Codex wrote the product walkthrough, mode guide, troubleshooting and contributing instructions, checked package exports and tested a clean installation, build and development startup. The README links measured results while T27R and H3 remain open. [Session](../evidence/sessions/T30.md)

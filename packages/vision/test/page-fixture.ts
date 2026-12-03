@@ -8,6 +8,7 @@ export const fixtureCorners: Corners = [
   { x: 0.1, y: 0.78 },
 ];
 
+/** Create a synthetic colour page for rectification tests. */
 export function pageFixture(): Frame {
   const width = 240;
   const height = 180;
@@ -47,6 +48,7 @@ function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([size, body, check]);
 }
 
+/** Encode a frame as PNG bytes for comparison with the golden images. */
 export function png(frame: Frame): Buffer {
   const format = Buffer.alloc(13);
   format.writeUInt32BE(frame.width);

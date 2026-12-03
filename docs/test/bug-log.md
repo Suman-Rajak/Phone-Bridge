@@ -129,3 +129,11 @@ The Edge presenter test read a blank slide while the phone was on Scan. The host
 ## T26R · SmartDoc could not read the PR base
 
 The [hosted gate](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/47178419515) stopped at the baseline comparison with a missing Git object after a nightly main commit. The checkout fetched two levels of history. Codex switched it to full history so the comparison can read the event’s base revision. [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23)
+
+## T30 · Theme reload assertion sampled a transition
+
+[CI](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/47179931841) observed the correct dark background at 0.996 opacity immediately after reload. The check now waits for the exact opaque colour on both initial load and reload, as it does after a manual toggle. Codex ran the theme test three times in Edge and all three passed. [PR #24](https://github.com/Suman-Rajak/Phone-Bridge/pull/24)
+
+## T30 · Presenter test moved the simulated phone before calibration
+
+The [hosted presenter test](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/47190236197) saw the laser stay at the centre after moving the phone. The control message can centre the dot before the first orientation sample establishes the origin. Codex made the test wait for the first real-time sample before changing the simulated aim. All three consecutive Edge runs passed with the original accuracy and send-rate assertions. [PR #24](https://github.com/Suman-Rajak/Phone-Bridge/pull/24)

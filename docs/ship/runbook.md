@@ -25,7 +25,7 @@ Run these from the repository root after `pnpm install`.
 2. Create the Pages project once.
 
    ```sh
-   pnpm --filter @phonebridge/signal exec wrangler pages project create phonebridge --production-branch main
+   pnpm --filter @phonebridge/signal exec wrangler pages project create phonebridge --production-branch main --force
    ```
 
 3. Deploy the signaling Worker and allow only the site's origin. Note the `https://phonebridge-signal.<your-subdomain>.workers.dev` URL it prints. If Cloudflare asks you to choose a workers.dev subdomain, do that first in the dashboard under **Workers & Pages**.
