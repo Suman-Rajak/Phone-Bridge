@@ -142,8 +142,8 @@ Codex verified the production domain returned HTTP 200 on 2026-12-02. The full p
 
 ## T30 · Documentation set (2026-12-04)
 
-Codex wrote the product walkthrough, mode guide, troubleshooting and contributing instructions, checked package exports and tested a clean installation, build and development startup. The README links measured results while T27R and H3 remain open. [Session](../evidence/sessions/T30.md)
+Codex wrote the product walkthrough, mode guide, troubleshooting and contributing instructions, checked package exports and tested a clean installation, build and development startup. The README links measured results while T27R and H3 remain open. [Session](../evidence/sessions/T30.md) · [PR #24](https://github.com/Suman-Rajak/Phone-Bridge/pull/24)
 
 ## T31 · Submission check (2026-12-04)
 
-Codex verified public visibility and live pairing, captured the demo and both presenter screens, indexed screenshots and checked task records. Remaining checkpoints include physical results, T27E, T27R, H6, H7 and H8. [Submission checklist](../evidence/sessions/T31.md)
+Codex verified public visibility and live pairing, captured the demo and both presenter screens, indexed screenshots and checked task records. Remaining checkpoints include physical results, T27E, T27R, H6, H7 and H8. [Submission checklist](../evidence/sessions/T31.md) · [PR #25](https://github.com/Suman-Rajak/Phone-Bridge/pull/25)
