@@ -124,4 +124,18 @@ The evidence page and generator, nightly measurement workflow, Codex scheduled r
 
 ## T29 · Production deploy (in progress)
 
-The deploy runbook (first deploy, release workflow, checks and rollback) is in [docs/ship/runbook.md](../ship/runbook.md), and the site now ships Cloudflare Pages headers that stop pairing links leaking as referrers. Production is live at <https://phonebridge-1hk.pages.dev>, with the signaling Worker at `phonebridge-signal.rajaksuman670.workers.dev`. Checked from Node: every route returns 200 with the new headers, fingerprinted assets are cached as immutable, the Worker creates rooms for the site's origin and rejects other origins with 403, and the social preview uses an absolute URL. Chrome on the development laptop gets a connection reset from `pages.dev`, so a browser pairing check on the live site still needs another network or the phone. Waiting on the human: the device matrix (H3) and the GitHub release variables from the runbook.
+The deploy runbook (first deploy, release workflow, checks and rollback) is in [docs/ship/runbook.md](../ship/runbook.md), and the site now ships Cloudflare Pages headers that stop pairing links leaking as referrers. Production is live at <https://phonebridge.dpdns.org/>, with the signaling Worker at `phonebridge-signal.rajaksuman670.workers.dev`. Checked from Node: every route returns 200 with the new headers, fingerprinted assets are cached as immutable, the Worker creates rooms for the site's origin and rejects other origins with 403, and the social preview uses an absolute URL. Chrome on the development laptop gets a connection reset from `pages.dev`, so a browser pairing check on the live site still needs another network or the phone. Waiting on the human: the device matrix (H3) and the GitHub release variables from the runbook.
+
+## Device run fixes and redesign (2026-12-01)
+
+The first real-device run (iPhone with a Windows laptop on the live site) paired, scanned and streamed, and found three bugs, now fixed and logged in the [bug log](../test/bug-log.md): before/after showed the same picture twice before a page was found, the phone drew a sliver along a notebook binding as the page, and Clean colour turned real photos black. The laptop UI was rebuilt as a tool sidebar with one focused stage that follows the phone's open tool (`mode.set`), with CSS motion throughout. [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23).
+
+## Midnight redesign (2026-12-01)
+
+The interface was rebuilt in a dark midnight style with electric-blue glows and a matching light version: a one-screen home page, a full-height paired app with pill tabs and header menus (no long scrolling), and a floating glass tab bar on the phone. [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23).
+
+## Device-run UX fixes (2026-12-01)
+
+Live tracking now holds a steady page (median, dead zone and confirmed jumps), the laptop can pair a new phone from its connection menu, a phone whose link stops working gets a clear reconnect screen, secondary pages have a back button, and press and menu motion was tightened. [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23).
+
+Codex verified the production domain returned HTTP 200 on 2026-12-02. The full physical device matrix remains open under H3. [Redesign verification and screenshots](../evidence/sessions/T26R.md)

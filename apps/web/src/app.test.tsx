@@ -5,7 +5,10 @@ import { App } from "./App";
 test("renders the laptop pairing shell", () => {
   const html = renderToStaticMarkup(<App />);
 
-  expect(html).toMatch(/<h1\b[^>]*>Connect your phone<\/h1>/);
+  // The heading styles part of its text with <em>; compare the words.
+  expect(html.replace(/<\/?em>/g, "")).toMatch(
+    /<h1\b[^>]*>Connect your phone<\/h1>/,
+  );
 });
 
 test("renders the phone tool navigation for a pairing link", () => {

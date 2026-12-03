@@ -154,7 +154,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 ### 2.9 UI and polish rules (every UI task)
 
 - **One design system.** Use only the tokens and components from T01D (`apps/web/src/ui/`). No one-off colours, fonts or spacing.
-- **Look:** clean and modern; generous whitespace; one accent colour; system font stack or one web font chosen in T01D; rounded cards; subtle shadows; light and dark themes following the OS setting.
+- **Look:** clean and modern; generous whitespace; one accent colour; system font stack or one web font chosen in T01D; rounded cards; subtle shadows; light and dark themes following the OS setting unless the visitor picks one with the header's light/dark switch (remembered on that device).
 - **Phone first on the phone route:** full-screen camera views, a bottom mode bar, touch targets at least 44 × 44 px, controls reachable with one thumb, no horizontal scrolling at 360 px width.
 - **Laptop route:** a calm home screen with a large QR card and three-step "how it works"; after pairing, a clear workspace for the active mode.
 - **Hide the plumbing:** never show raw JSON, IDs, SDP, stack traces or error codes. Errors are one plain sentence plus what to do next ("Your phone lost connection. Keep this tab open and scan the new code."). The connection doctor lives behind a small status pill ("Connected · same Wi-Fi") that opens an Advanced drawer.
@@ -354,12 +354,12 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 ### Phase 4 — Stretch, freeze, automation (week 4)
 
 #### T24 · Drawing tablet (Stretch)
-- Stage: Build · Effort: high · Depends: T19 · Only if all Must and Should tasks are done · Status: todo
+- Stage: Build · Effort: high · Depends: T19 · Only if all Must and Should tasks are done · Status: skipped (feature freeze after T26)
 - Build: laptop sends `surface.info`; phone full-screen canvas at that aspect; Pointer Events with `getCoalescedEvents()`, batches every 16 ms into `ink.points`; laptop renders Catmull-Rom → cubic Bézier, width = baseWidth × clamp(1.4 − speed ÷ 2.0, 0.5, 1.4) (speed in normalized units/s, *tune*), × pressure for pen; colours, undo, clear; over the current slide or a blank whiteboard.
 - Done when: golden stroke images from recorded points; undo restores the previous image exactly.
 
 #### T25 · Dewarping or OCR (Stretch, ask the human which)
-- Stage: Build · Effort: xhigh · Depends: T10 · Only if T24 is done or skipped and before T26 · Status: todo
+- Stage: Build · Effort: xhigh · Depends: T10 · Only if T24 is done or skipped and before T26 · Status: skipped (feature freeze after T26)
 - Dewarping: a "Book page" toggle porting the `page_dewarp` method (Matt Zucker; check its licence): detect text lines, sample points, fit a cubic-sheet page model + pose by Levenberg–Marquardt, remap. Done when MS-SSIM improves over planar rectification on a DocUNet subset.
 - OCR: Tesseract.js (English + Hindi) in a worker; draw recognised words into the PDF as fully transparent text at their boxes. Done when Ctrl+F in Chrome's PDF viewer finds a known word.
 
@@ -368,8 +368,14 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Build: landing page with a 60-second guided demo, sample slide PDF, printable sample page; a full polish pass over every screen against 2.9 and `docs/design/ui.md` (consistent spacing, every state designed, plain-language errors, smooth transitions, dark mode); favicon, app icon and social preview image.
 - Done when: Lighthouse scores ≥ 90 for Performance, Accessibility and Best Practices on the landing page (record them in `docs/test/results/`); axe checks show zero serious or critical violations on every route; a person who has never seen the app completes the judge flow without help.
 
+#### T26R · Device-run fixes and redesign (requested by the maintainer after the freeze)
+- Stage: Build · Effort: high · Depends: T26 · Status: done (PR #23)
+- Why: the first real-device run on the live site (an iPhone with a Windows laptop) and the maintainer's design review found problems the freeze would otherwise have left in place. The maintainer asked for each change explicitly.
+- Build: the "midnight" redesign (one-screen home page, full-height paired app with pill tabs and header menus, floating phone tab bar, electric-blue tokens with a matching light version, regenerated icons and social preview); a light/dark switch remembered per device; the laptop follows the tool open on the phone via `mode.set`; **Pair a new phone**; a phone reconnect screen; **Back to PhoneBridge** on secondary pages; paper-mask page detection for patterned backgrounds and spiral bindings; robust Clean colour and Black-and-white enhancement; a live tracking stabiliser; before/after shown only once a page is found; Cloudflare Pages security headers.
+- Done when: the SmartDoc gate is unchanged (0.789064 mean IoU), all unit and E2E tests pass, and axe finds no serious or critical violations on any route in either theme. Details are in `docs/design/decisions.md` and `docs/test/bug-log.md`.
+
 #### T27 · Automation and Evidence Pack generator
-- Stage: Automate · Effort: medium · Depends: T12 · Status: in-progress
+- Stage: Automate · Effort: medium · Depends: T12 · Status: done (PR #22)
 - Build: nightly benchmark workflow (results committed to `docs/test/results/`); Firefox/WebKit best-effort E2E; release-on-tag workflow (production deploy + GitHub Release); PR preview deploys; a nightly scheduled task (a Codex scheduled task if available, otherwise a GitHub Actions cron) that checks benchmarks and dependency updates and opens an issue on regression; full `scripts/evidence.ts` reading trailers via `git log --format` with `%(trailers:key=...,valueonly)` and writing `docs/evidence/EVIDENCE.md` (per-stage sections with links, capabilities used, model/effort by stage with reasons, escalations, PRs with Codex reviews) and `evidence.json`; `/built-with-codex` page rendering it; `docs/automate/automations.md`.
 - Done when: every workflow has a green run; the Evidence Pack is generated from real history.
 
@@ -385,14 +391,14 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Done when: the page renders from generated JSON; a test fails the build if any number on the page has no source file; screenshots captured in T27E include it.
 
 #### T28 · Security review 2
-- Stage: Review · Effort: xhigh · Depends: T26 · Status: todo
-- Build: repeat T15 over all code added since; update `docs/review/security-review.md`. Do not auto-merge.
+- Stage: Review · Effort: xhigh · Depends: T26 · Status: in-progress (PR #18, awaiting the maintainer's review)
+- Build: repeat T15 over all code added since; update `docs/review/security-review.md`. Do not auto-merge. Also cover the T26R changes: the paper-mask page detection, the inline theme script in `apps/web/index.html` (relevant if a Content Security Policy is added), Pair a new phone and the `mode.set` tool sync.
 
 ### Phase 5 — Ship and document
 
 #### T29 · Production deploy and device matrix
-- Stage: Ship · Effort: medium · Depends: T26, T27 · Human: H1, H3 · Status: in-progress (deployed; waiting on H3)
-- Build: production deploy of Pages + Worker; `docs/ship/runbook.md` (deploy and rollback); live URL in README; the human runs the full device matrix in `docs/test/device-matrix.md`: Android Chrome + Windows Chrome on same Wi-Fi; Android + Windows Edge with laptop on phone hotspot; phone on mobile data + laptop on Wi-Fi (TURN); an iPhone on Safari if available.
+- Stage: Ship · Effort: medium · Depends: T26, T27 · Human: H1, H3 · Status: in-progress (deployed; custom domain live; waiting on H3)
+- Build: production deploy of Pages + Worker; `docs/ship/runbook.md` (deploy and rollback); custom domain `phonebridge.dpdns.org` on the Pages project (DNS on Cloudflare), with its origin added to the Worker's `ALLOWED_ORIGINS`; live URL in README; the human runs the full device matrix in `docs/test/device-matrix.md`: Android Chrome + Windows Chrome on same Wi-Fi; Android + Windows Edge with laptop on phone hotspot; phone on mobile data + laptop on Wi-Fi (TURN); an iPhone on Safari if available.
 
 #### T30 · Documentation set
 - Stage: Document · Effort: low · Depends: T29 · Status: todo

@@ -1,15 +1,15 @@
 import report from "../../../../docs/evidence/evidence.json";
-import { Brand, ButtonLink, Card } from "../ui/primitives";
+import { ButtonLink, Card } from "../ui/primitives";
+import { PageHeader } from "../ui/page-header";
 const repo = "https://github.com/Suman-Rajak/Phone-Bridge";
 export default function EvidencePage() {
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <Brand />
-        <ButtonLink href="/">Home</ButtonLink>
-      </header>
+      <PageHeader />
       <main className="mx-auto grid w-full max-w-4xl gap-5 px-4 py-8">
-        <h1>Built with Codex</h1>
+        <h1 className="text-heading font-semibold tracking-tight">
+          Built with Codex
+        </h1>
         <p>
           {report.commits.length} commits in the evidence snapshot.{" "}
           <a href={repo + "/commit/" + report.head}>

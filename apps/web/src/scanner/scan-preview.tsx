@@ -342,7 +342,7 @@ export default function ScanPreview({
             ? "Move closer and place all four corners in view."
             : detection
               ? "Document detected"
-              : "Looking for a document…"}
+              : "Show the whole page, with all four corners in view."}
         </p>
       )}
       <div className="scan-actions">

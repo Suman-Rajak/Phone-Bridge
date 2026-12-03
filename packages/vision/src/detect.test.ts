@@ -46,6 +46,15 @@ test("uses the largest contour's rectangle for a small region", () => {
   expect(result?.corners[0].x).toBe(88);
 });
 
+test("estimates nothing from a thin strip such as a notebook binding", () => {
+  const data = new Uint8ClampedArray(320 * 240 * 4).fill(60);
+  for (let y = 10; y < 230; y++) {
+    for (let x = 300; x < 308; x++)
+      data.fill(245, (y * 320 + x) * 4, (y * 320 + x) * 4 + 3);
+  }
+  expect(detectDocument(cv, { width: 320, height: 240, data })).toBeNull();
+});
+
 test("returns no page for a blank image and rejects truncated pixels", () => {
   const data = new Uint8ClampedArray(48 * 32 * 4);
   expect(detectDocument(cv, { width: 48, height: 32, data })).toBeNull();

@@ -268,7 +268,8 @@ test("doccam shares and flattens a page, handles graphics loss, and releases the
     });
     if (lost) await expect(laptop.getByLabel("Live camera view")).toBeVisible();
     await page.getByRole("button", { name: "Stop sharing" }).click();
-    await expect(laptop.getByText("Waiting for a scan")).toBeVisible({
+    // The phone is still on Live, so the laptop stays on the camera tool.
+    await expect(laptop.getByText("No live camera yet")).toBeVisible({
       timeout: 15000,
     });
   } finally {

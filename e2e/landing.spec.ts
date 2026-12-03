@@ -1,3 +1,4 @@
+import { settleEntrance } from "./settle-entrance";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
@@ -7,6 +8,7 @@ import type { Page } from "@playwright/test";
 const evidence = process.env.PLAYWRIGHT_EVIDENCE_DIR;
 
 async function seriousViolations(page: Page) {
+  await settleEntrance(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")
@@ -33,7 +35,16 @@ test("landing page offers the guided demo, its sample files and icons", async ({
   await expect(page.getByRole("img", { name: "Pairing QR code" })).toBeVisible({
     timeout: 15_000,
   });
-  const tour = page.getByRole("region", { name: "Try it in 60 seconds" });
+  // The home page fits one laptop screen: no long scrolling page.
+  expect(
+    await page.evaluate(() => document.documentElement.scrollHeight),
+  ).toBeLessThanOrEqual(900);
+  await expect(
+    page.getByRole("region", { name: "How it works" }).getByRole("listitem"),
+  ).toHaveCount(3);
+  const site = page.getByRole("navigation", { name: "Site" });
+  await site.getByRole("button", { name: "Try the demo" }).click();
+  const tour = page.getByRole("dialog", { name: "Try it in 60 seconds" });
   await expect(tour.getByRole("listitem")).toHaveCount(4);
   for (const name of [
     "Scan a page",
@@ -51,8 +62,14 @@ test("landing page offers the guided demo, its sample files and icons", async ({
     expect(response.ok()).toBe(true);
     expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
   }
+  expect(await seriousViolations(page)).toEqual([]);
+  await capture(page, "T26-demo-dialog");
+  await tour
+    .getByRole("button", { name: "Close Try it in 60 seconds" })
+    .click();
+  await expect(tour).toBeHidden();
   await expect(
-    page.getByRole("link", { name: "Check what this browser supports" }),
+    site.getByRole("link", { name: "Browser check" }),
   ).toHaveAttribute("href", "/diagnostics");
 
   // Icons, manifest and social preview are linked and served.
@@ -102,7 +119,7 @@ test("every route passes axe in light and dark themes", async ({ browser }) => {
   const routes = [
     { path: "/diagnostics", heading: "Browser diagnostics" },
     // A phone link to a room that no longer exists shows its error state.
-    { path: "/p/expired-room#fp=00", heading: "Scanner" },
+    { path: "/p/expired-room#fp=00", heading: "Pairing link expired" },
   ];
   for (const colorScheme of ["light", "dark"] as const)
     for (const viewport of [
@@ -154,10 +171,12 @@ test("the demo checklist ticks itself off and opens the sample slides", async ({
   try {
     const phone = await context.newPage();
     await phone.goto((await link.getAttribute("href"))!);
+    // The checklist lives in a header menu that shows progress at a glance.
+    const demoMenu = laptop.getByRole("button", { name: /^Quick demo/ });
+    await expect(demoMenu).toContainText("1/5", { timeout: 15_000 });
+    await demoMenu.click();
     const checklist = laptop.locator(".demo-checklist");
-    await expect(checklist.getByText("1 of 5 done")).toBeVisible({
-      timeout: 15_000,
-    });
+    await expect(checklist.getByText("1 of 5 done")).toBeVisible();
     await expect(checklist.locator('[aria-current="step"]')).toContainText(
       "Scan a page",
     );
@@ -171,7 +190,7 @@ test("the demo checklist ticks itself off and opens the sample slides", async ({
       .locator(".presenter-heading")
       .getByText(/Slide \d of 5/);
     await expect(counter).toHaveText("Slide 1 of 5", { timeout: 15_000 });
-    await expect(checklist.getByText("2 of 5 done")).toBeVisible();
+    await expect(demoMenu).toContainText("2/5");
     await phone.getByRole("button", { name: "Present", exact: true }).click();
     await phone.getByRole("button", { name: "Next" }).click();
     await expect(counter).toHaveText("Slide 2 of 5");
@@ -180,11 +199,32 @@ test("the demo checklist ticks itself off and opens the sample slides", async ({
     await phone.getByRole("button", { name: "Clipboard", exact: true }).click();
     await phone.getByLabel("Text to send").fill("Hello from the demo");
     await phone.getByRole("button", { name: "Send", exact: true }).click();
-    await expect(checklist.getByText("3 of 5 done")).toBeVisible();
+    await expect(demoMenu).toContainText("3/5");
     expect(await seriousViolations(laptop)).toEqual([]);
 
+    // Pair a new phone: the laptop shows a fresh code and the old phone
+    // explains how to get going again.
+    await laptop.locator(".device-menu .popover-trigger").click();
+    await laptop.getByRole("button", { name: "Pair a new phone" }).click();
+    await expect(
+      laptop.getByRole("link", { name: "Open pairing link" }),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(phone.getByRole("alert")).toContainText("Connection lost");
+    await expect(
+      phone.getByRole("button", { name: "Try this link again" }),
+    ).toBeVisible();
+    await expect(phone.getByRole("group", { name: "Phone tools" })).toHaveCount(
+      0,
+    );
+    expect(await seriousViolations(phone)).toEqual([]);
+    await capture(phone, "T29-phone-disconnected");
+    await capture(laptop, "T29-pair-new-laptop");
+
+    await demoMenu.click();
+    await expect(checklist.getByText("3 of 5 done")).toBeVisible();
     await checklist.getByRole("button", { name: "Hide demo" }).click();
     await expect(checklist).toHaveCount(0);
+    await expect(demoMenu).toHaveCount(0);
     expect(
       await laptop.evaluate(() =>
         localStorage.getItem("phonebridge.demo-guide"),
@@ -288,4 +328,34 @@ test("landing page loads fast and without layout shift on a throttled phone", as
   } finally {
     await context.close();
   }
+});
+
+test("the theme switch flips light and dark and remembers the choice", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const background = () =>
+    page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(await background()).toBe("rgb(244, 247, 255)");
+
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect.poll(background).toBe("rgb(4, 8, 20)");
+  expect(await seriousViolations(page)).toEqual([]);
+
+  // The choice survives a reload and beats the device setting.
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await background()).toBe("rgb(4, 8, 20)");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await expect.poll(background).toBe("rgb(244, 247, 255)");
+  expect(await seriousViolations(page)).toEqual([]);
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
 });

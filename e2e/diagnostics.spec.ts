@@ -57,7 +57,7 @@ for (const { name, width, height, colorScheme } of views) {
           )
           .toEqual({ viewport: 360, document: 360 });
       }
-      await page.getByRole("link", { name: "PhoneBridge home" }).click();
+      await page.getByRole("link", { name: "Back to PhoneBridge" }).click();
       await expect(
         page.getByRole("heading", { name: "Connect your phone" }),
       ).toBeVisible();
