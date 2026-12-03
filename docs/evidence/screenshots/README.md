@@ -1,0 +1,63 @@
+# PhoneBridge screenshots
+
+Codex captured the T31 screens from [production](https://phonebridge.dpdns.org/) on 2026-12-04 in Edge at 1440 × 900 and 390 × 844. Pairing QR codes are blurred and verification digits are masked. The presenter captures show the two browser contexts after the phone advanced the sample deck. The GIF combines the live walkthrough with a fixture-based camera comparison.
+
+Historical screenshots document earlier designs. Their dates identify the last Git change to each file. [Submission check](../sessions/T31.md)
+
+| View                                                           | Capture or Git date |
+| -------------------------------------------------------------- | ------------------- |
+| [T01 repo foundation](app/T01-repo-foundation.png)             | 2026-11-25          |
+| [T01D gallery laptop light](app/T01D-gallery-laptop-light.png) | 2026-11-25          |
+| [T01D gallery phone dark](app/T01D-gallery-phone-dark.png)     | 2026-11-25          |
+| [T01D laptop](app/T01D-laptop.png)                             | 2026-11-25          |
+| [T01D phone](app/T01D-phone.png)                               | 2026-11-25          |
+| [T02 diagnostics laptop](app/T02-diagnostics-laptop.png)       | 2026-11-25          |
+| [T02 diagnostics phone](app/T02-diagnostics-phone.png)         | 2026-11-25          |
+| [T06 connected laptop](app/T06-connected-laptop.png)           | 2026-11-30          |
+| [T06 connected phone](app/T06-connected-phone.png)             | 2026-11-30          |
+| [T06 home laptop](app/T06-home-laptop.png)                     | 2026-11-30          |
+| [T16 laptop](app/T16-laptop.png)                               | 2026-11-26          |
+| [T16 phone](app/T16-phone.png)                                 | 2026-11-26          |
+| [T17 before after](app/T17-before-after.png)                   | 2026-12-02          |
+| [T17 laptop](app/T17-laptop.png)                               | 2026-11-30          |
+| [T17 phone](app/T17-phone.png)                                 | 2026-11-30          |
+| [T19 laptop](app/T19-laptop.png)                               | 2026-11-30          |
+| [T19 phone](app/T19-phone.png)                                 | 2026-11-30          |
+| [T23 laptop](app/T23-laptop.png)                               | 2026-11-30          |
+| [T23 phone](app/T23-phone.png)                                 | 2026-11-30          |
+| [T26 checklist laptop](app/T26-checklist-laptop.png)           | 2026-12-02          |
+| [T26 landing laptop dark](app/T26-landing-laptop-dark.png)     | 2026-12-02          |
+| [T26 landing laptop light](app/T26-landing-laptop-light.png)   | 2026-12-02          |
+| [T26 landing phone dark](app/T26-landing-phone-dark.png)       | 2026-12-02          |
+| [T26 phone expired light](app/T26-phone-expired-light.png)     | 2026-12-02          |
+| [T26 sample slides laptop](app/T26-sample-slides-laptop.png)   | 2026-12-02          |
+| [T26R laptop](app/T26R-laptop.png)                             | 2026-12-02          |
+| [T26R phone](app/T26R-phone.png)                               | 2026-12-02          |
+| [T27 laptop](app/T27-laptop.png)                               | 2026-12-01          |
+| [T27 phone](app/T27-phone.png)                                 | 2026-12-01          |
+| [T28 clipboard laptop](app/T28-clipboard-laptop.png)           | 2026-12-01          |
+| [T28 clipboard phone](app/T28-clipboard-phone.png)             | 2026-12-01          |
+| [laptop demo](app/T31-laptop-demo.png)                         | 2026-12-04          |
+| [laptop diagnostics](app/T31-laptop-diagnostics.png)           | 2026-12-04          |
+| [laptop evidence](app/T31-laptop-evidence.png)                 | 2026-12-04          |
+| [laptop home](app/T31-laptop-home.png)                         | 2026-12-04          |
+| [laptop present](app/T31-laptop-present.png)                   | 2026-12-04          |
+| [phone diagnostics](app/T31-phone-diagnostics.png)             | 2026-12-04          |
+| [phone evidence](app/T31-phone-evidence.png)                   | 2026-12-04          |
+| [phone home](app/T31-phone-home.png)                           | 2026-12-04          |
+| [phone present](app/T31-phone-present.png)                     | 2026-12-04          |
+| [Guided tour, sample deck and document camera](demo.gif)       | 2026-12-04          |
+| [t06 laptop paired](t06-laptop-paired.png)                     | 2026-11-25          |
+| [t06 phone paired](t06-phone-paired.png)                       | 2026-11-25          |
+| [t08 laptop paired](t08-laptop-paired.png)                     | 2026-11-25          |
+| [t08 scan detect](t08-scan-detect.png)                         | 2026-11-25          |
+| [t09 laptop scan](t09-laptop-scan.png)                         | 2026-11-25          |
+| [t09 phone capture](t09-phone-capture.png)                     | 2026-11-25          |
+| [t10 laptop tray](t10-laptop-tray.png)                         | 2026-11-25          |
+| [t10 phone scanner](t10-phone-scanner.png)                     | 2026-11-25          |
+| [t11 laptop pdf](t11-laptop-pdf.png)                           | 2026-11-25          |
+| [t11 phone scanner](t11-phone-scanner.png)                     | 2026-11-25          |
+| [t13 laptop files](t13-laptop-files.png)                       | 2026-11-26          |
+| [t13 phone files](t13-phone-files.png)                         | 2026-11-26          |
+| [t14 laptop clipboard](t14-laptop-clipboard.png)               | 2026-11-26          |
+| [t14 phone clipboard](t14-phone-clipboard.png)                 | 2026-11-26          |
