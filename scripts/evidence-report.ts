@@ -35,6 +35,8 @@ export function renderMarkdown(report: ReturnType<typeof buildReport>) {
   const lines = [
     "# PhoneBridge Codex evidence",
     "",
+    "[Submission check](sessions/T31.md) · [Screenshot index](screenshots/README.md) · [Production site](https://phonebridge.dpdns.org/)",
+    "",
     `This snapshot covers ${report.commits.length} commits reachable from [${report.head.slice(0, 7)}](${repoUrl}/commit/${report.head}). Commit trailers supply the model, effort, reason, surface and capabilities below. [Full ledger](evidence.json) · [Session notes](sessions/) · [Screenshots](screenshots/) · [Original source comparison](audit-2026-11-29.md)`,
     "",
   ];
