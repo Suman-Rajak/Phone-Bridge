@@ -125,3 +125,7 @@ A 4001 × 4000 PNG below the 20 MB transfer limit reached the thumbnail and auto
 ## T26R · Browser checks sampled unfinished screens
 
 The Edge presenter test read a blank slide while the phone was on Scan. The hosted axe checks sampled partially transparent text during entrance animations. Codex reproduced the failures, switched the phone to Present and verified the laptop action before loading the PDF. The landing and pairing audits now wait for finite entrance animations while continuous indicators keep running. All seven focused Edge tests passed. [Failed CI run](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/46734120477) · [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23)
+
+## T26R · SmartDoc could not read the PR base
+
+The [hosted gate](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/47178419515) stopped at the baseline comparison with a missing Git object after a nightly main commit. The checkout fetched two levels of history. Codex switched it to full history so the comparison can read the event’s base revision. [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23)
