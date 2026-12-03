@@ -130,6 +130,10 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
       timeout: 15000,
     });
 
+    await laptop
+      .getByRole("navigation", { name: "Tools" })
+      .getByRole("button", { name: "Present", exact: true })
+      .click();
     await laptop.getByLabel("PDF to present").setInputFiles({
       name: "deck.pdf",
       mimeType: "application/pdf",
