@@ -4,6 +4,8 @@ Codex captured the T31 screens from [production](https://phonebridge.dpdns.org/)
 
 Historical screenshots document earlier designs. Their dates identify the last Git change to each file. [Submission check](../sessions/T31.md)
 
+[Codex model and effort, 2026-12-04](codex/T31-model.png) shows the PhoneBridge thread with unrelated projects cropped out.
+
 | View                                                           | Capture or Git date |
 | -------------------------------------------------------------- | ------------------- |
 | [T01 repo foundation](app/T01-repo-foundation.png)             | 2026-11-25          |

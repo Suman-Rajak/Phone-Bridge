@@ -1,5 +1,5 @@
 {
-  "head": "f2e8b5b40912ac11c7bdb3034d918efcf038467c",
+  "head": "b1f1d0afe629866dce7e9712c46077a8aae39976",
   "commits": [
     {
       "sha": "18f545c8865cae1812b376d9d1a6040223a13cf5",
@@ -490,6 +490,54 @@
         "Codex-Why": "Match public evidence against all roadmap tasks and check reachable Git content.",
         "Codex-Capabilities": "exec, github-actions"
       }
+    },
+    {
+      "sha": "bcb95562ba9fdb409663c6d190121814c38d988a",
+      "parents": [
+        "f2e8b5b40912ac11c7bdb3034d918efcf038467c"
+      ],
+      "date": "2026-12-04",
+      "subject": "docs(evidence): publish the eight-stage ledger and submission links",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Validate generated attribution and local documentation links.",
+        "Codex-Capabilities": "exec, github-actions"
+      }
+    },
+    {
+      "sha": "0ba1ae3fc82a3950151f98b61c4e4fd4146f6633",
+      "parents": [
+        "407478719a23e8afad649589db23f1d8371673ef"
+      ],
+      "date": "2026-12-04",
+      "subject": "test(theme): wait for the exact restored background after reload",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Reproduce the hosted transition race and verify the unchanged colour assertion three times.",
+        "Codex-Capabilities": "skill:bug-fix, exec, github-actions"
+      }
+    },
+    {
+      "sha": "b1f1d0afe629866dce7e9712c46077a8aae39976",
+      "parents": [
+        "bcb95562ba9fdb409663c6d190121814c38d988a",
+        "0ba1ae3fc82a3950151f98b61c4e4fd4146f6633"
+      ],
+      "date": "2026-12-04",
+      "subject": "test(theme): include the verified T30 browser check",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Keep submission verification aligned with the documentation branch."
+      }
     }
   ],
   "stages": [
@@ -549,7 +597,9 @@
         "d986e527c809e2133f7ff65665af47c3fc394e01",
         "9e1d5d428a001fc443edd9baa916829287cb4890",
         "b54f87075ca85842021203dca48c0d077d1e35ae",
-        "df55c897d68e6fb68ede8856ba5f5d5f563c2d82"
+        "df55c897d68e6fb68ede8856ba5f5d5f563c2d82",
+        "0ba1ae3fc82a3950151f98b61c4e4fd4146f6633",
+        "b1f1d0afe629866dce7e9712c46077a8aae39976"
       ]
     },
     {
@@ -569,7 +619,8 @@
       ],
       "shas": [
         "8f20c15593cae5a94bb2f1ce6c378dacdc7e7c7e",
-        "407478719a23e8afad649589db23f1d8371673ef"
+        "407478719a23e8afad649589db23f1d8371673ef",
+        "bcb95562ba9fdb409663c6d190121814c38d988a"
       ]
     },
     {

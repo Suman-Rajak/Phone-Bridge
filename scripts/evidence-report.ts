@@ -41,6 +41,8 @@ export function renderMarkdown(report: ReturnType<typeof buildReport>) {
     "",
   ];
   lines.push(
+    "See the [December 4 model and effort correction](sessions/T31.md#model-and-effort-correction) when reading the original commit trailers.",
+    "",
     "The [pre-squash evidence snapshot](https://github.com/Suman-Rajak/Phone-Bridge/blob/1941c2b/docs/evidence/EVIDENCE.md) preserves the individual task commits. The [T26R session](sessions/T26R.md) links the redesign to its tests, screenshots and PR.",
     "",
   );
