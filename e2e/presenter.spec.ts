@@ -187,6 +187,17 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
     await expect
       .poll(async () => (await laserCentre(laptop))?.x ?? -1)
       .toBeCloseTo(0.5, 1);
+    const rtSends = () =>
+      page.evaluate(
+        () =>
+          (
+            window as typeof window & {
+              __pbPointerSends: Record<string, number>;
+            }
+          ).__pbPointerSends.rt ?? 0,
+      );
+    // The control channel can centre the dot before the first aim sets the sensor origin.
+    await expect.poll(rtSends).toBeGreaterThan(0);
     // 7.5° right is a quarter of the 30° sweep; 2° up moves 2/30 of the width.
     await page.evaluate(() => {
       const sensor = (
@@ -208,15 +219,6 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
     const expectedY = 0.5 - ((frame.width / 30) * 2) / frame.height;
     expect(Math.abs(aimed.y - expectedY)).toBeLessThan(0.04);
 
-    const rtSends = () =>
-      page.evaluate(
-        () =>
-          (
-            window as typeof window & {
-              __pbPointerSends: Record<string, number>;
-            }
-          ).__pbPointerSends.rt ?? 0,
-      );
     const before = await rtSends();
     await page.waitForTimeout(1000);
     // Target 60 Hz; half that still proves streaming on a loaded CI machine.
