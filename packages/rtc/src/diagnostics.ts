@@ -50,6 +50,7 @@ export function connectionStats(rows: readonly StatsRow[]) {
   };
 }
 
+/** Return the initial connection readings before WebRTC reports any stats. */
 export function emptyDiagnostics(): Diagnostics {
   return {
     connection: "unknown",
