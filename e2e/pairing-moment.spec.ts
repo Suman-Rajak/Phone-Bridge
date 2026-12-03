@@ -1,3 +1,4 @@
+import { settleEntrance } from "./settle-entrance";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
@@ -58,6 +59,7 @@ test("pairing shows a centred QR quickly and announces the connection on both sc
     await expect(laptop.getByText("Waiting for your phone")).toBeVisible();
     const card = await laptop.locator(".pairing-card").boundingBox();
     expect(Math.abs(card!.x + card!.width / 2 - 720)).toBeLessThan(8);
+    await settleEntrance(laptop);
     const { violations } = await new AxeBuilder({ page: laptop }).analyze();
     expect(
       violations.filter(

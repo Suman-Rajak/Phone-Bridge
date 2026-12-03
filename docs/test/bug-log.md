@@ -121,3 +121,7 @@ A 4001 × 4000 PNG below the 20 MB transfer limit reached the thumbnail and auto
 - Cause — Every detection moved the corners 30% of the way towards it, so a single wrong quad yanked the warp and detector noise made it shimmer.
 - Fix — `createPageStabilizer`: a dead zone ignores changes under 0.6% of the frame, a per-corner median of the last three detections removes single-frame spikes, a jump of more than 12% is accepted only after three agreeing detections, the first page needs two, smoothing speeds up for real movement, and a missed detection keeps the last page. Still-page jitter in the test stays under 1% of the diagonal. Detection now runs every 120 ms instead of 200 ms.
 - PR — [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23)
+
+## T26R · Browser checks sampled unfinished screens
+
+The Edge presenter test read a blank slide while the phone was on Scan. The hosted axe checks sampled partially transparent text during entrance animations. Codex reproduced the failures, switched the phone to Present and verified the laptop action before loading the PDF. The landing and pairing audits now wait for finite entrance animations while continuous indicators keep running. All seven focused Edge tests passed. [Failed CI run](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/46734120477) · [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23)

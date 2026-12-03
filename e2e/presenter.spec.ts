@@ -130,10 +130,10 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
       timeout: 15000,
     });
 
-    await laptop
-      .getByRole("navigation", { name: "Tools" })
-      .getByRole("button", { name: "Present", exact: true })
-      .click();
+    await page.getByRole("button", { name: "Present", exact: true }).click();
+    await expect(
+      laptop.getByRole("button", { name: "Present a PDF" }),
+    ).toBeVisible();
     await laptop.getByLabel("PDF to present").setInputFiles({
       name: "deck.pdf",
       mimeType: "application/pdf",
@@ -149,7 +149,6 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
     await expect(counter).toHaveText("Slide 1 of 3", { timeout: 15000 });
     await expect.poll(() => slideColour(laptop)).toBe("red");
 
-    await page.getByRole("button", { name: "Present", exact: true }).click();
     await page.getByRole("button", { name: "Next" }).click();
     await expect(counter).toHaveText("Slide 2 of 3");
     await expect.poll(() => slideColour(laptop)).toBe("green");

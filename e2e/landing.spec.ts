@@ -1,3 +1,4 @@
+import { settleEntrance } from "./settle-entrance";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
@@ -7,6 +8,7 @@ import type { Page } from "@playwright/test";
 const evidence = process.env.PLAYWRIGHT_EVIDENCE_DIR;
 
 async function seriousViolations(page: Page) {
+  await settleEntrance(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")
