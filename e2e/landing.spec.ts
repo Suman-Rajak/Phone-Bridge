@@ -338,7 +338,7 @@ test("the theme switch flips light and dark and remembers the choice", async ({
   await page.goto("/");
   const background = () =>
     page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(await background()).toBe("rgb(244, 247, 255)");
+  await expect.poll(background).toBe("rgb(244, 247, 255)");
 
   await page.getByRole("button", { name: "Switch to dark mode" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -348,7 +348,7 @@ test("the theme switch flips light and dark and remembers the choice", async ({
   // The choice survives a reload and beats the device setting.
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  expect(await background()).toBe("rgb(4, 8, 20)");
+  await expect.poll(background).toBe("rgb(4, 8, 20)");
 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.getByRole("button", { name: "Switch to light mode" }).click();
