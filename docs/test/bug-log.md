@@ -140,4 +140,4 @@ The [hosted presenter test](https://github.com/Suman-Rajak/Phone-Bridge/actions/
 
 ## T33 · Connection menu closed during the slide demo
 
-In Edge, the demo reached **Pair a new phone** and lost the button during the click. Close and reopen the connection menu within six seconds of pairing, then wait for the initial notice to expire. The original timer closed the manually opened panel. The focused `pairing-moment` test observed `aria-expanded="false"` at that point. Codex cancels the notice timer when the user changes the menu state.
+In Edge, the demo reached **Pair a new phone** and lost the button during the click. Close and reopen the connection menu within six seconds of pairing, then wait for the initial notice to expire. The original timer closed the manually opened panel. The focused `pairing-moment` test observed `aria-expanded="false"` at that point. Codex cancels the notice timer when the user changes the menu state. The demo passed after the fix and the focused Edge test passed twice. [PR #27](https://github.com/Suman-Rajak/Phone-Bridge/pull/27)

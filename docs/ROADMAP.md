@@ -413,7 +413,7 @@ The maintainer reopened feature work on 2026-12-04 after testing the live site o
 - Verify: `pnpm test && pnpm test:e2e -- show-on-screen scan-capture tray landing && pnpm bench:vision --check`
 
 #### T33 · Present slides sent from the phone
-- Stage: Build · Effort: medium · Depends: T19, T13 · Status: in-progress
+- Stage: Build · Effort: medium · Depends: T19, T13 · Status: done (PR #27)
 - Why: speakers often carry their slides on the phone; the maintainer asked for it.
 - Build: the phone's Present screen gets **Open slides from this phone** (`<input type="file" accept="application/pdf">`). The file goes over the bulk channel with the T13 transfer and backpressure as `file.offer` with a new `kind: "deck"`. Checks on the phone before sending and on the laptop on receipt: size ≤ 50 MB (*tune*), the `%PDF-` signature in the first bytes, and the SHA-256 match; the file name is sanitised and shown only as text. The laptop switches to Present, shows "Receiving slides… n%", opens the deck on slide 1, and the phone becomes the clicker as soon as it loads. Opening a PDF on the laptop and the sample slides keep working. Nothing is kept after the session.
 - Done when: E2E: the phone picks the sample deck → the laptop shows slide 1 → Next on the phone advances; a non-PDF and an oversized file are refused on the phone with one plain sentence; unit tests for the new `kind` and the signature check; real-device timing is recorded in T21.
