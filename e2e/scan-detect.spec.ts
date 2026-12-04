@@ -108,7 +108,7 @@ test("scan-detect locks onto a page and releases the camera when changing tools"
             (video as HTMLVideoElement).srcObject as MediaStream
           ).getVideoTracks()[0],
       );
-    await phone.getByRole("button", { name: "Live", exact: true }).click();
+    await phone.getByRole("button", { name: "Present", exact: true }).click();
     await expect(phone.locator("video")).toHaveCount(0);
     await expect
       .poll(() => track.evaluate((camera) => camera.readyState))

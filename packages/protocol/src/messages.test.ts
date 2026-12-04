@@ -63,6 +63,11 @@ const samples = {
       ],
     },
   },
+  "scan.show": {
+    from: laptop,
+    valid: { enabled: true },
+    invalid: { enabled: 1 },
+  },
   "scan.retake": {
     from: laptop,
     valid: { scanId: id },
@@ -131,16 +136,6 @@ const samples = {
   },
   "ink.undo": { from: phone, valid: {}, invalid: { steps: 3 } },
   "ink.clear": { from: phone, valid: {}, invalid: { all: true } },
-  "doccam.lock": {
-    from: phone,
-    valid: { locked: true },
-    invalid: { locked: "true" },
-  },
-  "doccam.state": {
-    from: phone,
-    valid: { active: true, facingMode: "environment" },
-    invalid: { facingMode: "rear" },
-  },
   error: {
     from: laptop,
     valid: { code: "room_closed", message: "The session ended." },
@@ -249,4 +244,22 @@ test("returns a v1 error payload for an unsupported version without creating an 
     ok: false,
     code: "invalid_message",
   });
+});
+
+test("only the laptop can request screen display on control", () => {
+  const show = { ...base, type: "scan.show", enabled: false };
+  expect(validateMessage(show, { from: phone, channel: "control" })).toEqual({
+    ok: false,
+    code: "wrong_sender",
+  });
+  expect(validateMessage(show, { from: laptop, channel: "rt" })).toEqual({
+    ok: false,
+    code: "wrong_channel",
+  });
+  expect(
+    validateMessage(
+      { ...base, type: "mode.set", mode: "doccam" },
+      { from: phone, channel: "control" },
+    ).ok,
+  ).toBe(false);
 });

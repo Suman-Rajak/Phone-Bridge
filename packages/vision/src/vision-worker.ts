@@ -1,6 +1,7 @@
 import cvModule from "@techstark/opencv-js";
 import { detectDocument } from "./detect.ts";
 import { preparePage } from "./prepare-page.ts";
+import { pageSignature } from "./page-signature.ts";
 import { laplacianVariance } from "./sharpness.ts";
 import type { OpenCvRuntime } from "./opencv.ts";
 import type { Frame } from "./types.ts";
@@ -41,9 +42,14 @@ worker.onmessage = async ({ data: request }) => {
     } else {
       const frame =
         "bitmap" in request ? frameFromBitmap(request.bitmap) : request.frame;
+      const detection = detectDocument(cv, frame, request.mode);
       worker.postMessage({
         id,
-        detection: detectDocument(cv, frame, request.mode),
+        detection,
+        signature:
+          request.mode === "preview" && detection && !detection.fallback
+            ? pageSignature(frame, detection.corners)
+            : undefined,
         sharpness:
           request.mode === "preview" ? laplacianVariance(frame) : undefined,
       });

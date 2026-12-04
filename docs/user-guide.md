@@ -18,9 +18,11 @@ On the laptop, select a page to change its appearance, rotate it, or adjust its 
 
 Choose **Export PDF** on the laptop and enter a target size in KB. Select **Create PDF** and check the final size before downloading. The PDF follows the tray’s page order.
 
-## Show a live page
+## Show on screen
 
-Choose **Live** on the paired phone, frame the page, and tap **Share live camera**. The laptop straightens the page and lets you adjust brightness and contrast. Once the page is detected, the laptop shows the camera and flattened page together for 10 seconds; drag the split or select **Before and after** to switch. The laptop tracks the page as it moves. Tap **Lock page** on the phone to hold its current corners, then tap again to resume tracking. Select **Pop out** on the laptop for a separate live view you can share in a call. Choose **Stop sharing** on the phone to release the camera. On a weak connection the phone lowers the picture quality and says so, then restores it once the connection recovers.
+Open **Scan** on the laptop and turn on **Show on screen**. On your phone tap **Start camera** and hold a page still. When you turn the page, the next sharp scan replaces the previous one. Use **Pause** while arranging pages and **Resume** when ready. You can still tap **Capture page** for two nearly identical sheets.
+
+Choose an earlier thumbnail or use the left and right arrow keys. Choose **Fullscreen** to fill the display and press Escape to return. Choose **Pop out** to share just the page window in a meeting. Turn the switch off to edit pages again.
 
 ## Present slides
 
@@ -38,4 +40,4 @@ To share an image, select **Choose image**, paste one with your device’s Paste
 
 ## Finish a session
 
-Save the files and PDFs you want to keep before you reload. Stop camera sharing and close both tabs. For permission or connection problems, see [Troubleshooting](troubleshooting.md).
+Save the files and PDFs you want to keep before you reload. Stop the camera and close both tabs. For permission or connection problems, see [Troubleshooting](troubleshooting.md).

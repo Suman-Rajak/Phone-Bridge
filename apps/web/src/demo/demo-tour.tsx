@@ -1,5 +1,5 @@
 import {
-  Camera,
+  Monitor,
   Check,
   Clipboard,
   Download,
@@ -21,10 +21,10 @@ import {
   type DemoStep,
 } from "./demo-guide";
 
-const stepIcons: Record<DemoStep, typeof Camera> = {
+const stepIcons: Record<DemoStep, typeof Monitor> = {
   pair: Smartphone,
   scan: ScanLine,
-  live: Camera,
+  showing: Monitor,
   present: Presentation,
   clipboard: Clipboard,
 };
@@ -52,16 +52,16 @@ function saveHidden() {
 /** Ticks demo steps as the laptop sees them happen. */
 export function useDemoProgress(
   session: PairingSession | null,
-  state: { connected: boolean; live: boolean; presenting: boolean },
+  state: { connected: boolean; showing: boolean; presenting: boolean },
 ) {
   const [progress, setProgress] = useState<DemoProgress>(noDemoProgress);
-  const { connected, live, presenting } = state;
+  const { connected, showing, presenting } = state;
   useEffect(() => {
     if (connected) setProgress((current) => completeStep(current, "pair"));
   }, [connected]);
   useEffect(() => {
-    if (live) setProgress((current) => completeStep(current, "live"));
-  }, [live]);
+    if (showing) setProgress((current) => completeStep(current, "showing"));
+  }, [showing]);
   useEffect(() => {
     if (presenting) setProgress((current) => completeStep(current, "present"));
   }, [presenting]);

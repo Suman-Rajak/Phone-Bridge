@@ -18,7 +18,15 @@ async function seriousViolations(page: Page) {
 async function capture(page: Page, name: string, fullPage = false) {
   if (!evidence) return;
   await mkdir(evidence, { recursive: true });
-  await page.screenshot({ path: join(evidence, `${name}.png`), fullPage });
+  await page.screenshot({
+    path: join(evidence, `${name}.png`),
+    fullPage,
+    mask: [
+      page.getByRole("img", { name: "Pairing QR code" }),
+      page.getByText(/^\d{4}$/),
+    ],
+    maskColor: "#465375",
+  });
 }
 
 test("landing page offers the guided demo, its sample files and icons", async ({
@@ -35,6 +43,8 @@ test("landing page offers the guided demo, its sample files and icons", async ({
   await expect(page.getByRole("img", { name: "Pairing QR code" })).toBeVisible({
     timeout: 15_000,
   });
+  await settleEntrance(page);
+  await capture(page, "T32-home");
   // The home page fits one laptop screen: no long scrolling page.
   expect(
     await page.evaluate(() => document.documentElement.scrollHeight),
@@ -48,7 +58,7 @@ test("landing page offers the guided demo, its sample files and icons", async ({
   await expect(tour.getByRole("listitem")).toHaveCount(4);
   for (const name of [
     "Scan a page",
-    "Show it live",
+    "Show on screen",
     "Present slides",
     "Send some text",
   ])

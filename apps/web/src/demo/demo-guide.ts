@@ -1,5 +1,5 @@
 /** The guided demo on the laptop home, kept free of React so it can be tested. */
-export type DemoStep = "pair" | "scan" | "live" | "present" | "clipboard";
+export type DemoStep = "pair" | "scan" | "showing" | "present" | "clipboard";
 
 export type DemoStepInfo = {
   id: DemoStep;
@@ -19,9 +19,9 @@ export const demoSteps: readonly DemoStepInfo[] = [
     text: "On your phone, choose Scan, then Start camera, and hold a page in view.",
   },
   {
-    id: "live",
-    title: "Show it live",
-    text: "Choose Live and tap Share live camera. The page appears flat here.",
+    id: "showing",
+    title: "Show on screen",
+    text: "Turn on Show on screen in Scan, then lay down another page.",
   },
   {
     id: "present",
@@ -40,7 +40,7 @@ export type DemoProgress = Record<DemoStep, boolean>;
 export const noDemoProgress: DemoProgress = {
   pair: false,
   scan: false,
-  live: false,
+  showing: false,
   present: false,
   clipboard: false,
 };
