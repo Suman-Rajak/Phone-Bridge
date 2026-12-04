@@ -259,3 +259,95 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
     await phone.close();
   }
 });
+
+test("presenter opens a verified phone deck on slide one and clears it on disconnect", async ({
+  page: laptop,
+  browser,
+}) => {
+  test.setTimeout(90000);
+  await laptop.setViewportSize({ width: 1440, height: 900 });
+  await laptop.goto("/");
+  const link = laptop.getByRole("link", { name: "Open pairing link" });
+  await expect(link).toBeVisible({ timeout: 15000 });
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: "dark",
+  });
+  try {
+    const phone = await context.newPage();
+    await phone.goto((await link.getAttribute("href"))!);
+    await phone
+      .getByRole("button", { name: "Present", exact: true })
+      .click({ timeout: 15000 });
+    const input = phone.getByLabel("Slides from this phone");
+    await input.setInputFiles({
+      name: "bad.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("not a PDF"),
+    });
+    await expect(phone.getByRole("alert")).toHaveText(
+      "Choose a PDF to present your slides.",
+    );
+    await input.evaluate((element) => {
+      const picker = element as HTMLInputElement;
+      const selection = new DataTransfer();
+      selection.items.add(
+        new File(["%PDF-", new Uint8Array(50_000_000)], "large.pdf", {
+          type: "application/pdf",
+        }),
+      );
+      picker.files = selection.files;
+      picker.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await expect(phone.getByRole("alert")).toHaveText(
+      "Choose a PDF that’s 50 MB or smaller.",
+    );
+    await laptop.getByRole("button", { name: "Scan", exact: true }).click();
+    const chooser = phone.waitForEvent("filechooser");
+    await phone
+      .getByRole("button", { name: "Open slides from this phone" })
+      .click();
+    await (
+      await chooser
+    ).setFiles("apps/web/public/demo/phonebridge-sample-slides.pdf");
+    const counter = laptop
+      .locator(".presenter-heading")
+      .getByText(/Slide \d of 5/);
+    await expect(counter).toHaveText("Slide 1 of 5", { timeout: 15000 });
+    await expect(phone.getByRole("alert")).toHaveCount(0);
+    await phone.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(counter).toHaveText("Slide 2 of 5");
+    await expect(
+      laptop.getByRole("img", { name: "Slide 2 of 5" }),
+    ).toBeVisible();
+    for (const [side, page] of [
+      ["laptop", laptop],
+      ["phone", phone],
+    ] as const) {
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(
+        violations
+          .filter((v) => v.impact === "serious" || v.impact === "critical")
+          .map((v) => v.id),
+      ).toEqual([]);
+      const dir = process.env.PLAYWRIGHT_EVIDENCE_DIR;
+      if (dir) {
+        await mkdir(dir, { recursive: true });
+        await page.screenshot({
+          path: join(dir, "T33-" + side + ".png"),
+          mask: [page.getByText(/^\d{4}$/)],
+          maskColor: "#465375",
+        });
+      }
+    }
+    await phone.close();
+    await expect(
+      laptop.getByRole("button", { name: "Present a PDF" }),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(counter).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});

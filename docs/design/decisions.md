@@ -212,3 +212,8 @@ See the [UI specification](ui.md), [Tailwind theme variables](https://tailwindcs
 - The worker samples a 16 × 16 grid inside the detected quadrilateral. Ignore global exposure shifts. A change of more than 20 luminance levels in at least 4% of cells distinguishes a new page. Require the existing 500 ms stability hold again. Losing the outline alone cannot rearm capture in this mode.
 - Keep the phone shutter available for similar sheets. Pausing suspends auto-capture. Leaving the laptop Scanner suspends book mode, and returning restores it.
 - The laptop sends a validated boolean on the ordered control channel. Keep v1 under the Phase 4b rule. An older peer discards the unknown `scan.show` type and every shared message keeps its existing meaning.
+
+## T33 · Present slides sent from the phone
+
+- Use the existing file channel with a phone-only deck kind. The decimal 50 MB limit matches the automatic acceptance threshold. Check the five-byte PDF header on each device, even when the picker reports a different type. The laptop confirms receipt only after worker verification and the header check.
+- Keep the current deck until a replacement verifies. Drop the transferred file on disconnect, and cancel an outgoing transfer if the phone leaves Present. Keep the laptop picker and sample deck available.

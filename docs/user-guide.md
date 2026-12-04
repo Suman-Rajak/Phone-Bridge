@@ -26,7 +26,9 @@ Choose an earlier thumbnail or use the left and right arrow keys. Choose **Fulls
 
 ## Present slides
 
-Select **Present a PDF** on the laptop to show slides. Change slides with the arrow keys, the laptop’s **Previous** and **Next** buttons, or the large buttons in **Present** on the phone. Select **Full screen** for the audience view. Hold **Hold for laser** on the phone and aim it at the screen to move a red dot; let go to hide it. On iPhone, tap **Turn on laser pointer** once to allow motion access.
+On the phone, choose **Present** and **Open slides from this phone**. Pick a PDF up to 50 MB and stay in Present until the transfer finishes. The laptop opens slide 1 automatically. Closing the presentation or disconnecting clears the transferred copy.
+
+You can also choose **Present a PDF** or **Use sample slides** on the laptop. Change slides with the arrow keys, the laptop’s **Previous** and **Next** buttons, or the large buttons in **Present** on the phone. Select **Full screen** for the audience view. Hold **Hold for laser** on the phone and aim it at the screen to move a red dot; let go to hide it. On iPhone, tap **Turn on laser pointer** once to allow motion access.
 
 ## Transfer files
 

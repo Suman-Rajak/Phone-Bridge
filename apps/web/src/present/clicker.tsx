@@ -8,6 +8,7 @@ import {
   startAimSource,
 } from "@phonebridge/sensors";
 import type { AimSource, TestSensor } from "@phonebridge/sensors";
+import { PhoneDeck } from "./deck-transfer";
 import { Button } from "../ui/primitives";
 
 const minSampleMs = 1000 / 60 - 1;
@@ -100,6 +101,7 @@ export default function Clicker({ session }: { session: PairingSession }) {
 
   return (
     <section className="clicker">
+      <PhoneDeck session={session} />
       <div className="clicker-slides">
         <Button
           variant="secondary"

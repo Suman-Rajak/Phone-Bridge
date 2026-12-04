@@ -510,6 +510,12 @@
     animation: none;
   }
 }
+.deck-progress {
+  @apply grid min-w-0 gap-2 rounded-control bg-subtle p-4;
+}
+.deck-progress > span {
+  @apply truncate text-sm text-muted;
+}
 .present-card {
   @apply grid min-w-0 gap-3 p-4;
 }
