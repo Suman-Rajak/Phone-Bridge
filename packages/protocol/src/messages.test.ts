@@ -263,3 +263,26 @@ test("only the laptop can request screen display on control", () => {
     ).ok,
   ).toBe(false);
 });
+
+test("only a phone offers slide decks over control", () => {
+  const deck = {
+    ...base,
+    type: "file.offer",
+    ...samples["file.offer"].valid,
+    kind: "deck",
+    name: "slides.pdf",
+    mime: "application/pdf",
+    size: 1234,
+  };
+  expect(validateMessage(deck, { from: phone, channel: "control" }).ok).toBe(
+    true,
+  );
+  expect(validateMessage(deck, { from: laptop, channel: "control" })).toEqual({
+    ok: false,
+    code: "wrong_sender",
+  });
+  expect(validateMessage(deck, { from: phone, channel: "rt" })).toEqual({
+    ok: false,
+    code: "wrong_channel",
+  });
+});

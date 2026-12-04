@@ -47,6 +47,7 @@ const ScanPreview = lazy(() => import("./scanner/scan-preview"));
 const ScanInbox = lazy(() => import("./scanner/scan-inbox"));
 const FilePanel = lazy(() => import("./files/file-panel"));
 const ClipboardPanel = lazy(() => import("./clipboard/clipboard-panel"));
+const DeckReceiver = lazy(() => import("./present/deck-transfer"));
 const Presenter = lazy(() => import("./present/presenter"));
 const Clicker = lazy(() => import("./present/clicker"));
 
@@ -113,7 +114,7 @@ const tools: {
     id: "present",
     label: "Present",
     title: "Presenter",
-    hint: "Open a PDF here, then change slides and point from your phone.",
+    hint: "Open a PDF on either device, then use your phone as a clicker.",
     icon: Presentation,
   },
   {
@@ -264,7 +265,9 @@ export function LaptopShell() {
   const connected = phase === "connected";
   const [showing, setShowing] = useState(false);
   const [hasTray, setHasTray] = useState(false);
-  const [deck, setDeck] = useState<File | null>(null);
+  const [localDeck, setLocalDeck] = useState<File | null>(null);
+  const [phoneDeck, setPhoneDeck] = useState<File | null>(null);
+  const deck = phoneDeck ?? localDeck;
   const [tool, setTool] = useState<Tool>("scan");
   const [deviceOpen, setDeviceOpen] = useState(true);
   const [demoOpen, setDemoOpen] = useState(false);
@@ -294,17 +297,31 @@ export function LaptopShell() {
   });
   const openDeck = useCallback(
     (file: File) => {
-      setDeck(file);
+      setLocalDeck(file);
+      setPhoneDeck(null);
       switchTool("present");
     },
     [switchTool],
   );
 
+  const showSlides = useCallback(() => switchTool("present"), [switchTool]);
+  const receiveSlides = useCallback(
+    (file: File) => {
+      setLocalDeck(null);
+      setPhoneDeck(file);
+      showSlides();
+    },
+    [showSlides],
+  );
+  const liveSession = connected ? session : null;
+  useEffect(() => {
+    setPhoneDeck(null);
+  }, [liveSession]);
+
   if (!connected && !hasTray)
     return <LaptopHome snapshot={snapshot} reconnect={reconnect} />;
 
   const active = tools.find(({ id }) => id === tool)!;
-  const liveSession = connected ? session : null;
   const done = demoSteps.filter(({ id }) => demo[id]).length;
   return (
     <div className="app-shell app-frame">
@@ -405,12 +422,24 @@ export function LaptopShell() {
           </Suspense>
         </div>
         <div className="tool-panel" hidden={tool !== "present"}>
+          {liveSession && (
+            <Suspense fallback={null}>
+              <DeckReceiver
+                session={liveSession}
+                show={showSlides}
+                open={receiveSlides}
+              />
+            </Suspense>
+          )}
           {deck ? (
             <Suspense fallback={<Spinner label="Loading presenter" />}>
               <Presenter
                 session={liveSession}
                 file={deck}
-                close={() => setDeck(null)}
+                close={() => {
+                  setPhoneDeck(null);
+                  setLocalDeck(null);
+                }}
               />
             </Suspense>
           ) : (
