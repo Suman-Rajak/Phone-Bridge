@@ -9,7 +9,6 @@ import type {
 } from "@phonebridge/rtc";
 import { Drawer } from "./ui/overlay";
 import { Button, ErrorState, StatusPill } from "./ui/primitives";
-import { exposeTestCamera } from "./test-hooks";
 import { readDeviceName } from "./device-name";
 import { withViewTransition } from "./ui/view-transition";
 
@@ -99,8 +98,6 @@ export function usePairing(role: "host" | "phone", room?: string) {
           siteOrigin: origin,
           deviceName,
           publish,
-          // Dev builds only: E2E caps the encoder to create real WebRTC congestion.
-          onCameraSender: import.meta.env.DEV ? exposeTestCamera : undefined,
         });
         setSession(activeSession);
         return activeSession.start(room, fingerprint);

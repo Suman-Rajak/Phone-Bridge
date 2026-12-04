@@ -1,4 +1,4 @@
-# PhoneBridge protocol v1
+# PhoneBridge protocol v2
 
 The peers exchange JSON over `control` and `rt`, and binary frames over `bulk`. The signaling WebSocket is separate and carries room membership plus SDP and ICE negotiation. PhoneBridge validates data channel traffic in `@phonebridge/protocol`. [Architecture](architecture.md) · [Zod schema reference](https://zod.dev/api)
 
@@ -25,18 +25,21 @@ Signaling uses strict JSON objects without the data channel envelope. The Worker
 
 ## Data channel JSON envelope
 
-Each message is a flat object with `v: 1`, `id` as a UUID, `t` as the sender timestamp in milliseconds, and a `type` discriminator. Payload fields sit beside the envelope fields. Unknown fields and unknown types are invalid. Timestamps are finite and nonnegative. A receiver supplies the actual channel and known peer role when validating a frame.
+T32 moves the JSON envelope to v2 because the camera messages and the camera option in `mode.set` were removed. A v1 peer gets a version mismatch. Reload both browsers and pair again. The signaling and binary framing formats stay the same.
 
-For an unsupported integer version, the receiver sends the returned `error` payload once over `control` with its own v1 envelope and ends the incompatible session. It drops incompatible error frames without replying. A malformed message or a message on the wrong channel or from the wrong role is rejected without inspecting its contents in the application. Bump the version and update this document for a breaking wire change.
+Each message is a flat object with `v: 2`, `id` as a UUID, `t` as the sender timestamp in milliseconds, and a `type` discriminator. Payload fields sit beside the envelope fields. Unknown fields and unknown types are invalid. Timestamps are finite and nonnegative. A receiver supplies the actual channel and known peer role when validating a frame.
+
+For an unsupported integer version, the receiver sends the returned `error` payload once over `control` with its own v2 envelope and ends the incompatible session. It drops incompatible error frames without replying. A malformed message or a message on the wrong channel or from the wrong role is rejected without inspecting its contents in the application. Bump the version and update this document for a breaking wire change.
 
 | Type                       | Sender | Payload                                                                                                                                                                                                                                                                               |
 | -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `hello`                    | Either | `device` is `laptop` or `phone` and matches the sender. `caps` is an array of strings. Optional `name` is a 1–40 character device label without control or bidirectional override characters, shown as plain text.                                                                    |
 | `ping`                     | Either | `seq` is an unsigned 32-bit sequence number. `t` is the sender’s ping time.                                                                                                                                                                                                           |
 | `pong`                     | Either | `seq` and `sentAt` echo the ping sequence and timestamp. `receivedAt` and `repliedAt` use the replying peer’s clock.                                                                                                                                                                  |
-| `mode.set`                 | Phone  | `mode` is `scan`, `doccam`, `clicker`, `ink`, or `clipboard`. Sent once the connection opens and on every tool change; the laptop shows the matching workspace.                                                                                                                       |
+| `mode.set`                 | Phone  | `mode` is `scan`, `clicker`, `ink`, or `clipboard`. Sent once the connection opens and on every tool change; the laptop shows the matching workspace.                                                                                                                                 |
 | `surface.info`             | Laptop | `aspect` is positive width divided by height.                                                                                                                                                                                                                                         |
 | `scan.meta`                | Phone  | `scanId` is a UUID. `width`, `height`, and `bytes` are positive integers. `mime` is `image/jpeg`. `capturedAt` uses the phone’s clock. Optional `corners` contains four normalized `[x, y]` pairs in TL, TR, BR, BL order. Optional `replacesScanId` names a laptop-requested retake. |
+| `scan.show`                | Laptop | Boolean `enabled` requests hands-free page display. The phone still controls camera access and can pause automatic capture.                                                                                                                                                           |
 | `scan.retake`              | Laptop | `scanId` is the UUID of the page to replace. The phone opens Scan and sets `replacesScanId` on its next capture for this request.                                                                                                                                                     |
 | `file.offer`               | Either | `transferId` is a UUID. `name` is a nonempty untrusted string. `size` is a nonnegative byte count. `mime` is a string and `kind` is `file`, `scan`, or `clip-image`.                                                                                                                  |
 | `file.accept`              | Either | `transferId` references the offer.                                                                                                                                                                                                                                                    |
@@ -53,8 +56,6 @@ For an unsupported integer version, the receiver sends the returned `error` payl
 | `ink.points`               | Phone  | `strokeId` and a batch of 1–256 `[x, y, t, pressure]` tuples. Coordinates and pressure are normalized from 0 to 1.                                                                                                                                                                    |
 | `ink.end`                  | Phone  | `strokeId` references an active stroke.                                                                                                                                                                                                                                               |
 | `ink.undo`, `ink.clear`    | Phone  | No payload.                                                                                                                                                                                                                                                                           |
-| `doccam.lock`              | Phone  | `locked` is a boolean. Freeze or resume the current live page transform on the laptop.                                                                                                                                                                                                |
-| `doccam.state`             | Phone  | `active` is boolean. `facingMode` is `environment` or `user`.                                                                                                                                                                                                                         |
 | `error`                    | Either | `code` and `message` are nonempty strings.                                                                                                                                                                                                                                            |
 
 The schema verifies a message’s shape. The application must verify transfer or stroke state, enforce feature-level limits, sanitize file names, and keep raw content out of logs. [Threat model](threat-model.md)
@@ -78,9 +79,9 @@ The phone sends `scan.meta` on `control`. Use its `scanId` for the bulk chunk UU
 2. The phone sends the ordered chunks and its `file.done` with the SHA-256. The laptop waits for both the digest and every declared byte because the two channels deliver independently.
 3. The laptop validates the JPEG dimensions and SHA-256 in a worker. It displays the scan and replies with `file.done` containing the verified digest. The phone shows success after receiving that reply. A failed check sends `file.reject`. A canceled or interrupted transfer releases its buffers.
 
-Scan transfer uses the existing version 1 schemas.
+Scan transfer keeps the existing payload fields.
 
-The phone adds `replacesScanId` only after receiving `scan.retake`. The laptop accepts a replacement only for a pending request and keeps the previous scan until the new JPEG passes verification. Existing capture messages keep their version 1 format.
+The phone adds `replacesScanId` only after receiving `scan.retake`. The laptop accepts a replacement only for a pending request and keeps the previous scan until the new JPEG passes verification. Existing capture messages keep their payload format.
 
 ### File transfer
 
@@ -92,7 +93,7 @@ Either peer may send `file.cancel` during a transfer. Both peers stop the active
 
 ### Text clipboard
 
-Either peer sends `clip.text` on `control` after the user selects Send. The existing version 1 validator allows up to 1,000,000 UTF-8 bytes. The receiving interface displays the text in a plain-text field and provides a Copy action when browser permissions or focus prevent an automatic laptop write.
+Either peer sends `clip.text` on `control` after the user selects Send. The validator allows up to 1,000,000 UTF-8 bytes. The receiving interface displays the text in a plain-text field and provides a Copy action when browser permissions or focus prevent an automatic laptop write.
 
 ## Short authentication string
 

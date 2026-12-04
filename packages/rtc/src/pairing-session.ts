@@ -31,7 +31,6 @@ import type {
   PhoneMode,
 } from "./pairing-state.ts";
 import { sendBulk } from "./bulk-transfer.ts";
-import { adaptSenderQuality } from "./adaptive-quality.ts";
 
 export type TransferMessage = Extract<
   Message,
@@ -44,7 +43,7 @@ export type TransferMessage = Extract<
       | "file.reject"
       | "file.done"
       | "file.cancel"
-      | "doccam.lock"
+      | "scan.show"
       | "clip.text";
   }
 >;
@@ -84,8 +83,6 @@ type PairingOptions = {
   publish(snapshot: PairingSnapshot): void;
   /** A short label for this device, sent to the peer in `hello`. */
   deviceName?: string;
-  /** Development hook that receives the active camera sender, then null on release. */
-  onCameraSender?(sender: RTCRtpSender | null): void;
 };
 
 const stallMs = 5_000;
@@ -164,19 +161,6 @@ export class PairingSession {
           this.flushLocalIce();
         }
       };
-      peer.ontrack = ({ track, streams }) => {
-        const [stream] = streams;
-        if (this.options.role !== "host" || track.kind !== "video" || !stream)
-          return;
-        this.publish({ cameraStream: stream });
-        stream.onremovetrack = () => {
-          if (
-            !stream.getVideoTracks().length &&
-            this.state.cameraStream === stream
-          )
-            this.publish({ cameraStream: undefined, cameraLocked: false });
-        };
-      };
       peer.ondatachannel = ({ channel }) => this.registerChannel(channel);
       peer.onconnectionstatechange = () => this.updateConnection();
       peer.oniceconnectionstatechange = () => this.updateIce();
@@ -237,32 +221,6 @@ export class PairingSession {
     this.pendingPings.clear();
     this.transferObservers.clear();
     this.presenterObservers.clear();
-  }
-
-  /** Share video on the pinned phone connection until the caller releases it. */
-  shareCamera(stream: MediaStream): () => void {
-    const peer = this.peer;
-    const [track] = stream.getVideoTracks();
-    if (
-      !peer ||
-      this.options.role !== "phone" ||
-      this.state.phase !== "connected" ||
-      !track ||
-      typeof peer.addTrack !== "function" ||
-      typeof peer.removeTrack !== "function"
-    )
-      throw new Error("Reconnect in a browser with video sharing support.");
-    const sender = peer.addTrack(track, stream);
-    const stopQuality = adaptSenderQuality(sender, (cameraScale) =>
-      this.publish({ cameraScale }),
-    );
-    this.options.onCameraSender?.(sender);
-    return () => {
-      stopQuality();
-      this.options.onCameraSender?.(null);
-      this.publish({ cameraScale: undefined });
-      if (!this.closed) peer.removeTrack(sender);
-    };
   }
 
   /** Observe transfer messages after wire validation. */
@@ -709,8 +667,8 @@ export class PairingSession {
       case "mode.set":
         this.publish({ peerMode: message.mode });
         return;
-      case "doccam.lock":
-        this.publish({ cameraLocked: message.locked });
+      case "scan.show":
+        this.publish({ showOnScreen: message.enabled });
         return;
       case "slide.next":
       case "slide.prev":

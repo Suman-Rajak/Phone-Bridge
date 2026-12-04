@@ -8,7 +8,7 @@ import {
 import type { Device, Message, MessageChannel } from "./messages.ts";
 
 const id = "00112233-4455-4677-8899-aabbccddeeff";
-const base = { v: 1, id, t: 30.25 };
+const base = { v: 2, id, t: 30.25 };
 type Case = {
   from: Device;
   valid: Record<string, unknown>;
@@ -62,6 +62,11 @@ const samples = {
         [0, 1.01],
       ],
     },
+  },
+  "scan.show": {
+    from: laptop,
+    valid: { enabled: true },
+    invalid: { enabled: 1 },
   },
   "scan.retake": {
     from: laptop,
@@ -131,16 +136,6 @@ const samples = {
   },
   "ink.undo": { from: phone, valid: {}, invalid: { steps: 3 } },
   "ink.clear": { from: phone, valid: {}, invalid: { all: true } },
-  "doccam.lock": {
-    from: phone,
-    valid: { locked: true },
-    invalid: { locked: "true" },
-  },
-  "doccam.state": {
-    from: phone,
-    valid: { active: true, facingMode: "environment" },
-    invalid: { facingMode: "rear" },
-  },
   error: {
     from: laptop,
     valid: { code: "room_closed", message: "The session ended." },
@@ -224,9 +219,9 @@ test("validates the optional replacement ID on scan metadata", () => {
   ).toEqual({ ok: false, code: "invalid_message" });
 });
 
-test("returns a v1 error payload for an unsupported version without creating an error loop", () => {
+test("returns a v2 error payload for an unsupported version without creating an error loop", () => {
   const context = { from: phone, channel: "control" } as const;
-  const result = validateMessage({ ...base, v: 2, type: "hello" }, context);
+  const result = validateMessage({ ...base, v: 1, type: "hello" }, context);
   expect(result).toMatchObject({
     ok: false,
     code: "version_mismatch",
@@ -237,7 +232,7 @@ test("returns a v1 error payload for an unsupported version without creating an 
   expect(
     messageSchemas.error.safeParse({ ...base, ...result.reply }).success,
   ).toBe(true);
-  expect(validateMessage({ ...base, v: 2, type: "error" }, context)).toEqual({
+  expect(validateMessage({ ...base, v: 1, type: "error" }, context)).toEqual({
     ok: false,
     code: "version_mismatch",
     reply: null,
@@ -249,4 +244,22 @@ test("returns a v1 error payload for an unsupported version without creating an 
     ok: false,
     code: "invalid_message",
   });
+});
+
+test("only the laptop can request screen display on control", () => {
+  const show = { ...base, type: "scan.show", enabled: false };
+  expect(validateMessage(show, { from: phone, channel: "control" })).toEqual({
+    ok: false,
+    code: "wrong_sender",
+  });
+  expect(validateMessage(show, { from: laptop, channel: "rt" })).toEqual({
+    ok: false,
+    code: "wrong_channel",
+  });
+  expect(
+    validateMessage(
+      { ...base, type: "mode.set", mode: "doccam" },
+      { from: phone, channel: "control" },
+    ).ok,
+  ).toBe(false);
 });

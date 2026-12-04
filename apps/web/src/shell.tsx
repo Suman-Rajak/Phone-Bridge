@@ -1,5 +1,4 @@
 import {
-  Camera,
   Clipboard,
   Laptop,
   Link2,
@@ -44,8 +43,6 @@ import {
 } from "./demo/demo-tour";
 import { demoSteps } from "./demo/demo-guide";
 
-const LiveCamera = lazy(() => import("./live/live-camera"));
-const LivePage = lazy(() => import("./live/live-page"));
 const ScanPreview = lazy(() => import("./scanner/scan-preview"));
 const ScanInbox = lazy(() => import("./scanner/scan-inbox"));
 const FilePanel = lazy(() => import("./files/file-panel"));
@@ -96,14 +93,14 @@ const pairingSteps = [
   },
 ];
 
-type Tool = "scan" | "live" | "present" | "clipboard";
+type Tool = "scan" | "present" | "clipboard";
 
 const tools: {
   id: Tool;
   label: string;
   title: string;
   hint: string;
-  icon: typeof Camera;
+  icon: typeof ScanLine;
 }[] = [
   {
     id: "scan",
@@ -111,13 +108,6 @@ const tools: {
     title: "Scanner",
     hint: "Pages you capture on your phone land here, ready to edit and export.",
     icon: ScanLine,
-  },
-  {
-    id: "live",
-    label: "Live camera",
-    title: "Document camera",
-    hint: "Show a page live, straightened and cleaned up as you move it.",
-    icon: Camera,
   },
   {
     id: "present",
@@ -138,7 +128,7 @@ const tools: {
 /** The laptop follows the tool the phone has open. */
 const toolForPhoneMode: Record<PhoneMode, Tool> = {
   scan: "scan",
-  doccam: "live",
+
   clicker: "present",
   ink: "scan",
   clipboard: "clipboard",
@@ -222,8 +212,8 @@ function LaptopHome({
             Connect <em>your phone</em>
           </h1>
           <p>
-            Scan the code with your phone camera. It becomes a scanner, document
-            camera, clicker and clipboard for this laptop.
+            Scan the code with your phone camera. It becomes a scanner, clicker
+            and clipboard for this laptop.
           </p>
         </div>
         <div className="hero-orb">
@@ -272,7 +262,7 @@ export function LaptopShell() {
   const { snapshot, session, reconnect } = usePairing("host");
   const { phase, peerMode, sas } = snapshot;
   const connected = phase === "connected";
-  const cameraStream = connected ? snapshot.cameraStream : undefined;
+  const [showing, setShowing] = useState(false);
   const [hasTray, setHasTray] = useState(false);
   const [deck, setDeck] = useState<File | null>(null);
   const [tool, setTool] = useState<Tool>("scan");
@@ -297,12 +287,9 @@ export function LaptopShell() {
   useEffect(() => {
     if (peerMode) switchTool(toolForPhoneMode[peerMode]);
   }, [peerMode, switchTool]);
-  useEffect(() => {
-    if (cameraStream) switchTool("live");
-  }, [cameraStream, switchTool]);
   const demo = useDemoProgress(session, {
     connected,
-    live: Boolean(cameraStream),
+    showing,
     presenting: Boolean(deck),
   });
   const openDeck = useCallback(
@@ -336,9 +323,6 @@ export function LaptopShell() {
                   >
                     <Icon aria-hidden="true" />
                     <span>{label}</span>
-                    {id === "live" && cameraStream && (
-                      <span className="tool-live" aria-label="Streaming" />
-                    )}
                   </button>
                 </li>
               ))}
@@ -413,26 +397,12 @@ export function LaptopShell() {
         </div>
         <div className="tool-panel" hidden={tool !== "scan"}>
           <Suspense fallback={<Spinner label="Loading scanner" />}>
-            <ScanInbox session={liveSession} />
+            <ScanInbox
+              session={liveSession}
+              active={tool === "scan"}
+              onShowing={setShowing}
+            />
           </Suspense>
-        </div>
-        <div className="tool-panel" hidden={tool !== "live"}>
-          {cameraStream ? (
-            <Suspense fallback={<Spinner label="Loading live page" />}>
-              <LivePage
-                stream={cameraStream}
-                locked={Boolean(snapshot.cameraLocked)}
-              />
-            </Suspense>
-          ) : (
-            <Card className="stage-empty">
-              <EmptyState
-                icon={<Camera />}
-                title="No live camera yet"
-                description="On your phone, choose Live and tap Share live camera. The page appears here, straightened."
-              />
-            </Card>
-          )}
         </div>
         <div className="tool-panel" hidden={tool !== "present"}>
           {deck ? (
@@ -471,14 +441,6 @@ const modes = [
     title: "Scanner",
     icon: ScanLine,
     text: "Connect to your laptop to scan a document.",
-  },
-  {
-    id: "live",
-    phoneMode: "doccam",
-    label: "Live",
-    title: "Document camera",
-    icon: Camera,
-    text: "Connect to your laptop to share a live view.",
   },
   {
     id: "present",
@@ -618,7 +580,7 @@ export function PhoneShell({ room }: { room: string }) {
           <Card
             data-failed={Boolean(failure)}
             className={
-              showScanner || (phase === "connected" && mode.id === "live")
+              showScanner
                 ? "scan-workspace"
                 : phase === "connected" && mode.id === "present"
                   ? "present-workspace"
@@ -629,14 +591,6 @@ export function PhoneShell({ room }: { room: string }) {
               <PairingError failure={failure} />
             ) : phase === "connected" && sas ? (
               <>
-                {mode.id === "live" && session && (
-                  <Suspense fallback={<Spinner label="Loading camera" />}>
-                    <LiveCamera
-                      session={session}
-                      reduced={(snapshot.cameraScale ?? 1) > 1}
-                    />
-                  </Suspense>
-                )}
                 {mode.id === "present" && session && (
                   <Suspense fallback={<Spinner label="Loading presenter" />}>
                     <Clicker session={session} />
@@ -645,6 +599,7 @@ export function PhoneShell({ room }: { room: string }) {
                 {showScanner && session && (
                   <Suspense fallback={<Spinner label="Loading scanner" />}>
                     <ScanPreview
+                      showing={Boolean(snapshot.showOnScreen)}
                       session={session}
                       retake={retake}
                       completeRetake={completeRetake}

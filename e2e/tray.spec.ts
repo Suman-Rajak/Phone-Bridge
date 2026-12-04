@@ -122,11 +122,11 @@ test("tray reorders, rotates, edits, retakes and deletes captured pages", async 
     }
 
     const beforeRetake = await image.getAttribute("src");
-    await phone.getByRole("button", { name: "Live", exact: true }).click();
-    // The laptop follows the phone to Live camera; go back to the tray to retake.
+    await phone.getByRole("button", { name: "Present", exact: true }).click();
+    // The laptop follows the phone to Present; go back to the tray to retake.
     const tools = laptop.getByRole("navigation", { name: "Tools" });
     await expect(
-      tools.getByRole("button", { name: "Live camera" }),
+      tools.getByRole("button", { name: "Present" }),
     ).toHaveAttribute("aria-current", "page");
     await tools.getByRole("button", { name: "Scan" }).click();
     await laptop.getByRole("button", { name: "Retake" }).click();

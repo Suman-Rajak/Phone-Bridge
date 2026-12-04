@@ -22,10 +22,7 @@ export type PairingSnapshot = {
   peerName?: string;
   /** The phone's selected tool, so the laptop can show the matching workspace. */
   peerMode?: PhoneMode;
-  cameraLocked?: boolean;
-  /** Resolution divisor the phone currently applies to its shared camera. */
-  cameraScale?: number;
-  cameraStream?: MediaStream;
+  showOnScreen?: boolean;
   diagnostics: Diagnostics;
 };
 

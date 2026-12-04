@@ -1,7 +1,7 @@
 {
   "name": "PhoneBridge",
   "short_name": "PhoneBridge",
-  "description": "Use your phone as your laptop's scanner, document camera, clicker and clipboard. One scan, no app.",
+  "description": "Use your phone as your laptop's scanner, clicker and clipboard. One scan, no app.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#040814",

@@ -259,7 +259,7 @@ async function sampleSlides() {
   }
   slide(4, "Scan, show and share", [
     "Scan pages into a PDF on this laptop.",
-    "Show a page live as a document camera.",
+    "Show the next scan on screen.",
     "Send text and images between your devices.",
   ]);
   slide(
@@ -347,7 +347,7 @@ const socialHtml = `<!doctype html><html><head><meta charset="utf-8"><style>
   <div>
     <div class="brand">${markSvg(64)}PhoneBridge</div>
     <h1>Your phone, your laptop’s <em>new tools.</em></h1>
-    <p>Scanner, document camera, clicker and clipboard. One scan, no app.</p>
+    <p>Scanner, clicker and clipboard. One scan, no app.</p>
   </div>
   <div class="card"><div class="code">${decorativeCode(220)}</div><div class="live">Waiting for your phone</div></div>
 </body></html>`;

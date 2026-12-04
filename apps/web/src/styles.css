@@ -510,39 +510,6 @@
     animation: none;
   }
 }
-.live-page canvas,
-.live-page video {
-  @apply w-full rounded-control;
-}
-.live-controls {
-  @apply flex flex-wrap items-end gap-4;
-}
-.live-controls label {
-  @apply grid gap-1 text-sm font-medium;
-}
-.live-controls input {
-  @apply min-h-touch accent-accent;
-}
-
-.live-feed {
-  @apply grid overflow-hidden rounded-control bg-black;
-}
-.live-feed > * {
-  grid-area: 1 / 1;
-}
-.live-feed video[aria-hidden="true"] {
-  @apply absolute size-px;
-}
-.live-feed {
-  position: relative;
-}
-.live-heading {
-  @apply flex flex-wrap items-center gap-3;
-}
-.live-heading > button:first-of-type {
-  @apply ml-auto;
-}
-
 .present-card {
   @apply grid min-w-0 gap-3 p-4;
 }
@@ -698,37 +665,6 @@ img.clipboard-thumbnail,
   }
 }
 
-/* Before/after: camera with the tracked outline beside the flattened page. */
-.live-raw,
-.live-flat {
-  @apply relative min-w-0;
-}
-.live-feed[data-compare="true"] {
-  @apply items-center gap-0.5;
-}
-.live-feed[data-compare="true"] > * {
-  grid-area: auto;
-}
-.live-feed[data-compare="true"] video,
-.live-feed[data-compare="true"] canvas {
-  @apply rounded-none;
-}
-.live-page canvas.live-outline {
-  @apply pointer-events-none absolute inset-0 size-full rounded-none;
-  color: var(--color-camera-locked);
-}
-.live-tag {
-  @apply absolute top-2 left-2 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white;
-}
-.live-split {
-  @apply grid gap-1 text-sm font-medium;
-}
-.live-split input {
-  @apply min-h-touch w-full accent-accent;
-}
-.live-heading button[aria-pressed="true"] {
-  @apply border-accent bg-accent-soft text-accent-ink;
-}
 .demo-downloads {
   @apply flex flex-wrap justify-center gap-3;
 }
@@ -786,10 +722,6 @@ img.clipboard-thumbnail,
 .phone-workspace[data-failed="true"] {
   @apply min-h-0 flex-none;
 }
-.live-hint {
-  @apply absolute inset-x-3 bottom-3 rounded-control bg-black/65 px-3 py-2 text-center text-sm font-medium text-white;
-}
-
 /* ───────────── Midnight design: shell, home, app frame, phone ───────────── */
 
 :root {
@@ -1123,14 +1055,9 @@ a.ui-button[data-variant="primary"]:hover {
   view-transition-name: tool-pill;
 }
 @media (max-width: 63.99rem) {
-  .tool-tab > span:not(.tool-live) {
+  .tool-tab > span {
     @apply sr-only;
   }
-}
-.tool-live {
-  @apply size-2 rounded-full bg-[#ff5c63];
-  box-shadow: 0 0 8px #ff5c63;
-  animation: live-pulse 1.4s ease-in-out infinite;
 }
 .popover {
   @apply relative;
@@ -1230,9 +1157,6 @@ a.ui-button[data-variant="primary"]:hover {
 .clipboard-grid:not([hidden]) > * {
   grid-column: auto;
 }
-.stage-empty {
-  @apply grid min-h-80 place-items-center p-8;
-}
 .tool-panel .present-card {
   @apply gap-4 p-8;
 }
@@ -1281,7 +1205,7 @@ a.ui-button[data-variant="primary"]:hover {
   }
 }
 .mode-bar {
-  @apply fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-4 gap-1 rounded-[1.6rem] border border-line p-1.5;
+  @apply fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-3 gap-1 rounded-[1.6rem] border border-line p-1.5;
   padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
   background: var(--pb-glass);
   backdrop-filter: saturate(1.6) blur(18px);
@@ -1320,7 +1244,6 @@ a.ui-button[data-variant="primary"]:hover {
   .home > *,
   .qr-frame::after,
   .demo-tour li,
-  .tool-live,
   .popover-panel,
   .stage-heading,
   .tool-panel:not([hidden]),
@@ -1561,4 +1484,45 @@ a.ui-button:active,
   .app-header .brand-name {
     @apply sr-only;
   }
+}
+
+.screen-switch {
+  @apply inline-flex min-h-touch items-center gap-2 rounded-full px-3 text-sm font-semibold cursor-pointer;
+}
+.screen-switch span {
+  @apply flex h-6 w-11 items-center rounded-full bg-muted p-1;
+}
+.screen-switch span::after {
+  content: "";
+  @apply size-4 rounded-full bg-white;
+}
+.screen-switch[aria-checked="true"] span {
+  @apply bg-accent justify-end;
+}
+.scan-inbox-header h2 {
+  margin-right: auto;
+}
+.scan-inbox[data-showing="true"] {
+  @apply gap-2 p-3;
+}
+.screen-actions {
+  @apply flex flex-wrap gap-2 items-center text-sm text-muted;
+}
+.screen-actions span {
+  @apply mr-auto;
+}
+.page-screen {
+  @apply grid min-w-0 gap-2;
+}
+.screen-frame {
+  @apply w-full overflow-hidden rounded-control;
+  background: #101522;
+  height: max(18rem, calc(100dvh - 26rem));
+}
+.screen-frame:fullscreen {
+  height: 100dvh;
+  border-radius: 0;
+}
+.book-status {
+  @apply text-center text-sm font-semibold text-accent-ink;
 }

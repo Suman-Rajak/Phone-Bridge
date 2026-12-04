@@ -14,10 +14,12 @@ const scanIntervalMs = 1000 / 15;
 
 export default function ScanPreview({
   session,
+  showing,
   retake,
   completeRetake,
 }: {
   session: PairingSession;
+  showing: boolean;
   retake: RetakeRequest | null;
   completeRetake: (requestId: string) => void;
 }) {
@@ -32,8 +34,24 @@ export default function ScanPreview({
   const [torchBusy, setTorchBusy] = useState(false);
   const [torchError, setTorchError] = useState("");
   const [fps, setFps] = useState(0);
-  const { capture, observe, stopCapture, auto, toggleAuto, stage, resetStage } =
-    useScanCapture(session, videoRef, trackRef, retake, completeRetake);
+  const {
+    capture,
+    observe,
+    stopCapture,
+    auto,
+    toggleAuto,
+    isPaused,
+    togglePause,
+    stage,
+    resetStage,
+  } = useScanCapture(
+    session,
+    videoRef,
+    trackRef,
+    retake,
+    completeRetake,
+    showing,
+  );
   const debug =
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).get("debug") === "1";
@@ -237,7 +255,7 @@ export default function ScanPreview({
         const size = request;
         request = undefined;
         const next = data.detection;
-        observe(next, data.sharpness ?? 0, size);
+        observe(next, data.sharpness ?? 0, size, data.signature);
         setDetection((previous) =>
           next ? overlayDetection(previous, next, size) : null,
         );
@@ -345,6 +363,11 @@ export default function ScanPreview({
               : "Show the whole page, with all four corners in view."}
         </p>
       )}
+      {showing && (
+        <p className="book-status" role="status">
+          {isPaused ? "Auto capture paused" : "Showing on your laptop"}
+        </p>
+      )}
       <div className="scan-actions">
         <Button
           disabled={progress < 40 || stage === "taking" || stage === "sending"}
@@ -352,13 +375,19 @@ export default function ScanPreview({
         >
           <Camera aria-hidden="true" /> Capture page
         </Button>
-        <Button
-          variant={auto ? "secondary" : "ghost"}
-          aria-pressed={auto}
-          onClick={toggleAuto}
-        >
-          Auto capture
-        </Button>
+        {showing ? (
+          <Button variant="secondary" onClick={togglePause}>
+            {isPaused ? "Resume" : "Pause"}
+          </Button>
+        ) : (
+          <Button
+            variant={auto ? "secondary" : "ghost"}
+            aria-pressed={auto}
+            onClick={toggleAuto}
+          >
+            Auto capture
+          </Button>
+        )}
         {torchAvailable && (
           <Button
             variant="secondary"

@@ -17,11 +17,22 @@ export function useScanCapture(
   track: RefObject<MediaStreamTrack | null>,
   retake: RetakeRequest | null,
   completeRetake: (requestId: string) => void,
+  showing: boolean,
 ) {
   const stability = useRef(new CaptureStability());
   const active = useRef<AbortController | null>(null);
   const corners = useRef<Corners | undefined>(undefined);
   const retakeTarget = useRef<RetakeRequest | null>(null);
+  const signature = useRef<Uint8Array | undefined>(undefined);
+  const book = useRef(showing);
+  const paused = useRef(false);
+  const [isPaused, setPaused] = useState(false);
+  useEffect(() => {
+    stability.current.interruptHold();
+    book.current = showing;
+    paused.current = false;
+    setPaused(false);
+  }, [showing]);
   const autoEnabled = useRef(true);
   const [auto, setAuto] = useState(true);
   const [stage, setStage] = useState<CaptureStage>("idle");
@@ -37,7 +48,7 @@ export function useScanCapture(
     const previewAspect = frame.videoWidth / frame.videoHeight;
     const detectedCorners = corners.current;
     const replacement = retakeTarget.current;
-    stability.current.markCaptured(detectedCorners);
+    stability.current.markCaptured(detectedCorners, signature.current);
     setStage("taking");
     const timeout = setTimeout(
       () => attempt.abort(new Error("Scan timed out.")),
@@ -84,14 +95,33 @@ export function useScanCapture(
   }, [completeRetake, session, track, video]);
 
   const observe = useCallback(
-    (detection: Detection | null, sharpness: number, size: FrameSize) => {
+    (
+      detection: Detection | null,
+      sharpness: number,
+      size: FrameSize,
+      content?: Uint8Array,
+    ) => {
       const page =
         detection && !detection.fallback
           ? overlayDetection(null, detection, size).corners
           : null;
       corners.current = page ?? undefined;
-      if (!autoEnabled.current || active.current) return;
-      if (stability.current.sample(page, sharpness, performance.now(), size))
+      signature.current = content;
+      if (
+        active.current ||
+        (book.current ? paused.current : !autoEnabled.current)
+      )
+        return;
+      if (
+        stability.current.sample(
+          page,
+          sharpness,
+          performance.now(),
+          size,
+          content,
+          book.current,
+        )
+      )
         void capture();
     },
     [capture],
@@ -123,6 +153,12 @@ export function useScanCapture(
     observe,
     stopCapture,
     auto,
+    isPaused,
+    togglePause() {
+      stability.current.interruptHold();
+      paused.current = !paused.current;
+      setPaused(paused.current);
+    },
     toggleAuto,
     stage,
     resetStage: () => setStage("idle"),
