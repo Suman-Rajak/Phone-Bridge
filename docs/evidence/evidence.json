@@ -1,5 +1,5 @@
 {
-  "head": "7842aae4c323096a55807fea3403c65bd5de31bb",
+  "head": "06468983784880bc399d85470ed84ba43fabcaf2",
   "commits": [
     {
       "sha": "18f545c8865cae1812b376d9d1a6040223a13cf5",
@@ -378,6 +378,246 @@
         "Codex-Why": "Verify the coordinated UI, pairing and vision changes against the revised roadmap.",
         "Codex-Capabilities": "exec, image-input"
       }
+    },
+    {
+      "sha": "8f20c15593cae5a94bb2f1ce6c378dacdc7e7c7e",
+      "parents": [
+        "7842aae4c323096a55807fea3403c65bd5de31bb"
+      ],
+      "date": "2026-12-02",
+      "subject": "docs(evidence): link redesign verification and the live custom domain",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Cross-check the updated roadmap and design against the live domain, regression tests and visual evidence.",
+        "Codex-Capabilities": "exec, image-input, github-actions"
+      }
+    },
+    {
+      "sha": "b54f87075ca85842021203dca48c0d077d1e35ae",
+      "parents": [
+        "8f20c15593cae5a94bb2f1ce6c378dacdc7e7c7e"
+      ],
+      "date": "2026-12-04",
+      "subject": "test(presenter): open the laptop tool before selecting a deck",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Exercise the visible presenter flow after the tool navigation redesign.",
+        "Codex-Capabilities": "exec, skill:bug-fix"
+      }
+    },
+    {
+      "sha": "df55c897d68e6fb68ede8856ba5f5d5f563c2d82",
+      "parents": [
+        "b54f87075ca85842021203dca48c0d077d1e35ae"
+      ],
+      "date": "2026-12-04",
+      "subject": "test(web): check contrast after entrance and follow phone tool selection",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Reproduce and resolve browser timing failures across paired tabs.",
+        "Codex-Capabilities": "exec, skill:bug-fix, github-actions"
+      }
+    },
+    {
+      "sha": "6f346dc3614591526867b34a9677df6e0c883192",
+      "parents": [
+        "df55c897d68e6fb68ede8856ba5f5d5f563c2d82"
+      ],
+      "date": "2026-12-04",
+      "subject": "ci(vision): retain the PR base for the baseline comparison",
+      "trailers": {
+        "Codex-Stage": "Automate",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Follow the failed hosted comparison across nightly main updates.",
+        "Codex-Capabilities": "exec, github-actions, skill:bug-fix"
+      }
+    },
+    {
+      "sha": "407478719a23e8afad649589db23f1d8371673ef",
+      "parents": [
+        "6f346dc3614591526867b34a9677df6e0c883192"
+      ],
+      "date": "2026-12-04",
+      "subject": "docs(product): guide users through pairing, tools and clean setup",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Verify setup, package documentation and user guidance across the redesigned flows.",
+        "Codex-Capabilities": "exec, image-input"
+      }
+    },
+    {
+      "sha": "1af7e47db7f7f3fa1d66caa2949287f65ea7029d",
+      "parents": [
+        "407478719a23e8afad649589db23f1d8371673ef"
+      ],
+      "date": "2026-12-04",
+      "subject": "docs(ship): capture live pairing and sample slide control",
+      "trailers": {
+        "Codex-Stage": "Ship",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Verify the live custom domain with separate browser contexts and redact pairing details.",
+        "Codex-Capabilities": "exec, image-input"
+      }
+    },
+    {
+      "sha": "f2e8b5b40912ac11c7bdb3034d918efcf038467c",
+      "parents": [
+        "1af7e47db7f7f3fa1d66caa2949287f65ea7029d"
+      ],
+      "date": "2026-12-04",
+      "subject": "docs(review): audit task records and submission evidence",
+      "trailers": {
+        "Codex-Stage": "Review",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Match public evidence against all roadmap tasks and check reachable Git content.",
+        "Codex-Capabilities": "exec, github-actions"
+      }
+    },
+    {
+      "sha": "bcb95562ba9fdb409663c6d190121814c38d988a",
+      "parents": [
+        "f2e8b5b40912ac11c7bdb3034d918efcf038467c"
+      ],
+      "date": "2026-12-04",
+      "subject": "docs(evidence): publish the eight-stage ledger and submission links",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Validate generated attribution and local documentation links.",
+        "Codex-Capabilities": "exec, github-actions"
+      }
+    },
+    {
+      "sha": "0ba1ae3fc82a3950151f98b61c4e4fd4146f6633",
+      "parents": [
+        "407478719a23e8afad649589db23f1d8371673ef"
+      ],
+      "date": "2026-12-04",
+      "subject": "test(theme): wait for the exact restored background after reload",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Reproduce the hosted transition race and verify the unchanged colour assertion three times.",
+        "Codex-Capabilities": "skill:bug-fix, exec, github-actions"
+      }
+    },
+    {
+      "sha": "b1f1d0afe629866dce7e9712c46077a8aae39976",
+      "parents": [
+        "bcb95562ba9fdb409663c6d190121814c38d988a",
+        "0ba1ae3fc82a3950151f98b61c4e4fd4146f6633"
+      ],
+      "date": "2026-12-04",
+      "subject": "test(theme): include the verified T30 browser check",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Keep submission verification aligned with the documentation branch."
+      }
+    },
+    {
+      "sha": "94a07b2174ce77e7492f71ace2b244b44b74d7c6",
+      "parents": [
+        "b1f1d0afe629866dce7e9712c46077a8aae39976"
+      ],
+      "date": "2026-12-04",
+      "subject": "docs(evidence): record the visible Codex setting and link the correction",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Ground model and effort attribution in the visible PhoneBridge thread.",
+        "Codex-Capabilities": "exec, image-input, skill:computer-use, github-actions"
+      }
+    },
+    {
+      "sha": "d9ec8dd9a2518567165a40a41b48aa933474eeb1",
+      "parents": [
+        "1941c2ba76cdf253b71030853d1ed8bfcc1df3f3"
+      ],
+      "date": "2026-12-02",
+      "subject": "bench(nightly): record SmartDoc measurement for 2026-12-02",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "none",
+        "Codex-Model": "none",
+        "Codex-Effort": "low",
+        "Codex-Why": "Scheduled Actions recorded the detector output.",
+        "Codex-Capabilities": "github-actions"
+      }
+    },
+    {
+      "sha": "51a13292f9dcabfa60bac9535570a739c26686f8",
+      "parents": [
+        "d9ec8dd9a2518567165a40a41b48aa933474eeb1"
+      ],
+      "date": "2026-12-04",
+      "subject": "T26R: Refresh paired tools and stabilize document capture (#23)",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Validate the paired tools, document tracking and browser regressions before integration.",
+        "Codex-Capabilities": "exec, github-actions, image-input"
+      }
+    },
+    {
+      "sha": "1f2a6fa219851e71990a8d7882f12ffae206341d",
+      "parents": [
+        "51a13292f9dcabfa60bac9535570a739c26686f8"
+      ],
+      "date": "2026-12-04",
+      "subject": "T30: Document the live tools and clean developer setup (#24)",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Verify clean setup, the user guides and browser flows against the redesigned tools.",
+        "Codex-Capabilities": "exec, github-actions, image-input"
+      }
+    },
+    {
+      "sha": "06468983784880bc399d85470ed84ba43fabcaf2",
+      "parents": [
+        "94a07b2174ce77e7492f71ace2b244b44b74d7c6",
+        "1f2a6fa219851e71990a8d7882f12ffae206341d"
+      ],
+      "date": "2026-12-04",
+      "subject": "docs(evidence): incorporate the merged documentation and verified presenter checks",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Tie the submission snapshot to the tested T30 revision."
+      }
     }
   ],
   "stages": [
@@ -423,7 +663,8 @@
         "fc2c1549cce9718d779d733753cfb11be843bc06",
         "f4bd5997c11fa72a520ae8345fd8b0dcb7c6f47c",
         "f3748542e5c07046acf19555b6b0dc5a528412d8",
-        "7842aae4c323096a55807fea3403c65bd5de31bb"
+        "7842aae4c323096a55807fea3403c65bd5de31bb",
+        "51a13292f9dcabfa60bac9535570a739c26686f8"
       ]
     },
     {
@@ -435,7 +676,12 @@
       ],
       "shas": [
         "d986e527c809e2133f7ff65665af47c3fc394e01",
-        "9e1d5d428a001fc443edd9baa916829287cb4890"
+        "9e1d5d428a001fc443edd9baa916829287cb4890",
+        "b54f87075ca85842021203dca48c0d077d1e35ae",
+        "df55c897d68e6fb68ede8856ba5f5d5f563c2d82",
+        "0ba1ae3fc82a3950151f98b61c4e4fd4146f6633",
+        "b1f1d0afe629866dce7e9712c46077a8aae39976",
+        "d9ec8dd9a2518567165a40a41b48aa933474eeb1"
       ]
     },
     {
@@ -443,7 +689,9 @@
       "paths": [
         "docs/design/threat-model.md"
       ],
-      "shas": []
+      "shas": [
+        "f2e8b5b40912ac11c7bdb3034d918efcf038467c"
+      ]
     },
     {
       "name": "Document",
@@ -451,14 +699,23 @@
         "README.md",
         "docs/evidence/sessions"
       ],
-      "shas": []
+      "shas": [
+        "8f20c15593cae5a94bb2f1ce6c378dacdc7e7c7e",
+        "407478719a23e8afad649589db23f1d8371673ef",
+        "bcb95562ba9fdb409663c6d190121814c38d988a",
+        "94a07b2174ce77e7492f71ace2b244b44b74d7c6",
+        "1f2a6fa219851e71990a8d7882f12ffae206341d",
+        "06468983784880bc399d85470ed84ba43fabcaf2"
+      ]
     },
     {
       "name": "Ship",
       "paths": [
         "docs/ship"
       ],
-      "shas": []
+      "shas": [
+        "1af7e47db7f7f3fa1d66caa2949287f65ea7029d"
+      ]
     },
     {
       "name": "Automate",
@@ -470,10 +727,11 @@
       "shas": [
         "22349e35074a73dbfaaf6516c70319440cb22173",
         "ee4e46236134db0b497c5d4b5b8427c5c473145c",
-        "4e11c0ea6ebdab3ed6bcecb3ef1ae5ac9128bb6a"
+        "4e11c0ea6ebdab3ed6bcecb3ef1ae5ac9128bb6a",
+        "6f346dc3614591526867b34a9677df6e0c883192"
       ]
     }
   ],
   "verifiedReviews": [],
-  "reviewsCheckedAt": "2026-12-01"
+  "reviewsCheckedAt": "2026-12-03"
 }
