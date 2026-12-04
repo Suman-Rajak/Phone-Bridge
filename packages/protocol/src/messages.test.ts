@@ -8,7 +8,7 @@ import {
 import type { Device, Message, MessageChannel } from "./messages.ts";
 
 const id = "00112233-4455-4677-8899-aabbccddeeff";
-const base = { v: 2, id, t: 30.25 };
+const base = { v: 1, id, t: 30.25 };
 type Case = {
   from: Device;
   valid: Record<string, unknown>;
@@ -219,9 +219,9 @@ test("validates the optional replacement ID on scan metadata", () => {
   ).toEqual({ ok: false, code: "invalid_message" });
 });
 
-test("returns a v2 error payload for an unsupported version without creating an error loop", () => {
+test("returns a v1 error payload for an unsupported version without creating an error loop", () => {
   const context = { from: phone, channel: "control" } as const;
-  const result = validateMessage({ ...base, v: 1, type: "hello" }, context);
+  const result = validateMessage({ ...base, v: 2, type: "hello" }, context);
   expect(result).toMatchObject({
     ok: false,
     code: "version_mismatch",
@@ -232,7 +232,7 @@ test("returns a v2 error payload for an unsupported version without creating an 
   expect(
     messageSchemas.error.safeParse({ ...base, ...result.reply }).success,
   ).toBe(true);
-  expect(validateMessage({ ...base, v: 1, type: "error" }, context)).toEqual({
+  expect(validateMessage({ ...base, v: 2, type: "error" }, context)).toEqual({
     ok: false,
     code: "version_mismatch",
     reply: null,

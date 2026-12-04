@@ -1,4 +1,4 @@
-# PhoneBridge protocol v2
+# PhoneBridge protocol v1
 
 The peers exchange JSON over `control` and `rt`, and binary frames over `bulk`. The signaling WebSocket is separate and carries room membership plus SDP and ICE negotiation. PhoneBridge validates data channel traffic in `@phonebridge/protocol`. [Architecture](architecture.md) · [Zod schema reference](https://zod.dev/api)
 
@@ -25,11 +25,11 @@ Signaling uses strict JSON objects without the data channel envelope. The Worker
 
 ## Data channel JSON envelope
 
-T32 moves the JSON envelope to v2 because the camera messages and the camera option in `mode.set` were removed. A v1 peer gets a version mismatch. Reload both browsers and pair again. The signaling and binary framing formats stay the same.
+T32 retains v1. Older peers reject the new `scan.show` type as unknown, and current peers reject retired camera messages and the former camera mode. Shared messages keep their meaning. Reload both tabs to get hands-free display on both devices.
 
-Each message is a flat object with `v: 2`, `id` as a UUID, `t` as the sender timestamp in milliseconds, and a `type` discriminator. Payload fields sit beside the envelope fields. Unknown fields and unknown types are invalid. Timestamps are finite and nonnegative. A receiver supplies the actual channel and known peer role when validating a frame.
+Each message is a flat object with `v: 1`, `id` as a UUID, `t` as the sender timestamp in milliseconds, and a `type` discriminator. Payload fields sit beside the envelope fields. Unknown fields and unknown types are invalid. Timestamps are finite and nonnegative. A receiver supplies the actual channel and known peer role when validating a frame.
 
-For an unsupported integer version, the receiver sends the returned `error` payload once over `control` with its own v2 envelope and ends the incompatible session. It drops incompatible error frames without replying. A malformed message or a message on the wrong channel or from the wrong role is rejected without inspecting its contents in the application. Bump the version and update this document for a breaking wire change.
+For an unsupported integer version, the receiver sends the returned `error` payload once over `control` with its own v1 envelope and ends the incompatible session. It drops incompatible error frames without replying. A malformed message or a message on the wrong channel or from the wrong role is rejected without inspecting its contents in the application. Bump the version and update this document for a breaking wire change.
 
 | Type                       | Sender | Payload                                                                                                                                                                                                                                                                               |
 | -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

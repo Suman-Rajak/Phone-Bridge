@@ -6,7 +6,7 @@ import { ScanBuffer } from "./scan-transfer";
 test("accepts only the announced scan’s complete, correctly sized ordered frames", () => {
   const scanId = "73414609-4799-4e4e-85a3-dca7650a4d70";
   const metadata: Extract<TransferMessage, { type: "scan.meta" }> = {
-    v: 2,
+    v: 1,
     id: scanId,
     t: 20,
     type: "scan.meta",

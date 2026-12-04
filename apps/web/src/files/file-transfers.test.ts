@@ -10,7 +10,7 @@ const other = "238f8f1e-681e-4475-b846-8216b68f31af";
 
 function offer(transferId: string, size: number): TransferMessage {
   return {
-    v: 2,
+    v: 1,
     id,
     t: 3,
     type: "file.offer",
