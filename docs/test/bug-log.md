@@ -137,3 +137,7 @@ The [hosted gate](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/47178
 ## T30 · Presenter test moved the simulated phone before calibration
 
 The [hosted presenter test](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/47190236197) saw the laser stay at the centre after moving the phone. The control message can centre the dot before the first orientation sample establishes the origin. Codex made the test wait for the first real-time sample before changing the simulated aim. All three consecutive Edge runs passed with the original accuracy and send-rate assertions. [PR #24](https://github.com/Suman-Rajak/Phone-Bridge/pull/24)
+
+## T33 · Connection menu closed during the slide demo
+
+In Edge, the demo reached **Pair a new phone** and lost the button during the click. Close and reopen the connection menu within six seconds of pairing, then wait for the initial notice to expire. The original timer closed the manually opened panel. The focused `pairing-moment` test observed `aria-expanded="false"` at that point. Codex cancels the notice timer when the user changes the menu state.

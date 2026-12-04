@@ -11,7 +11,14 @@ import {
   Sparkles,
   Unlink,
 } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
 import type {
   PairingFailure,
@@ -270,6 +277,7 @@ export function LaptopShell() {
   const deck = phoneDeck ?? localDeck;
   const [tool, setTool] = useState<Tool>("scan");
   const [deviceOpen, setDeviceOpen] = useState(true);
+  const noticeTimer = useRef<number | undefined>(undefined);
   const [demoOpen, setDemoOpen] = useState(false);
   const [demoHidden, setDemoHidden] = useState(readDemoHidden);
   const switchTool = useCallback(
@@ -284,8 +292,8 @@ export function LaptopShell() {
   useEffect(() => {
     setDeviceOpen(true);
     if (!connected) return;
-    const timer = setTimeout(() => setDeviceOpen(false), 6000);
-    return () => clearTimeout(timer);
+    noticeTimer.current = window.setTimeout(() => setDeviceOpen(false), 6000);
+    return () => window.clearTimeout(noticeTimer.current);
   }, [connected]);
   useEffect(() => {
     if (peerMode) switchTool(toolForPhoneMode[peerMode]);
@@ -381,7 +389,11 @@ export function LaptopShell() {
               className="device-menu"
               title="Connection"
               open={deviceOpen}
-              onOpenChange={setDeviceOpen}
+              onOpenChange={(open) => {
+                // The initial notice must never close a manually reopened menu.
+                window.clearTimeout(noticeTimer.current);
+                setDeviceOpen(open);
+              }}
               trigger={
                 <>
                   <Smartphone aria-hidden="true" />
