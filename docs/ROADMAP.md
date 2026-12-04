@@ -6,11 +6,13 @@
 
 ## Part 1 — What we are building
 
-PhoneBridge turns any phone into a laptop's **scanner, live document camera, presentation clicker with laser pointer, drawing tablet, and clipboard/file bridge** after one QR scan, with **no app installed** on either device. It is a browser-only web app: the laptop opens the site, the phone scans the QR with its normal camera, and the two connect directly over WebRTC. A tiny signaling Worker introduces them and stores nothing.
+PhoneBridge turns any phone into a laptop's **scanner that can show each page full-screen, presentation clicker with laser pointer, drawing tablet, and clipboard/file bridge** after one QR scan, with **no app installed** on either device. It is a browser-only web app: the laptop opens the site, the phone scans the QR with its normal camera, and the two connect directly over WebRTC. A tiny signaling Worker introduces them and stores nothing.
 
 **Why:** Mac + iPhone users get Continuity (scan into Mac, sketch from iPhone, universal clipboard). Windows + Android users get nothing built in and must install apps on both devices.
 
-**Judge flow (must work in under 60 seconds):** open the live URL on a laptop → scan the QR with a phone → pages scanned on the phone appear flattened on the laptop → switch to Document Camera (live, flattened) → switch to Clicker (tilt for laser over sample slides).
+**Judge flow (must work in under 60 seconds):** open the live URL on a laptop → scan the QR with a phone → pages scanned on the phone appear flattened on the laptop → turn on **Show on screen** and lay down a new page: it fills the laptop screen, flat and sharp → switch to Clicker (tilt for laser over sample slides, or open a PDF from the phone).
+
+**Changed on 2026-12-04 (maintainer decision):** the live document camera is folded into Scanner as **Show on screen** (T32). Real-device runs showed that flattening compressed phone video in real time was blurry and its page corners wobbled when hand-held; full-resolution scans are sharp and steady. Feature work reopened after the freeze in Phase 4b.
 
 **Quality bar:** users see only a polished, consumer-grade website, never the plumbing. It should feel like a finished product (think a clean, modern app), with technical details (connection type, diagnostics, error codes) hidden behind small status indicators and an "Advanced" drawer. Rules are in 2.9; the design system is built in T01D.
 
@@ -18,9 +20,9 @@ PhoneBridge turns any phone into a laptop's **scanner, live document camera, pre
 
 | Tier | Features |
 | --- | --- |
-| Must | QR pairing + WebRTC; Scanner (detect, auto-capture, rectify, enhance); multi-page PDF with exact size target; file drop both ways; text clipboard both ways; live Document Camera with real-time flattening; connection doctor |
-| Should | Presenter (PDF slides, phone clicker, gyroscope laser); TURN relay for cross-network pairing; image clipboard |
-| Stretch | Drawing tablet; curved-page dewarping; OCR text layer |
+| Must | QR pairing + WebRTC; Scanner (detect, auto-capture, rectify, enhance); multi-page PDF with exact size target; file drop both ways; text clipboard both ways; Show on screen (each captured page shown full-screen on the laptop; replaced the live Document Camera in T32); connection doctor |
+| Should | Presenter (PDF slides opened on the laptop or sent from the phone, phone clicker with speaker view, gyroscope laser); TURN relay for cross-network pairing; image clipboard |
+| Stretch | Drawing tablet; signing a page from the phone; rejoining without a new QR; OCR text layer; corner refinement; Hindi interface; curved-page dewarping (not planned) |
 
 **Non-goals (never build):** native apps, extensions or desktop helpers; controlling other desktop apps (presenter works only inside the PhoneBridge tab); virtual webcam drivers; accounts, login, cloud storage or analytics; any AI/LLM feature; Bluetooth, USB or phone screen mirroring.
 
@@ -31,7 +33,8 @@ PhoneBridge turns any phone into a laptop's **scanner, live document camera, pre
 | Corner detection, SmartDoc subset | mean IoU ≥ 0.90 |
 | Scan arrival, same Wi-Fi | ≤ 3 s capture → laptop |
 | File transfer, same Wi-Fi | ≥ 5 MB/s |
-| Doc-cam render rate | ≥ 24 fps on a real laptop |
+| Show on screen, same Wi-Fi | ≤ 3 s new page in view → shown on the laptop |
+| Slides from the phone, same Wi-Fi | ≤ 5 s from picking a 10 MB PDF → first slide |
 | Laser jitter at rest | ≤ 2 px RMS |
 | Pointer latency, same Wi-Fi | p95 ≤ 60 ms |
 | PDF size target | ≤ target and ≥ 90% of it |
@@ -130,7 +133,7 @@ Codex-Escalated-From: medium
 
 ### 2.8 Fixed stack and allowed dependencies
 
-TypeScript strict · pnpm workspaces · Vite + React (no router library: `App.tsx` switches on `location.pathname`: `/` = laptop, `/p/:token` = phone, `/diagnostics`, `/built-with-codex`) · Tailwind CSS v4 via `@tailwindcss/vite` (no config file) · zod · Cloudflare Worker + Durable Object for signaling (Wrangler) · Cloudflare Pages hosting · native WebRTC (no wrapper) · OpenCV.js in a Web Worker · WebGL2 for live warp · `pdf-lib`, `pdfjs-dist` · `qrcode` · Vitest · Playwright.
+TypeScript strict · pnpm workspaces · Vite + React (no router library: `App.tsx` switches on `location.pathname`: `/` = laptop, `/p/:token` = phone, `/diagnostics`, `/built-with-codex`) · Tailwind CSS v4 via `@tailwindcss/vite` (no config file) · zod · Cloudflare Worker + Durable Object for signaling (Wrangler) · Cloudflare Pages hosting · native WebRTC (no wrapper) · OpenCV.js in a Web Worker · Scanner page display from rectified JPEGs · `pdf-lib`, `pdfjs-dist` · `qrcode` · Vitest · Playwright.
 
 Allowed dependencies: `react`, `react-dom`, `vite`, `@vitejs/plugin-react`, `typescript`, `tailwindcss`, `@tailwindcss/vite`, `zod`, `qrcode`, `pdf-lib`, `pdfjs-dist`, OpenCV.js (per ADR-0002), `vitest`, `@playwright/test`, `wrangler`, `eslint`, `prettier`, `lucide-react` (icons), `@axe-core/playwright` (accessibility tests), official type packages. Stretch only, with an ADR: `tesseract.js`, `ml-levenberg-marquardt`. Anything else: ask.
 
@@ -312,18 +315,18 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 ### Phase 3 — Document camera, presenter, TURN (week 3)
 
 #### T16 · Doc-cam stream and WebGL2 warp
-- Stage: Build · Effort: xhigh · Depends: T06, T03 · Status: done (PR #16)
+- Stage: Build · Effort: xhigh · Depends: T06, T03 · Status: done (PR #16); superseded by T32, which removes it
 - Build: phone sends the rear camera as a video track (ideal 1920×1080, 30 fps) with torch toggle; laptop uploads each frame to a WebGL2 texture; fragment shader maps each output pixel through the inverse homography to the source (bilinear) with optional contrast/brightness; homography maths in TypeScript, unit-tested against OpenCV.
 - Done when: fake-camera E2E renders a rectified output; homography tests pass.
 - Verify: `pnpm test && pnpm test:e2e -- doccam`
 
 #### T17 · Doc-cam tracking, lock, pop-out
-- Stage: Build · Effort: high · Depends: T16 · Status: done (PR #17)
+- Stage: Build · Effort: high · Depends: T16 · Status: done (PR #17); superseded by T32, which keeps only the pop-out
 - Build: **Before/after view:** a toggle that shows the raw camera feed (with the detected page outline drawn on it) side by side with the flattened output, plus a draggable split slider; this is the default view for the first 10 seconds of every doc-cam session so judges see the transformation, then it switches to the clean output (user can toggle back). Every 200 ms copy a 480 px frame to an `OffscreenCanvas` → vision worker → corners; EMA α = 0.3 (*tune*); keep last good corners on failure; "Lock page" from the phone freezes corners; "Pop out" via Document Picture-in-Picture where supported, else a normal window, so the user can share it in Meet/Zoom; fps counter.
 - Done when: fake-camera E2E corners within 2% of expected; still-page jitter < 1% of diagonal.
 
 #### T18 · Adaptive quality
-- Stage: Build · Effort: high · Depends: T16 · Status: done (PR #17)
+- Stage: Build · Effort: high · Depends: T16 · Status: done (PR #17); superseded by T32, which removes it
 - Build: phone reads `getStats()` every 2 s; if `qualityLimitationReason` is `bandwidth` or packet loss > 5%, raise `scaleResolutionDownBy` 1 → 1.5 → 2 via `RTCRtpSender.setParameters`; step back up after 10 s of good conditions.
 - Done when: with CDP network throttling in E2E, the stream continues at lower resolution and recovers.
 
@@ -340,10 +343,10 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 
 #### T21 · Real-device measurements
 - Stage: Test · Effort: low · Depends: T17, T20 · Human: H3 · Status: todo
-- Build: the human runs `bench/rt` and the doc-cam fps check; commit results with device names to `docs/test/results/`; any missed target becomes a bug-fix task.
+- Build: the human runs `bench/rt` and times Show on screen (T32) and slides sent from the phone (T33); commit results with device names to `docs/test/results/`; any missed target becomes a bug-fix task.
 
 #### T22 · TURN and cross-network pairing
-- Stage: Build · Effort: high · Depends: T06 · Human: H4 · Status: todo
+- Stage: Build · Effort: high · Depends: T06 · Human: H4 · Status: in-progress (ADR-0005, the Worker `/ice` endpoint and the client fetch are written but not yet committed; waiting on H4)
 - Build: ADR-0004 provider choice (check current free tiers, e.g. Cloudflare Realtime TURN, Metered); the Worker issues short-lived TURN credentials from Wrangler secrets; connection doctor shows `relay`.
 - Done when: unit tests for credential issuing; the human confirms phone-on-mobile-data pairs with laptop-on-Wi-Fi.
 
@@ -354,12 +357,12 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 ### Phase 4 — Stretch, freeze, automation (week 4)
 
 #### T24 · Drawing tablet (Stretch)
-- Stage: Build · Effort: high · Depends: T19 · Only if all Must and Should tasks are done · Status: skipped (feature freeze after T26)
+- Stage: Build · Effort: high · Depends: T19 · Only if all Must and Should tasks are done · Status: reopened as T35 (2026-12-04)
 - Build: laptop sends `surface.info`; phone full-screen canvas at that aspect; Pointer Events with `getCoalescedEvents()`, batches every 16 ms into `ink.points`; laptop renders Catmull-Rom → cubic Bézier, width = baseWidth × clamp(1.4 − speed ÷ 2.0, 0.5, 1.4) (speed in normalized units/s, *tune*), × pressure for pen; colours, undo, clear; over the current slide or a blank whiteboard.
 - Done when: golden stroke images from recorded points; undo restores the previous image exactly.
 
 #### T25 · Dewarping or OCR (Stretch, ask the human which)
-- Stage: Build · Effort: xhigh · Depends: T10 · Only if T24 is done or skipped and before T26 · Status: skipped (feature freeze after T26)
+- Stage: Build · Effort: xhigh · Depends: T10 · Only if T24 is done or skipped and before T26 · Status: OCR reopened as T38 (2026-12-04); dewarping not planned
 - Dewarping: a "Book page" toggle porting the `page_dewarp` method (Matt Zucker; check its licence): detect text lines, sample points, fit a cubic-sheet page model + pose by Levenberg–Marquardt, remap. Done when MS-SSIM improves over planar rectification on a DocUNet subset.
 - OCR: Tesseract.js (English + Hindi) in a worker; draw recognised words into the PDF as fully transparent text at their boxes. Done when Ctrl+F in Chrome's PDF viewer finds a known word.
 
@@ -380,19 +383,85 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Done when: every workflow has a green run; the Evidence Pack is generated from real history.
 
 #### T27E · Automated evidence screenshots
-- Stage: Automate · Effort: medium · Depends: T27 · Status: todo
-- Build: `scripts/capture-evidence.ts` (Playwright) saving to `docs/evidence/screenshots/`: **app/** every mode (pairing + QR, doctor, scanner overlay and tray, PDF export, doc-cam, presenter with laser, clipboard/files, `/diagnostics`, `/built-with-codex`; fake camera and test sensor where needed); **github/** this repo's public pages (commit history, PR list, ≥ 3 PRs with `@codex review` comments, Actions runs, the scheduled workflow's history, README); **codex/** try to capture the Codex interface (model/effort picker, cloud tasks, skills, scheduled-task settings) if this environment can take screenshots, otherwise raise checkpoint H8; plus `docs/evidence/screenshots/README.md` indexing every image with a caption and date. Add a weekly Actions job that refreshes `app/` and `github/`.
+- Stage: Automate · Effort: medium · Depends: T27, every Phase 4b task done or skipped · Status: todo
+- Build: `scripts/capture-evidence.ts` (Playwright) saving to `docs/evidence/screenshots/`: **app/** every mode (pairing + QR, doctor, scanner overlay and tray, PDF export, Show on screen, presenter with laser, clipboard/files, `/diagnostics`, `/built-with-codex`; fake camera and test sensor where needed); **github/** this repo's public pages (commit history, PR list, ≥ 3 PRs with `@codex review` comments, Actions runs, the scheduled workflow's history, README); **codex/** try to capture the Codex interface (model/effort picker, cloud tasks, skills, scheduled-task settings) if this environment can take screenshots, otherwise raise checkpoint H8; plus `docs/evidence/screenshots/README.md` indexing every image with a caption and date. Add a weekly Actions job that refreshes `app/` and `github/`.
 - Done when: ≥ 15 screenshots across `app/` and `github/`; index complete; EVIDENCE.md links to it.
 - Verify: `pnpm evidence:screenshots`
 
 #### T27R · Public results page
-- Stage: Document · Effort: medium · Depends: T27, T21 · Status: todo
-- Build: a `/results` route linked from the landing page and README that shows the real measured numbers from `docs/test/results/` and `bench/` (generated into a JSON file at build time, never typed by hand): corner-detection IoU, scan arrival time, transfer speed, doc-cam fps, pointer jitter and latency, Lighthouse scores, test count and pass rate, each with the date measured, device used, and a link to the raw result file. Include a small "how we measured" note per metric. Show targets next to actual values honestly, including any that were missed.
+- Stage: Document · Effort: medium · Depends: T27, T21, every Phase 4b task done or skipped · Status: todo
+- Build: a `/results` route linked from the landing page and README that shows the real measured numbers from `docs/test/results/` and `bench/` (generated into a JSON file at build time, never typed by hand): corner-detection IoU, scan arrival time, transfer speed, Show on screen time, slides-from-phone time, pointer jitter and latency, Lighthouse scores, test count and pass rate, each with the date measured, device used, and a link to the raw result file. Include a small "how we measured" note per metric. Show targets next to actual values honestly, including any that were missed.
 - Done when: the page renders from generated JSON; a test fails the build if any number on the page has no source file; screenshots captured in T27E include it.
 
 #### T28 · Security review 2
 - Stage: Review · Effort: xhigh · Depends: T26 · Status: in-progress (PR #18, awaiting the maintainer's review)
 - Build: repeat T15 over all code added since; update `docs/review/security-review.md`. Do not auto-merge. Also cover the T26R changes: the paper-mask page detection, the inline theme script in `apps/web/index.html` (relevant if a Content Security Policy is added), Pair a new phone and the `mode.set` tool sync.
+
+### Phase 4b — Additions requested after the freeze
+
+The maintainer reopened feature work on 2026-12-04 after testing the live site on real devices. These tasks run after T26R and before T27E, T27R, T30 and T31, so screenshots, results and guides show the final product. IDs continue from T31. Work through them in this order; the tier rule from Part 1 still applies (T32 is Must, T33 and T34 are Should, the rest are Stretch). Every task keeps all existing gates green, respects the non-goals and records its choices in `docs/design/decisions.md`. Any new message is a zod schema in `packages/protocol`, documented in `docs/design/protocol.md`; bump the envelope `v` only when an older peer would misread a message.
+
+#### T32 · Show on screen replaces the live document camera
+- Stage: Build · Effort: high · Depends: T26R · Status: in-progress
+- Why: the live camera flattened compressed phone video in real time, so it looked soft (the encoder trades detail for frame rate, then the laptop enlarges the frame) and its corners wobbled when hand-held. The maintainer chose to merge it into Scanner, where every page is a full-resolution photo flattened by the tested scan pipeline.
+- Build:
+  - The laptop's Scanner gets a **Show on screen** switch. When it is on, each page that arrives is shown flattened and full-size with a short cross-fade, replacing the previous page; arrow keys and the page tray step back through earlier pages; **Fullscreen** and **Pop out** (the Document Picture-in-Picture window with a normal-window fallback from T17) let the user share it in Meet or Zoom.
+  - Hands-free capture ("book mode"): while Show on screen is on, the phone keeps auto-capture running. After each capture it waits until the view changes (a new page laid down or a page turned) and holds still again before the next capture, so the same page is never captured twice. The phone shows "Showing on your laptop" with a Pause button.
+  - Remove the Live tool from both devices (laptop tabs and phone tool bar), the camera video track, the WebGL2 warp, the page tracker and stabiliser, adaptive quality and the `doccam.*` messages (`mode.set` loses `"doccam"`); delete their tests and the `doccam` and `adaptive-quality` E2E specs; keep only what Scanner reuses.
+  - Write ADR-0006 (supersedes ADR-0003) and update the stack lists in AGENTS.md and 2.8 here, `docs/plan/prd.md`, `docs/design/architecture.md`, `docs/design/protocol.md`, `docs/design/ui.md`, the README, `docs/user-guide.md`, `docs/troubleshooting.md`, the landing page copy and the 60-second demo checklist.
+- Done when: fake-camera E2E with Show on screen on: a page captured on the phone appears flattened and full-size on the laptop within the 3 s target; a different page replaces it; holding the same page still for 10 s adds no duplicate; the Live tool is gone from both devices; no WebGL2 rendering or camera video-track code remains; axe finds no serious or critical violations in either theme; the SmartDoc gate is unchanged.
+- Verify: `pnpm test && pnpm test:e2e -- show-on-screen scan-capture tray landing && pnpm bench:vision --check`
+
+#### T33 · Present slides sent from the phone
+- Stage: Build · Effort: medium · Depends: T19, T13 · Status: todo
+- Why: speakers often carry their slides on the phone; the maintainer asked for it.
+- Build: the phone's Present screen gets **Open slides from this phone** (`<input type="file" accept="application/pdf">`). The file goes over the bulk channel with the T13 transfer and backpressure as `file.offer` with a new `kind: "deck"`. Checks on the phone before sending and on the laptop on receipt: size ≤ 50 MB (*tune*), the `%PDF-` signature in the first bytes, and the SHA-256 match; the file name is sanitised and shown only as text. The laptop switches to Present, shows "Receiving slides… n%", opens the deck on slide 1, and the phone becomes the clicker as soon as it loads. Opening a PDF on the laptop and the sample slides keep working. Nothing is kept after the session.
+- Done when: E2E: the phone picks the sample deck → the laptop shows slide 1 → Next on the phone advances; a non-PDF and an oversized file are refused on the phone with one plain sentence; unit tests for the new `kind` and the signature check; real-device timing is recorded in T21.
+- Verify: `pnpm test -- protocol && pnpm test:e2e -- presenter`
+
+#### T34 · Speaker view on the phone clicker
+- Stage: Build · Effort: medium · Depends: T33 · Status: todo
+- Build: the phone clicker shows the current and next slide as small images, the slide number ("4 / 12") and an elapsed timer that starts at the first slide change, with an optional countdown (5, 10, 15 or 20 minutes). A short vibration on each slide change and at 5 minutes and 1 minute left, using `navigator.vibrate` only where it exists (iOS Safari has none, so the timer turns amber, then red, instead). The screen stays on while presenting through the Screen Wake Lock API where supported. The laptop renders thumbnails (JPEG ≤ 40 KB, *tune*) without any main-thread task over 50 ms and sends them on the bulk channel; a new `slide.state {page, count}` message (laptop → phone) keeps both sides in step, including keyboard navigation on the laptop.
+- Done when: E2E: after Next the phone shows "2 / 3" and the next slide's image; laptop arrow keys update the phone; timer and countdown unit tests with a fake clock; vibration only when supported (stubbed in tests); the wake lock is released when leaving Present.
+- Verify: `pnpm test && pnpm test:e2e -- presenter`
+
+#### T35 · Drawing tablet: ink on slides and a whiteboard (reopens T24)
+- Stage: Build · Effort: high · Depends: T34 · Status: todo
+- Why: the pitch promises a drawing tablet, and the protocol already defines `surface.info` and the `ink.*` messages.
+- Build: T24's spec with these details: a **Draw** tool on the phone (the fourth tool once Live is gone) and a **Whiteboard** view in the laptop's Present tool; the phone canvas matches the laptop surface aspect from `surface.info`; ink draws over the current slide while presenting (kept per slide until cleared) or on a blank whiteboard; four colours, two widths, Undo and Clear on the phone; **Save as image** (PNG) for the whiteboard.
+- Done when: T24's criteria (golden stroke images from recorded points; undo restores the previous image exactly) plus E2E: a stroke drawn with synthetic pointer events on the phone appears on the laptop slide and survives a slide change; axe finds no serious or critical violations.
+- Verify: `pnpm test -- ink && pnpm test:e2e -- ink`
+
+#### T36 · Sign a page from the phone
+- Stage: Build · Effort: medium · Depends: T35, T11 · Status: todo
+- Build: **Sign** on a page in the scan tray and on any page of a PDF opened with **Sign a PDF** on the laptop. The phone shows a signature pad (reusing T35's ink); the signature arrives as strokes and is drawn on a transparent layer; the user drags and resizes it on the page, then exports with `pdf-lib` (vector paths, or a transparent PNG if paths prove impractical; record which). The signature stays in memory for the session only and can be placed again on other pages. The interface says plainly that this is a drawn signature, not a certified digital signature.
+- Done when: E2E: a signature drawn on the phone is placed on a scanned page, and the exported PDF contains it at the chosen position (checked by parsing the PDF); unit tests for the placement maths; nothing is written to storage.
+- Verify: `pnpm test -- pdf && pnpm test:e2e -- sign`
+
+#### T37 · Rejoin after a refresh without a new QR
+- Stage: Build · Effort: xhigh · Depends: T06, T28 · Status: todo
+- Why: today a laptop refresh or a short network drop means scanning a new QR code.
+- Build: first write the design into `docs/design/threat-model.md` and stop for the maintainer's approval, because it changes pairing security and AGENTS.md rule 6 (rooms deleted on close). Intended design: the laptop generates its `RTCCertificate` once per pairing and keeps it in IndexedDB (feature-detect that the browser can store it; otherwise keep today's behaviour), so its DTLS fingerprint survives a reload and the phone's pinned `#fp=` still matches; the Worker keeps a room for a short grace period after one side drops (≤ 60 s, *tune*, never past the 10-minute limit) so both devices can rejoin it; the verification code is shown again after a rejoin; the stored certificate is deleted after 10 minutes, on **Pair a new phone**, or when the session ends normally.
+- Done when: E2E: reloading the laptop reconnects the phone within 10 s without a new QR and shows the same code; after 10 minutes or Pair a new phone the old link shows the expired screen; a peer with a different fingerprint is still refused; the threat model and `docs/review/security-review.md` cover the change.
+- Verify: `pnpm test -- rtc signal && pnpm test:e2e -- pairing`
+
+#### T38 · Searchable text in scanned PDFs (OCR; reopens T25's OCR option)
+- Stage: Build · Effort: high · Depends: T11 · Status: todo
+- Build: ADR-0007 adds `tesseract.js` (already allowed as Stretch after an ADR): licence, bundle and language-data size, and why it fits the non-goals (a classic on-device text recogniser; no cloud service, no generated content). Hindi needs a Unicode font embedded in the PDF, which in `pdf-lib` requires `@pdf-lib/fontkit`, a further dependency for the same ADR; if that is not approved, ship English only. A **Searchable text** option in Save as PDF runs recognition in a worker with progress and Cancel; recognised words are drawn into the PDF as invisible text at their boxes, so Ctrl+F and copy work. The worker, core and language files are served from the PhoneBridge site (never a third-party CDN) and downloaded only when the option is first used. The size target still holds.
+- Done when: Chrome's PDF viewer finds a known word on the printable sample page with Ctrl+F; unit tests place word boxes correctly; recognition time per page is recorded in `docs/test/results/`; with the option off, export behaves exactly as before.
+- Verify: `pnpm test -- pdf && pnpm test:e2e -- pdf-export`
+
+#### T39 · Corner refinement toward the 0.90 detection target
+- Stage: Build · Effort: high · Depends: T12 · Status: todo
+- Build: refine each detected quad in the vision worker: for each side, collect edge points in a narrow band along it, fit a line robustly, and intersect neighbouring lines for sub-pixel corners; keep the refined quad only when its edge support beats the original. Tune on the SmartDoc sample with `pnpm bench:vision` and record the parameters in `docs/design/decisions.md`.
+- Done when: mean IoU rises above 0.789064 without making preview detection measurably slower; if 0.90 is still out of reach after 3 serious attempts, report the best result with options (see Ask). The new baseline lands in a separate PR titled `bench: update baseline` with a written justification (golden rule 10).
+- Verify: `pnpm test -- vision && pnpm bench:vision --check`
+
+#### T40 · Hindi interface
+- Stage: Build · Effort: medium · Depends: T32–T39 done or skipped, so the text is final · Human: H9 · Status: todo
+- Build: move every visible string into a typed message catalogue in `apps/web/src/i18n/` (no library); English and Hindi; the language follows `navigator.language` and can be switched from the header, remembered per device like the theme; `<html lang>` updates; Devanagari falls back to system fonts (Nirmala UI on Windows, Noto Sans Devanagari on Android); check both viewports for longer strings. Protocol error codes stay in English; only what people read is translated.
+- Done when: a unit test fails if any key is missing in either language; E2E switches to Hindi and sees the Hindi heading with `lang="hi"`; axe finds no serious or critical violations in Hindi; the H9 review is applied.
+- Verify: `pnpm test && pnpm test:e2e -- landing`
 
 ### Phase 5 — Ship and document
 
@@ -426,3 +495,4 @@ When a task needs one that is not done: set the task `blocked (H#)`, write exact
 | H6 | Enable the Codex GitHub integration (code review) on the repo | `@codex review` from T15 on |
 | H7 | Record the 3-minute demo video | T31 |
 | H8 | Screenshots of the Codex interface, only if Codex cannot capture them | T31 |
+| H9 | Review the Hindi interface text (a native speaker) | T40 |

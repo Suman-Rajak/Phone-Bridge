@@ -199,3 +199,16 @@ See the [UI specification](ui.md), [Tailwind theme variables](https://tailwindcs
 - A sun/moon switch in every header flips between light and dark. The choice is stored in `localStorage` (`phonebridge.theme`) and applied by a tiny inline script before the first paint, so there is no flash; without a choice the device setting applies and is followed live. The dark media query is guarded with `:root:not([data-theme="light"])` so a light choice wins on a dark device.
 - At the maintainer's request the breathing glow and orbiting ring behind the home QR card were removed; the card keeps its soft shadow glow.
 - On phones narrower than 26rem the header shows only the logo mark (the name stays for screen readers) so the switch and status fit.
+
+## Live camera folded into Scanner; features reopened after the freeze (2026-12-04)
+
+- The maintainer chose to replace the live document camera with **Show on screen** in Scanner (T32), instead of tuning live flattening or adding a sharp-freeze mode. Device runs showed live flattening was soft (the video encoder favours frame rate over detail, and the laptop then enlarges the frame) and its corners wobbled when hand-held; full-resolution scans are sharp, and holding still between pages removes the wobble.
+- Feature work reopened after the T26 freeze as Phase 4b of the roadmap (T32–T40): Show on screen, slides sent from the phone, a speaker view on the clicker, the drawing tablet, signing, rejoining without a new QR, OCR, corner refinement and a Hindi interface. T24 and T25's OCR option are reopened as T35 and T38; dewarping stays out of scope. T27E and T27R now wait for Phase 4b so screenshots and results show the final product.
+- A Web Share Target was considered and left out, because it works only after installing the site as an app, against the no-install pitch.
+
+## T32 · Show on screen
+
+- Use the selected scan and tray for navigation. Keep the previous image during processing and fade in the decoded replacement over 200 ms unless the viewer prefers reduced motion.
+- The worker samples a 16 × 16 grid inside the detected quadrilateral. Ignore global exposure shifts. A change of more than 20 luminance levels in at least 4% of cells distinguishes a new page. Require the existing 500 ms stability hold again. Losing the outline alone cannot rearm capture in this mode.
+- Keep the phone shutter available for similar sheets. Pausing suspends auto-capture. Leaving the laptop Scanner suspends book mode, and returning restores it.
+- The laptop sends a validated boolean on the ordered control channel. Keep v1 under the Phase 4b rule. An older peer discards the unknown `scan.show` type and every shared message keeps its existing meaning.

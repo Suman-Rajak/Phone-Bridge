@@ -147,3 +147,13 @@ Codex wrote the product walkthrough, mode guide, troubleshooting and contributin
 ## T31 · Submission check (2026-12-04)
 
 Codex verified public visibility and live pairing, captured the demo and both presenter screens, indexed screenshots and checked task records. Remaining checkpoints include physical results, T27E, T27R, H6, H7 and H8. [Submission checklist](../evidence/sessions/T31.md) · [PR #25](https://github.com/Suman-Rajak/Phone-Bridge/pull/25)
+
+## Roadmap update (2026-12-04)
+
+The maintainer reviewed the live site and reopened feature work as Phase 4b (T32–T40) of the [roadmap](../ROADMAP.md). The live document camera will be folded into Scanner as Show on screen (T32); T22 (TURN) is written locally and waits on H4. T32 started the new phase.
+
+## T32 · Show on screen (2026-12-04)
+
+Codex replaced the Live tool with a full-size scanner display and hands-free page changes. The worker compares page content before a new 500 ms hold. The new display control keeps the JSON v1 envelope. SmartDoc passed its unchanged gate at 0.789064 mean IoU across nine frames. [Session and screenshots](../evidence/sessions/T32.md) · [ADR 0006](../design/adr/0006-show-on-screen.md)
+
+Next is T33, opening slides from the phone, at medium effort. T22 stays local pending H4.

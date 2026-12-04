@@ -1,10 +1,10 @@
 # PhoneBridge
 
-Turn your phone into a scanner, live document camera, PDF clicker and shared clipboard for your laptop.
+Turn your phone into a scanner, page viewer, PDF clicker and shared clipboard for your laptop.
 
 **[Try it live](https://phonebridge.dpdns.org/)** · [User guide](docs/user-guide.md) · [Troubleshooting](docs/troubleshooting.md)
 
-![A tour from the pairing screen through the guided demo, sample slides and flattened camera view](docs/evidence/screenshots/demo.gif)
+![A tour from the pairing screen through the guided demo, sample slides and full-size scan](docs/evidence/screenshots/demo.gif)
 
 ## Use it in 30 seconds
 
@@ -14,17 +14,17 @@ Turn your phone into a scanner, live document camera, PDF clicker and shared cli
 
 ## Features
 
-| What you can do                                                                        | Preview                                                                            |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Scan** a page, correct its corners, reorder pages and export a PDF to a target size. | ![Scan tray and PDF size controls](docs/evidence/screenshots/t11-laptop-pdf.png)   |
-| **Live camera** straightens a page as you write. Pop the view out for a video call.    | ![Original and flattened page](docs/evidence/screenshots/app/T17-before-after.png) |
-| **Present** a PDF with a phone clicker and a motion-controlled laser pointer.          | ![Presenter on the laptop](docs/evidence/screenshots/app/T19-laptop.png)           |
-| **Clipboard** sends text and images in either direction.                               | ![Image clipboard](docs/evidence/screenshots/app/T28-clipboard-laptop.png)         |
-| **Files** transfers documents and checks each file before saving.                      | ![File transfer controls](docs/evidence/screenshots/t13-laptop-files.png)          |
+| What you can do                                                                                                                   | Preview                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Scan** a page, correct its corners, reorder pages and export a PDF to a target size.                                            | ![Scan tray and PDF size controls](docs/evidence/screenshots/t11-laptop-pdf.png) |
+| **Show on screen** displays each new scan at full size. Use the arrow keys to revisit earlier pages or pop out a page for a call. | ![Full-size scan and tray](docs/evidence/screenshots/app/T32-laptop-light.png)   |
+| **Present** a PDF with a phone clicker and a motion-controlled laser pointer.                                                     | ![Presenter on the laptop](docs/evidence/screenshots/app/T19-laptop.png)         |
+| **Clipboard** sends text and images in either direction.                                                                          | ![Image clipboard](docs/evidence/screenshots/app/T28-clipboard-laptop.png)       |
+| **Files** transfers documents and checks each file before saving.                                                                 | ![File transfer controls](docs/evidence/screenshots/t13-laptop-files.png)        |
 
 ## How it works
 
-A short-lived room introduces your browsers. Scans, video, slides and clipboard content stay on your devices. The signaling service neither receives nor stores that content.
+A short-lived room introduces your browsers. Scans, slides and clipboard content stay on your devices. The signaling service neither receives nor stores that content.
 
 ![The pairing service connects the two browsers, which exchange content directly](docs/design/architecture.svg)
 
