@@ -48,6 +48,8 @@ Historical screenshots document earlier designs. Their dates identify the last G
 | [phone evidence](app/T31-phone-evidence.png)                     | 2026-12-04          |
 | [phone home](app/T31-phone-home.png)                             | 2026-12-04          |
 | [phone present](app/T31-phone-present.png)                       | 2026-12-04          |
+| [Slides from the phone, laptop](app/T33-laptop.png)              | 2026-12-04          |
+| [Phone slide picker and clicker](app/T33-phone.png)              | 2026-12-04          |
 | [Show on screen, laptop in light mode](app/T32-laptop-light.png) | 2026-12-04          |
 | [Show on screen, laptop in dark mode](app/T32-laptop-dark.png)   | 2026-12-04          |
 | [Book capture, phone in light mode](app/T32-phone-light.png)     | 2026-12-04          |

@@ -18,7 +18,7 @@ Turn your phone into a scanner, page viewer, PDF clicker and shared clipboard fo
 | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | **Scan** a page, correct its corners, reorder pages and export a PDF to a target size.                                            | ![Scan tray and PDF size controls](docs/evidence/screenshots/t11-laptop-pdf.png) |
 | **Show on screen** displays each new scan at full size. Use the arrow keys to revisit earlier pages or pop out a page for a call. | ![Full-size scan and tray](docs/evidence/screenshots/app/T32-laptop-light.png)   |
-| **Present** a PDF with a phone clicker and a motion-controlled laser pointer.                                                     | ![Presenter on the laptop](docs/evidence/screenshots/app/T19-laptop.png)         |
+| **Present** a PDF from either device. Use the phone as a clicker and laser pointer.                                               | ![Presenter on the laptop](docs/evidence/screenshots/app/T33-laptop.png)         |
 | **Clipboard** sends text and images in either direction.                                                                          | ![Image clipboard](docs/evidence/screenshots/app/T28-clipboard-laptop.png)       |
 | **Files** transfers documents and checks each file before saving.                                                                 | ![File transfer controls](docs/evidence/screenshots/t13-laptop-files.png)        |
 

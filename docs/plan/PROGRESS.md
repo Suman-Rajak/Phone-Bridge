@@ -157,3 +157,9 @@ The maintainer reviewed the live site and reopened feature work as Phase 4b (T32
 Codex replaced the Live tool with a full-size scanner display and hands-free page changes. The worker compares page content before a new 500 ms hold. The new display control keeps the JSON v1 envelope. [PR #26](https://github.com/Suman-Rajak/Phone-Bridge/pull/26) SmartDoc passed its unchanged gate at 0.789064 mean IoU across nine frames. [Session and screenshots](../evidence/sessions/T32.md) · [ADR 0006](../design/adr/0006-show-on-screen.md)
 
 Next is T33, opening slides from the phone, at medium effort. T22 stays local pending H4.
+
+## T33 · Present slides sent from the phone (2026-12-04)
+
+Codex added a phone PDF picker, a 50 MB cap and a verified in-memory transfer to the laptop presenter. The sample opened on slide 1 and advanced from the phone. All 160 unit tests passed. [Session and screenshots](../evidence/sessions/T33.md) · [Decisions](../design/decisions.md#t33--present-slides-sent-from-the-phone)
+
+Next is T34, the phone speaker view. Physical deck timing remains in T21.
