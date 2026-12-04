@@ -1,4 +1,4 @@
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
@@ -109,6 +109,28 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
         __pbTestSensor: { yaw: number; pitch: number };
         __pbPointerSends: Record<string, number>;
       };
+      Object.defineProperty(navigator, "vibrate", {
+        value: () => {
+          document.body.dataset.pulses = String(
+            Number(document.body.dataset.pulses || 0) + 1,
+          );
+          return true;
+        },
+      });
+      let heldLocks = 0;
+      Object.defineProperty(navigator, "wakeLock", {
+        value: {
+          request: async () => {
+            document.body.dataset.lock = String(++heldLocks);
+            return Object.assign(new EventTarget(), {
+              released: false,
+              release: async () => {
+                document.body.dataset.lock = String(--heldLocks);
+              },
+            });
+          },
+        },
+      });
       target.__pbTestSensor = { yaw: 0, pitch: 0 };
       target.__pbPointerSends = {};
       const send = RTCDataChannel.prototype.send as (
@@ -148,13 +170,65 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
       .getByText(/Slide \d of 3/);
     await expect(counter).toHaveText("Slide 1 of 3", { timeout: 15000 });
     await expect.poll(() => slideColour(laptop)).toBe("red");
+    await expect(page.getByText("1 / 3")).toBeVisible();
+    await expect(page.locator("body")).toHaveAttribute("data-lock", "1");
+    await expect(page.getByRole("timer")).toHaveText("00:00");
+    await page.getByLabel("Presentation timer").selectOption("10");
+    await expect(page.getByRole("timer")).toHaveText("10:00");
+    await expect(
+      page.getByRole("img", { name: "Current slide" }),
+    ).toBeVisible();
+    const preview = page.getByRole("img", { name: "Next slide" });
+    await expect(preview).toBeVisible();
+    await laptop.evaluate(() => {
+      if (!PerformanceObserver.supportedEntryTypes.includes("longtask")) return;
+      document.body.dataset.longTasks = "0";
+      const observer = new PerformanceObserver((list) => {
+        const count = list.getEntries().filter((e) => e.duration > 50).length;
+        document.body.dataset.longTasks = String(
+          Number(document.body.dataset.longTasks) + count,
+        );
+      });
+      observer.observe({ type: "longtask" });
+    });
 
     await page.getByRole("button", { name: "Next" }).click();
     await expect(counter).toHaveText("Slide 2 of 3");
     await expect.poll(() => slideColour(laptop)).toBe("green");
+    await expect(page.getByText("2 / 3")).toBeVisible();
+    await expect(page.locator("body")).toHaveAttribute("data-pulses", "1");
+    await expect
+      .poll(() =>
+        preview.evaluate(async (node) => {
+          const img = node as HTMLImageElement;
+          await img.decode();
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d")!;
+          ctx.drawImage(img, 0, 0, 1, 1);
+          const bytes = (await (await fetch(img.src)).blob()).size;
+          return ctx.getImageData(0, 0, 1, 1).data[2] > 200 && bytes <= 40000;
+        }),
+      )
+      .toBe(true);
+    const tasks = await laptop.locator("body").getAttribute("data-long-tasks");
+    if (tasks !== null && process.env.PLAYWRIGHT_EVIDENCE_DIR) {
+      await mkdir(process.env.PLAYWRIGHT_EVIDENCE_DIR, { recursive: true });
+      await writeFile(
+        join(process.env.PLAYWRIGHT_EVIDENCE_DIR, "T34-long-tasks.txt"),
+        tasks,
+      );
+    }
+    if (tasks !== null)
+      await test.info().attach("Slide change long tasks", {
+        body: tasks,
+        contentType: "text/plain",
+      });
+    await expect(page.getByRole("timer")).not.toHaveText("10:00");
     await laptop.keyboard.press("ArrowRight");
     await expect(counter).toHaveText("Slide 3 of 3");
     await expect.poll(() => slideColour(laptop)).toBe("blue");
+    await expect(page.getByText("3 / 3")).toBeVisible();
+    await expect(page.getByText("End of deck")).toBeVisible();
     await laptop.keyboard.press("ArrowRight");
     await expect(counter).toHaveText("Slide 3 of 3");
     await laptop.keyboard.press("ArrowLeft");
@@ -255,6 +329,8 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(360);
+    await page.getByRole("button", { name: "Scan", exact: true }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-lock", "0");
   } finally {
     await phone.close();
   }
@@ -277,6 +353,10 @@ test("presenter opens a verified phone deck on slide one and clears it on discon
   });
   try {
     const phone = await context.newPage();
+    await phone.addInitScript(() => {
+      Object.defineProperty(navigator, "vibrate", { value: undefined });
+      Object.defineProperty(navigator, "wakeLock", { value: undefined });
+    });
     await phone.goto((await link.getAttribute("href"))!);
     await phone
       .getByRole("button", { name: "Present", exact: true })
@@ -322,6 +402,14 @@ test("presenter opens a verified phone deck on slide one and clears it on discon
     await expect(
       laptop.getByRole("img", { name: "Slide 2 of 5" }),
     ).toBeVisible();
+    await expect(phone.getByText("2 / 5")).toBeVisible();
+    await expect(
+      phone.getByRole("img", { name: "Current slide" }),
+    ).toBeVisible();
+    await expect(phone.getByRole("img", { name: "Next slide" })).toBeVisible();
+    await expect(
+      phone.getByText("Tap occasionally to keep your screen awake."),
+    ).toBeVisible();
     for (const [side, page] of [
       ["laptop", laptop],
       ["phone", phone],
@@ -336,7 +424,7 @@ test("presenter opens a verified phone deck on slide one and clears it on discon
       if (dir) {
         await mkdir(dir, { recursive: true });
         await page.screenshot({
-          path: join(dir, "T33-" + side + ".png"),
+          path: join(dir, "T34-" + side + ".png"),
           mask: [page.getByText(/^\d{4}$/)],
           maskColor: "#465375",
         });

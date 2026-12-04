@@ -10,6 +10,7 @@ import {
 import type { PairingSession } from "@phonebridge/rtc";
 import { approach, mapPointer } from "@phonebridge/sensors";
 import { Button, Card, ErrorState, Spinner } from "../ui/primitives";
+import { useSlidePublisher } from "./use-slide-publisher";
 import { drawLaser, trimTrail } from "./laser";
 import type { TrailPoint } from "./laser";
 import { clampPage, openDeck, renderPage } from "./pdf-deck";
@@ -52,6 +53,7 @@ export default function Presenter({
   const frameSize = useRef(frame);
   const trace = useRef<TraceSample[] | null>(null);
   const count = deck?.numPages ?? 0;
+  useSlidePublisher(session, deck, page);
   const debug = new URLSearchParams(window.location.search).has("debug");
   const canFullscreen =
     typeof document.documentElement.requestFullscreen === "function";

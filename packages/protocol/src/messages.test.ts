@@ -116,6 +116,11 @@ const samples = {
   },
   "pointer.recenter": { from: phone, valid: {}, invalid: { dx: 0 } },
   "laser.set": { from: phone, valid: { on: true }, invalid: { on: "yes" } },
+  "slide.state": {
+    from: laptop,
+    valid: { page: 2, count: 3 },
+    invalid: { page: 4 },
+  },
   "slide.next": { from: phone, valid: {}, invalid: { page: 1 } },
   "slide.prev": { from: phone, valid: {}, invalid: { page: 1 } },
   "slide.goto": { from: phone, valid: { page: 2 }, invalid: { page: 0 } },
@@ -285,4 +290,31 @@ test("only a phone offers slide decks over control", () => {
     ok: false,
     code: "wrong_channel",
   });
+});
+
+test("slide state and previews come from the laptop and use ordered control", () => {
+  const closed = { ...base, type: "slide.state", page: 0, count: 0 };
+  const preview = {
+    ...base,
+    type: "file.offer",
+    ...samples["file.offer"].valid,
+    kind: "slide-preview",
+  };
+  for (const value of [closed, preview]) {
+    expect(
+      validateMessage(value, { from: laptop, channel: "control" }).ok,
+    ).toBe(true);
+    expect(validateMessage(value, { from: phone, channel: "control" })).toEqual(
+      { ok: false, code: "wrong_sender" },
+    );
+    expect(validateMessage(value, { from: laptop, channel: "rt" }).ok).toBe(
+      false,
+    );
+  }
+  expect(
+    validateMessage(
+      { ...closed, count: 4 },
+      { from: laptop, channel: "control" },
+    ).ok,
+  ).toBe(false);
 });

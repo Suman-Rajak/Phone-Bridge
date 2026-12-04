@@ -41,6 +41,7 @@ import { Modal } from "./ui/overlay";
 import { Popover } from "./ui/popover";
 import { ThemeSwitch } from "./ui/theme-switch";
 import { withViewTransition } from "./ui/view-transition";
+import type { SpeakerState } from "./present/speaker-receiver";
 import { PresentCard } from "./present/present-card";
 import {
   DemoChecklist,
@@ -54,6 +55,7 @@ const ScanPreview = lazy(() => import("./scanner/scan-preview"));
 const ScanInbox = lazy(() => import("./scanner/scan-inbox"));
 const FilePanel = lazy(() => import("./files/file-panel"));
 const ClipboardPanel = lazy(() => import("./clipboard/clipboard-panel"));
+const SpeakerReceiver = lazy(() => import("./present/speaker-receiver"));
 const DeckReceiver = lazy(() => import("./present/deck-transfer"));
 const Presenter = lazy(() => import("./present/presenter"));
 const Clicker = lazy(() => import("./present/clicker"));
@@ -544,6 +546,7 @@ export function PhoneShell({ room }: { room: string }) {
   const [mode, setMode] = useState<(typeof modes)[number]>(modes[0]);
   const { snapshot, session } = usePairing("phone", room);
   const { failure, phase, sas } = snapshot;
+  const [speaker, setSpeaker] = useState<SpeakerState | null>(null);
   const showScanner = phase === "connected" && mode.id === "scan";
   const [retake, setRetake] = useState<RetakeRequest | null>(null);
   // The laptop follows whichever tool is open here.
@@ -617,6 +620,11 @@ export function PhoneShell({ room }: { room: string }) {
             />
           </Suspense>
         )}
+        {session && phase === "connected" && (
+          <Suspense fallback={null}>
+            <SpeakerReceiver session={session} update={setSpeaker} />
+          </Suspense>
+        )}
         {(mode.id !== "clipboard" || phase !== "connected") && (
           <Card
             data-failed={Boolean(failure)}
@@ -634,7 +642,7 @@ export function PhoneShell({ room }: { room: string }) {
               <>
                 {mode.id === "present" && session && (
                   <Suspense fallback={<Spinner label="Loading presenter" />}>
-                    <Clicker session={session} />
+                    <Clicker session={session} speaker={speaker} />
                   </Suspense>
                 )}
                 {showScanner && session && (

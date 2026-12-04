@@ -29,7 +29,7 @@ export type ReceivedFile = {
   file: Blob;
   rate: number;
 };
-export type TransferKind = "file" | "clip-image" | "deck";
+export type TransferKind = "file" | "clip-image" | "deck" | "slide-preview";
 export type TransferOptions = {
   /** Offers of other kinds belong to another FileTransfers instance. */
   kind: TransferKind;
