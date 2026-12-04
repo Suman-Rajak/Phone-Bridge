@@ -402,7 +402,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 The maintainer reopened feature work on 2026-12-04 after testing the live site on real devices. These tasks run after T26R and before T27E, T27R, T30 and T31, so screenshots, results and guides show the final product. IDs continue from T31. Work through them in this order; the tier rule from Part 1 still applies (T32 is Must, T33 and T34 are Should, the rest are Stretch). Every task keeps all existing gates green, respects the non-goals and records its choices in `docs/design/decisions.md`. Any new message is a zod schema in `packages/protocol`, documented in `docs/design/protocol.md`; bump the envelope `v` only when an older peer would misread a message.
 
 #### T32 · Show on screen replaces the live document camera
-- Stage: Build · Effort: high · Depends: T26R · Status: in-progress
+- Stage: Build · Effort: high · Depends: T26R · Status: done (PR #26)
 - Why: the live camera flattened compressed phone video in real time, so it looked soft (the encoder trades detail for frame rate, then the laptop enlarges the frame) and its corners wobbled when hand-held. The maintainer chose to merge it into Scanner, where every page is a full-resolution photo flattened by the tested scan pipeline.
 - Build:
   - The laptop's Scanner gets a **Show on screen** switch. When it is on, each page that arrives is shown flattened and full-size with a short cross-fade, replacing the previous page; arrow keys and the page tray step back through earlier pages; **Fullscreen** and **Pop out** (the Document Picture-in-Picture window with a normal-window fallback from T17) let the user share it in Meet or Zoom.
