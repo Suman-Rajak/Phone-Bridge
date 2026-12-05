@@ -10,6 +10,10 @@ The peers exchange JSON over `control` and `rt`, and binary frames over `bulk`. 
 
 ## Signaling
 
+Each browser requests `GET /ice` with its browser origin before creating a peer. Missing or disallowed origins receive 403. The Worker limits issuance by the Cloudflare connecting IP and returns 429 when throttled. It never caches responses. The response is `{ iceServers: [{ urls: string[], username?: string, credential?: string }] }`. Both ends validate Cloudflare endpoint addresses, drop port 53 and require credentials for TURN. The Worker falls back to STUN on provider or limiter failure. The client also falls back after three seconds or a failed request.
+
+The signaling socket sends a literal `ping` every 20 seconds. The edge returns a literal `pong` without forwarding it to the peer. These two transport keepalives are separate from the JSON messages below. A closed signaling socket does not interrupt already connected data channels. A lost data channel still ends the session.
+
 `POST /rooms` creates a room and returns `201` with `{ "room": "<token>" }`. The Worker encodes 16 cryptographically random bytes as 22 unpadded base64url characters. `GET /rooms/:token` upgrades an existing room connection to WebSocket. Browser origins must match the Worker’s comma-separated `ALLOWED_ORIGINS`. Local development allows the Vite loopback origins on port 5173.
 
 | Type          | Direction                     | Payload                                                                                                                                                                           |
