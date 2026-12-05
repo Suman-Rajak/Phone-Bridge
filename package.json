@@ -14,6 +14,7 @@
     "typecheck": "tsc --project tsconfig.json",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "check:turn": "node scripts/check-turn.ts",
     "data:smartdoc": "node scripts/download-smartdoc.ts",
     "bench:vision": "node bench/vision/run.ts",
     "bench:rt": "node bench/rt/run.ts",
