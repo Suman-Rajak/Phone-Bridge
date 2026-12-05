@@ -163,3 +163,9 @@ Next is T33, opening slides from the phone, at medium effort. T22 stays local pe
 Codex added a phone PDF picker, a 50 MB cap and a verified in-memory transfer to the laptop presenter. The sample opened on slide 1 and advanced from the phone. All 160 unit tests passed. [PR #27](https://github.com/Suman-Rajak/Phone-Bridge/pull/27) [Session and screenshots](../evidence/sessions/T33.md) · [Decisions](../design/decisions.md#t33--present-slides-sent-from-the-phone)
 
 Next is T34, the phone speaker view. Physical deck timing remains in T21.
+
+## T34 · Speaker view (2026-12-04)
+
+Codex synchronized the phone previews and timer with laptop navigation. The Edge fixture verified the 40,000-byte JPEG limit and recorded zero laptop tasks over 50 ms during the measured slide change. [PR #28](https://github.com/Suman-Rajak/Phone-Bridge/pull/28) · [Session and screenshots](../evidence/sessions/T34.md) · [Decisions](../design/decisions.md#t34--speaker-view-on-the-phone-clicker)
+
+The next Phase 4b task is T35 at high effort. It belongs to Stretch, so the remaining Should checks come first, including T21 device measurements and T22 cross-network pairing. On 2026-12-06 Wrangler listed both TURN secret names. [Remaining device checks](QUESTIONS.md#h3--physical-presenter-and-scanner-measurements-t21)

@@ -30,6 +30,12 @@ On the phone, choose **Present** and **Open slides from this phone**. Pick a PDF
 
 You can also choose **Present a PDF** or **Use sample slides** on the laptop. Change slides with the arrow keys, the laptop’s **Previous** and **Next** buttons, or the large buttons in **Present** on the phone. Select **Full screen** for the audience view. Hold **Hold for laser** on the phone and aim it at the screen to move a red dot; let go to hide it. On iPhone, tap **Turn on laser pointer** once to allow motion access.
 
+### Speaker view
+
+Open **Present** on your phone to see the current slide, the next slide and your place in the deck. The clock starts on the first slide change, including one made with the laptop keyboard. Tap **Elapsed** to choose a 5, 10, 15 or 20 minute countdown. Changing the duration keeps the same start time.
+
+The timer turns amber with five minutes left and red with one minute left. Supported phones also vibrate briefly at those reminders and when a slide changes. Keep Present visible to keep the screen awake. If your browser cannot do that, tap the screen occasionally.
+
 ## Transfer files
 
 Open **Clipboard & files** on the laptop or open **Clipboard** on the phone to send documents in either direction. The receiving device confirms files larger than 50 MB. Once a file passes verification, select **Save file** or **Download file**.

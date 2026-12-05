@@ -56,11 +56,12 @@ type TransferObserver = {
   bulk?(chunk: BulkChunk): void;
 };
 
-/** Phone-to-laptop presenter commands on the ordered control channel. */
+/** Presenter commands and slide updates on the ordered control channel. */
 export type PresenterMessage = Extract<
   Message,
   {
     type:
+      | "slide.state"
       | "slide.next"
       | "slide.prev"
       | "slide.goto"
@@ -670,6 +671,7 @@ export class PairingSession {
       case "scan.show":
         this.publish({ showOnScreen: message.enabled });
         return;
+      case "slide.state":
       case "slide.next":
       case "slide.prev":
       case "slide.goto":
