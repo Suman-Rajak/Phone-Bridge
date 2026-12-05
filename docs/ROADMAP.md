@@ -342,11 +342,11 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test -- sensors`
 
 #### T21 · Real-device measurements
-- Stage: Test · Effort: low · Depends: T17, T20 · Human: H3 · Status: todo
+- Stage: Test · Effort: low · Depends: T17, T20 · Human: H3 · Status: blocked (H3)
 - Build: the human runs `bench/rt` and times Show on screen (T32) and slides sent from the phone (T33); commit results with device names to `docs/test/results/`; any missed target becomes a bug-fix task.
 
 #### T22 · TURN and cross-network pairing
-- Stage: Build · Effort: high · Depends: T06 · Human: H4 · Status: in-progress (ADR-0005, the Worker `/ice` endpoint and the client fetch are written but not yet committed; waiting on H4)
+- Stage: Build · Effort: high · Depends: T06 · Human: H4 · Status: in-progress (ADR-0005, the Worker `/ice` endpoint and the client fetch are written but not yet committed. Wrangler listed both H4 secret names on 2026-12-06. Credential validity and cross-network pairing still need verification)
 - Build: ADR-0004 provider choice (check current free tiers, e.g. Cloudflare Realtime TURN, Metered); the Worker issues short-lived TURN credentials from Wrangler secrets; connection doctor shows `relay`.
 - Done when: unit tests for credential issuing; the human confirms phone-on-mobile-data pairs with laptop-on-Wi-Fi.
 
