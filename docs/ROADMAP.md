@@ -420,7 +420,7 @@ The maintainer reopened feature work on 2026-12-04 after testing the live site o
 - Verify: `pnpm test -- protocol && pnpm test:e2e -- presenter`
 
 #### T34 · Speaker view on the phone clicker
-- Stage: Build · Effort: medium · Depends: T33 · Status: in-progress
+- Stage: Build · Effort: medium · Depends: T33 · Status: done (PR #28)
 - Build: the phone clicker shows the current and next slide as small images, the slide number ("4 / 12") and an elapsed timer that starts at the first slide change, with an optional countdown (5, 10, 15 or 20 minutes). A short vibration on each slide change and at 5 minutes and 1 minute left, using `navigator.vibrate` only where it exists (iOS Safari has none, so the timer turns amber, then red, instead). The screen stays on while presenting through the Screen Wake Lock API where supported. The laptop renders thumbnails (JPEG ≤ 40 KB, *tune*) without any main-thread task over 50 ms and sends them on the bulk channel; a new `slide.state {page, count}` message (laptop → phone) keeps both sides in step, including keyboard navigation on the laptop.
 - Done when: E2E: after Next the phone shows "2 / 3" and the next slide's image; laptop arrow keys update the phone; timer and countdown unit tests with a fake clock; vibration only when supported (stubbed in tests); the wake lock is released when leaving Present.
 - Verify: `pnpm test && pnpm test:e2e -- presenter`
