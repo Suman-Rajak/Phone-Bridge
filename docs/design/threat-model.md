@@ -18,6 +18,12 @@ The room token grants temporary entry to signaling. The QR fragment carries the 
 | Unexpected camera or motion collection    | Ask for permission through a clear user action, show the active feature, and stop capture when the mode or session ends. Exclude test sensor hooks from production.                                                                                                               | Pairing and camera tests, real-device checks, and review in T28.            |
 | Data retained by signaling or diagnostics | Relay setup frames without persisting their contents or logging them. Keep room metadata limited to role, expiry, and connection bookkeeping. Keep SDP, candidates, room credentials, and user content out of copied diagnostics.                                                 | T05 teardown tests and T15 review.                                          |
 
+## TURN issuance
+
+The Worker uses the site origin allowlist and an edge limit of 12 requests per minute per connecting IP before contacting the provider. The edge binding uses the address only as a counter key. PhoneBridge stores no address or response. A missing limiter, missing address, or provider failure leaves direct pairing available. The four-hour credentials are delivered over HTTPS with caching disabled. Neither the key nor API token leaves the Worker for the browser. Only the selected connection type, timing, throughput and channel states appear in diagnostics.
+
+The limit is approximate per Cloudflare location. Non-browser clients can forge an Origin header and distributed clients can consume bandwidth. Monitor usage and rotate the provider key in the event of abuse. [ADR 0005](adr/0005-turn-relay.md)
+
 ## Residual risk
 
 A person who can see or copy the QR can attempt to join during the room’s lifetime. The short SAS is a human comparison aid. A peer who accepts a file or clipboard transfer can retain that content. TLS and fingerprint checking depend on a trustworthy browser and delivery origin. T15 covers the first live implementation and T28 reviews the final feature set.

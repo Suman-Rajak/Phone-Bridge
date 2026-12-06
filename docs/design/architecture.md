@@ -17,4 +17,4 @@
 3. The peers finish negotiating directly and show a verification code derived from the two negotiated fingerprints. WebRTC carries user content after pairing.
 4. Either peer can end the connection and room. The laptop connection menu can start a new pairing. The phone shows recovery steps when its link expires.
 
-STUN supports candidate discovery. TURN, when added, forwards encrypted WebRTC packets for networks that block a direct connection. The data channel and pairing contracts are in the [protocol](protocol.md) and [threat model](threat-model.md). [WebRTC security architecture](https://www.rfc-editor.org/rfc/rfc8827.html)
+STUN supports candidate discovery. The signaling Worker supplies short-lived [Cloudflare TURN credentials](adr/0005-turn-relay.md) for networks that block a direct connection. TURN forwards encrypted WebRTC packets. The data channel and pairing contracts are in the [protocol](protocol.md) and [threat model](threat-model.md). [WebRTC security architecture](https://www.rfc-editor.org/rfc/rfc8827.html)

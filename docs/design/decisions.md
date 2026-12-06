@@ -224,3 +224,9 @@ See the [UI specification](ui.md), [Tailwind theme variables](https://tailwindcs
 - Fit previews into 320 × 200 pixels. Schedule PDF.js work on animation frames, encode JPEGs asynchronously and lower quality as needed to stay within 40,000 bytes. Cancel obsolete work and reuse file transfer verification and the image dimension check.
 - Use the first observed page change as the start of the talk. Calculate time from a monotonic clock to avoid accumulating interval drift. A countdown changes only the display. Show warnings in both themes and use a short vibration where supported.
 - Request the screen lock only in a visible speaker view. Release it on exit and request it again on return. [Screen Wake Lock](https://developer.mozilla.org/en-US/docs/Web/API/WakeLock/request) · [Vibration](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate) · [Canvas encoding](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob)
+
+## T22 · TURN and cross-network pairing
+
+- Retain ADR 0005 because ADR 0004 belongs to PDF export. Use Cloudflare Realtime TURN and a four-hour credential lifetime. Validate provider responses at both ends and keep a three-second client deadline.
+- The maintainer chose per-IP rate limiting plus origin checks. Allow 12 lookups per minute per location to accommodate two peers and retries behind one NAT. Unavailable or exhausted issuance falls back to direct connectivity.
+- Keep the existing selected-pair diagnostics. A relay candidate counts only if its pair is selected. Keep established data channels alive on signaling loss, and stop startup when the session closes during credential lookup.

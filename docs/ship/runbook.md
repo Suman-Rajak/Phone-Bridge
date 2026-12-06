@@ -8,6 +8,19 @@ Production today: the site is <https://phonebridge.dpdns.org>, a custom domain o
 pnpm --filter @phonebridge/signal exec wrangler deploy --var "ALLOWED_ORIGINS:https://phonebridge.dpdns.org,https://phonebridge-1hk.pages.dev"
 ```
 
+Cross-network pairing uses Cloudflare Realtime TURN (ADR-0005). Create a TURN key under **Realtime → TURN Server**, then store it on the Worker; without these secrets the Worker serves STUN only:
+
+```sh
+pnpm --filter @phonebridge/signal exec wrangler secret put TURN_KEY_ID
+pnpm --filter @phonebridge/signal exec wrangler secret put TURN_KEY_API_TOKEN
+```
+
+The `TURN_LIMITER` binding in Wrangler limits new credentials to 12 requests per minute per IP per location. It does not cap traffic. Check Realtime usage before and after a test. Never paste the response from `/ice` into a log or screenshot. A rate-limited browser can still pair directly.
+
+Run `pnpm check:turn` after deployment to pair two isolated Chromium contexts against production, first with normal ICE selection and then with relay-only ICE. This consumes a small amount of relay traffic. Only connection types, HTTP statuses and check outcomes are reported. Set `PLAYWRIGHT_CHANNEL=msedge` to use an installed Edge browser.
+
+To verify T22 on physical devices, use a fresh QR with the laptop on Wi-Fi and phone on mobile data. Check matching digits and open **Advanced** on both devices. Record the selected connection type and whether all three channels are open. A direct connection confirms pairing but does not exercise the relay.
+
 A separate, unused Worker named `phonebridge` (a duplicate of the signaling server from an early deploy) once held the custom domain; the domain was moved to the Pages project.
 
 The examples use the Pages project name `phonebridge`, which gives the site `https://phonebridge.pages.dev`. If that name is taken, pick another and use the URL Wrangler prints instead.

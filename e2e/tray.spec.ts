@@ -148,9 +148,11 @@ test("tray reorders, rotates, edits, retakes and deletes captured pages", async 
     await expect(image).toBeVisible();
     const retained = await image.getAttribute("src");
     await phone.close();
-    await expect(
-      laptop.getByRole("button", { name: "Reconnect" }),
-    ).toBeVisible();
+    // A signaling departure alone no longer ends a healthy peer connection.
+    // Allow ICE to notice the loss and exhaust its three five-second retries.
+    await expect(laptop.getByRole("button", { name: "Reconnect" })).toBeVisible(
+      { timeout: 40_000 },
+    );
     await expect(image).toHaveAttribute("src", retained ?? "");
   } finally {
     await context.close();

@@ -6,6 +6,8 @@ Open [PhoneBridge](https://phonebridge.dpdns.org/) on the laptop. Keep that tab 
 
 Open the connection menu to see the code again or choose **Pair a new phone**. A phone tool selection also switches the laptop view. You can switch laptop tools independently. Use the sun or moon button to save a theme on each device.
 
+Open **Advanced** from the connection status to see the selected route. **TURN relay** means the devices exchange encrypted traffic through a relay. If the connection stalls, try the same Wi-Fi and scan a fresh code.
+
 Select **Try the demo** for printable paper and a sample slide deck. After pairing, the checklist marks off each activity as you try it.
 
 ## Scan pages and export a PDF

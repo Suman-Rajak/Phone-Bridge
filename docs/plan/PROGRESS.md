@@ -169,3 +169,9 @@ Next is T34, the phone speaker view. Physical deck timing remains in T21.
 Codex synchronized the phone previews and timer with laptop navigation. The Edge fixture verified the 40,000-byte JPEG limit and recorded zero laptop tasks over 50 ms during the measured slide change. [PR #28](https://github.com/Suman-Rajak/Phone-Bridge/pull/28) · [Session and screenshots](../evidence/sessions/T34.md) · [Decisions](../design/decisions.md#t34--speaker-view-on-the-phone-clicker)
 
 The next Phase 4b task is T35 at high effort. It belongs to Stretch, so the remaining Should checks come first, including T21 device measurements and T22 cross-network pairing. On 2026-12-06 Wrangler listed both TURN secret names. [Remaining device checks](QUESTIONS.md#h3--physical-presenter-and-scanner-measurements-t21)
+
+## T22 · TURN and cross-network pairing (2026-12-06)
+
+Codex integrated Cloudflare TURN with the chosen origin checks and per-IP limit. All 30 Edge tests and 172 unit tests passed, including startup cancellation and direct pairing after a rejected lookup. [PR #29 and rollout results](https://github.com/Suman-Rajak/Phone-Bridge/pull/29) · [Session evidence](../evidence/sessions/T22.md) · [ADR 0005](../design/adr/0005-turn-relay.md)
+
+Next are the physical pairing check for T22 and T21 timings before T35. [Instructions](QUESTIONS.md#h3--physical-presenter-and-scanner-measurements-t21)

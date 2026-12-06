@@ -1,4 +1,7 @@
 import {
+  parseIceServers,
+  keepalivePing,
+  keepalivePong,
   decodeMessage,
   decodeChunk,
   deviceLabelSchema,
@@ -87,9 +90,14 @@ type PairingOptions = {
 };
 
 const stallMs = 5_000;
+// Below the idle timeout of most mobile carrier NATs.
+const keepaliveMs = 20_000;
 const statsIntervalMs = 2_000;
 const clockIntervalMs = 30_000;
-const iceServers = [{ urls: "stun:stun.l.google.com:19302" }];
+const fallbackIceServers: RTCIceServer[] = [
+  { urls: "stun:stun.l.google.com:19302" },
+];
+const iceFetchMs = 3_000;
 
 /** Own a role's signaling socket, WebRTC connection, and pairing diagnostics. */
 export class PairingSession {
@@ -115,12 +123,39 @@ export class PairingSession {
   private clockTimer: ReturnType<typeof setInterval> | undefined;
   private restartTimer: ReturnType<typeof setTimeout> | undefined;
   private restartAttempts = 0;
+  private keepaliveTimer: ReturnType<typeof setInterval> | undefined;
   private pingSequence = 0;
   private clock: ClockEstimate | null = null;
   private readonly pendingPings = new Map<number, number>();
 
   constructor(private readonly options: PairingOptions) {
     this.state = initialPairing(options.role);
+  }
+
+  /** Relay credentials from the Worker; STUN alone if they are slow or absent. */
+  private async loadIceServers(): Promise<RTCIceServer[]> {
+    // A manual timer rather than AbortSignal.any, which older iOS lacks.
+    const controller = new AbortController();
+    const stop = () => controller.abort();
+    const timer = setTimeout(stop, iceFetchMs);
+    this.abort.signal.addEventListener("abort", stop, { once: true });
+    try {
+      const response = await fetch(new URL("/ice", this.options.signaling), {
+        signal: controller.signal,
+        cache: "no-store",
+        credentials: "omit",
+        redirect: "error",
+      });
+      if (!response.ok) return fallbackIceServers;
+      const servers = parseIceServers(await response.json());
+      return servers.length ? servers : fallbackIceServers;
+    } catch {
+      // Same-network pairing still works over STUN, so carry on.
+      return fallbackIceServers;
+    } finally {
+      clearTimeout(timer);
+      this.abort.signal.removeEventListener("abort", stop);
+    }
   }
 
   async start(room?: string, fragment?: string): Promise<void> {
@@ -154,6 +189,8 @@ export class PairingSession {
         this.options.role === "host" ? this.createRoom() : undefined;
       // Handled below; this only stops an early setup error leaving it unhandled.
       roomRequest?.catch(() => undefined);
+      const iceServers = await this.loadIceServers();
+      if (this.closed) return;
       const peer = new RTCPeerConnection({ iceServers });
       this.peer = peer;
       peer.onicecandidate = ({ candidate }) => {
@@ -216,6 +253,7 @@ export class PairingSession {
     this.abort.abort();
     clearInterval(this.statsTimer);
     clearInterval(this.clockTimer);
+    clearInterval(this.keepaliveTimer);
     clearTimeout(this.restartTimer);
     this.socket?.close();
     this.peer?.close();
@@ -310,6 +348,13 @@ export class PairingSession {
     this.options.publish(this.state);
   }
 
+  private isPeerLinkUp(): boolean {
+    return (
+      this.state.phase === "connected" &&
+      this.peer?.connectionState === "connected"
+    );
+  }
+
   private fail(failure: PairingFailure): void {
     if (this.closed) return;
     this.publish({ phase: "error", failure, url: null, sas: null });
@@ -329,9 +374,17 @@ export class PairingSession {
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
     const socket = new WebSocket(url);
     this.socket = socket;
-    socket.onopen = () =>
+    socket.onopen = () => {
+      if (this.closed) return;
       this.sendSignal({ type: "join", role: this.options.role, room });
+      this.keepaliveTimer = setInterval(() => {
+        if (socket.readyState === WebSocket.OPEN)
+          socket.send(keepalivePing.value);
+      }, keepaliveMs);
+    };
     socket.onmessage = ({ data }) => {
+      // The Worker answers keepalives itself; they are not signaling messages.
+      if (keepalivePong.safeParse(data).success) return;
       const message =
         typeof data === "string" ? decodeSignalServer(data) : null;
       if (message) {
@@ -342,12 +395,20 @@ export class PairingSession {
         this.fail("server_unavailable");
       }
     };
-    socket.onclose = () =>
+    socket.onclose = () => {
+      clearInterval(this.keepaliveTimer);
+      // Once paired, the direct link no longer needs signaling: losing the
+      // socket must not end a working session. The data channels and ICE
+      // state decide when the peer is really gone.
+      if (this.isPeerLinkUp()) return;
       this.fail(this.hasPeer ? "disconnected" : "room_missing");
-    socket.onerror = () =>
+    };
+    socket.onerror = () => {
+      if (this.isPeerLinkUp()) return;
       this.fail(
         this.options.role === "phone" ? "room_missing" : "server_unavailable",
       );
+    };
   }
 
   private sendSignal(message: SignalClientMessage): void {
@@ -364,6 +425,8 @@ export class PairingSession {
         if (this.options.role === "host") this.sendLocalDescription();
         return;
       case "peer-left":
+        // The other side's signaling socket dropped; its WebRTC link may not.
+        if (this.isPeerLinkUp()) return;
         this.fail("disconnected");
         return;
       case "error":

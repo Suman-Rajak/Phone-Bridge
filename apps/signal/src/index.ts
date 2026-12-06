@@ -1,13 +1,17 @@
 /// <reference types="@cloudflare/workers-types" />
 
-import { roomTokenSchema } from "@phonebridge/protocol";
+import { iceResponse, type TurnEnv } from "./turn.ts";
+import {
+  keepalivePing,
+  keepalivePong,
+  roomTokenSchema,
+} from "@phonebridge/protocol";
 import { DurableObject } from "cloudflare:workers";
 import { RoomSession } from "./room-session.ts";
 
 const roomLifetimeMs = 10 * 60 * 1000;
 const roomDeadlineKey = "expiresAt";
-
-interface Env {
+interface Env extends TurnEnv {
   ROOMS: DurableObjectNamespace<Room>;
   ALLOWED_ORIGINS: string;
 }
@@ -52,6 +56,16 @@ export default {
       });
     }
 
+    if (pathname === "/ice" && request.method === "GET") {
+      if (!origin)
+        return json({ type: "error", code: "origin_not_allowed" }, 403);
+      const result = await iceResponse(
+        env,
+        request.headers.get("CF-Connecting-IP"),
+      );
+      return json({ iceServers: result.servers }, result.status, origin);
+    }
+
     if (pathname === "/rooms" && request.method === "POST") {
       const room = createRoomToken();
       const stub = env.ROOMS.getByName(room);
@@ -92,6 +106,14 @@ export class Room extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
+    // Answer client keepalives at the edge without waking this object, so
+    // mobile networks keep the idle signaling socket open.
+    ctx.setWebSocketAutoResponse(
+      new WebSocketRequestResponsePair(
+        keepalivePing.value,
+        keepalivePong.value,
+      ),
+    );
     this.session = new RoomSession({
       sockets: () => ctx.getWebSockets(),
       matchesRoom: (token) => env.ROOMS.idFromName(token).equals(ctx.id),

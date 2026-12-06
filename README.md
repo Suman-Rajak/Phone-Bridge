@@ -34,7 +34,7 @@ In three runs on one Windows laptop the QR appeared in **837 ms** and the two ta
 
 ## Browser support and limitations
 
-Try a current Chrome or Edge browser on the laptop. On iPhone, tap **Turn on laser pointer** to allow motion. Clipboard access varies by browser. Use **Copy** or download the file when automatic copying is unavailable. If two networks block a direct connection, put both devices on the same Wi-Fi. [Check this browser](https://phonebridge.dpdns.org/diagnostics)
+Try a current Chrome or Edge browser on the laptop. On iPhone, tap **Turn on laser pointer** to allow motion. Clipboard access varies by browser. Use **Copy** or download the file when automatic copying is unavailable. PhoneBridge can relay encrypted traffic when a direct connection fails. If pairing still stalls, put both devices on the same Wi-Fi. [Check this browser](https://phonebridge.dpdns.org/diagnostics)
 
 ## Built with Codex
 
