@@ -1,6 +1,6 @@
 # PhoneBridge Codex evidence
 
-[Speaker view](sessions/T34.md) · [Slides from the phone](sessions/T33.md) · [Show on screen](sessions/T32.md) · [Submission check](sessions/T31.md) · [Screenshot index](screenshots/README.md) · [Production site](https://phonebridge.dpdns.org/)
+[TURN verification](sessions/T22.md) · [Speaker view](sessions/T34.md) · [Slides from the phone](sessions/T33.md) · [Show on screen](sessions/T32.md) · [Submission check](sessions/T31.md) · [Screenshot index](screenshots/README.md) · [Production site](https://phonebridge.dpdns.org/)
 
 This snapshot covers 40 commits reachable from [0646898](https://github.com/Suman-Rajak/Phone-Bridge/commit/06468983784880bc399d85470ed84ba43fabcaf2). Commit trailers supply the model, effort, reason, surface and capabilities below. [Full ledger](evidence.json) · [Session notes](sessions/) · [Screenshots](screenshots/) · [Original source comparison](audit-2026-11-29.md)
 

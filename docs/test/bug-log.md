@@ -141,3 +141,7 @@ The [hosted presenter test](https://github.com/Suman-Rajak/Phone-Bridge/actions/
 ## T33 · Connection menu closed during the slide demo
 
 In Edge, the demo reached **Pair a new phone** and lost the button during the click. Close and reopen the connection menu within six seconds of pairing, then wait for the initial notice to expire. The original timer closed the manually opened panel. The focused `pairing-moment` test observed `aria-expanded="false"` at that point. Codex cancels the notice timer when the user changes the menu state. The demo passed after the fix and the focused Edge test passed twice. [PR #27](https://github.com/Suman-Rajak/Phone-Bridge/pull/27)
+
+## T22 · Invalid ICE entries and late peer creation
+
+The initial credential parser accepted a TURN URL without credentials. A canceled phone session also constructed a new peer after the lookup returned. Codex reproduced both failures in `pnpm exec vitest run packages/rtc/src/ice-servers.test.ts` with malformed responses and a stubbed peer constructor. Shared schema validation now filters the endpoints and credentials, and startup checks the closed state after awaiting ICE configuration. Both tests passed after the fix.
