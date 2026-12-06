@@ -394,7 +394,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Done when: the page renders from generated JSON; a test fails the build if any number on the page has no source file; screenshots captured in T27E include it.
 
 #### T28 · Security review 2
-- Stage: Review · Effort: xhigh · Depends: T26 · Status: in-progress (PR #18, awaiting the maintainer's review)
+- Stage: Review · Effort: xhigh · Depends: T26 · Status: done (PR #18, maintainer-directed merge)
 - Build: repeat T15 over all code added since; update `docs/review/security-review.md`. Do not auto-merge. Also cover the T26R changes: the paper-mask page detection, the inline theme script in `apps/web/index.html` (relevant if a Content Security Policy is added), Pair a new phone and the `mode.set` tool sync.
 
 ### Phase 4b — Additions requested after the freeze
