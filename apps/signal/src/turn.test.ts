@@ -82,7 +82,7 @@ it("limits by edge IP before issuing four-hour credentials and strips unsafe end
     "https://rtc.live.cloudflare.com/v1/turn/keys/test%2Fkey/credentials/generate-ice-servers",
     {
       method: "POST",
-      redirect: "error",
+      redirect: "manual",
       headers: {
         Authorization: "Bearer fixture",
         "Content-Type": "application/json",
@@ -101,6 +101,48 @@ it("limits by edge IP before issuing four-hour credentials and strips unsafe end
       },
     ],
   });
+});
+
+it("issues relay credentials under the Workers fetch rules and never follows a redirect", async () => {
+  const { request, env } = setup();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  // Node accepts redirect "error"; the Workers runtime throws on it. Mirror the
+  // runtime so a regression fails here instead of only in production.
+  request.mockImplementation((_url: string, init: RequestInit) => {
+    if (init.redirect !== "follow" && init.redirect !== "manual")
+      throw new TypeError(
+        'Invalid redirect value, must be one of "follow" or "manual"',
+      );
+    return Promise.resolve(
+      Response.json(
+        {
+          iceServers: [
+            { urls: ["stun:stun.cloudflare.com:3478"] },
+            {
+              urls: ["turn:turn.cloudflare.com:3478?transport=udp"],
+              username: "short",
+              credential: "temporary",
+            },
+          ],
+        },
+        { status: 201 },
+      ),
+    );
+  });
+  expect((await iceResponse(env, ip)).servers).toContainEqual({
+    urls: ["turn:turn.cloudflare.com:3478?transport=udp"],
+    username: "short",
+    credential: "temporary",
+  });
+  request.mockResolvedValueOnce(
+    new Response(null, {
+      status: 302,
+      headers: { Location: "https://elsewhere.example/" },
+    }),
+  );
+  expect(await iceResponse(env, ip)).toEqual(direct);
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(warn.mock.calls).toEqual([["TURN provider rejected request", 302]]);
 });
 
 it("never calls the provider without both secrets, an IP and limiter approval", async () => {

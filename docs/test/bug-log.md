@@ -149,3 +149,11 @@ The initial credential parser accepted a TURN URL without credentials. A cancele
 In Edge, `e2e/tray.spec.ts` expected Reconnect in five seconds after closing the phone. ICE can still be retrying then. Codex allowed time for recovery and kept the retained-page assertion. The full suite passed. A separate test switches tools after signaling loss to check the healthy link stays usable. [PR #29](https://github.com/Suman-Rajak/Phone-Bridge/pull/29)
 
 In `pnpm exec vitest run apps/signal/src/turn.test.ts`, a fixture with surrounding whitespace produced an encoded newline in the key URL. Codex trimmed both secret values and verified that provider rejection reports only a fixed warning and numeric status. The test passed. This fixture does not establish the cause of the initial production fallback. [PR #29](https://github.com/Suman-Rajak/Phone-Bridge/pull/29)
+
+## T22 · Production never issued relay credentials
+
+After T22 shipped, direct pairing worked but relay-only pairing (`pnpm check:turn`) failed. With an allowed origin, production `/ice` returned only `stun:stun.cloudflare.com:3478`, although both TURN secrets were set. `wrangler tail` showed the Worker's own fallback warning, `TURN fallback during provider`, meaning the credential request threw before any response arrived.
+
+Cause: the provider request used `redirect: "error"`. Node and browsers accept it, so the unit tests passed, but the Workers runtime throws a `TypeError` for anything other than `follow` or `manual`. The catch block turned that into a silent STUN fallback on every request.
+
+Fix: the Worker now sends `redirect: "manual"`, so a redirect comes back unfollowed and the existing `response.ok` check refuses it. A new test in `apps/signal/src/turn.test.ts` stubs `fetch` with the runtime's rule and fails on the old option; it also checks that a 302 falls back to STUN without being followed. Locally, `wrangler dev` with dummy keys now reaches the provider (which answers 404) instead of throwing. After the Worker was redeployed on 2026-12-07, production `/ice` returned Cloudflare's TURN URLs with credentials (other origins still get 403), and `pnpm check:turn` passed both runs: direct pairing chose the same network, and relay-only pairing showed **TURN relay** on both devices with matching codes and three open channels. PR: pending.

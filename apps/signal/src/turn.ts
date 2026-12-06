@@ -29,7 +29,10 @@ export async function iceResponse(env: TurnEnv, ip: string | null) {
         "/credentials/generate-ice-servers",
       {
         method: "POST",
-        redirect: "error",
+        // Workers reject redirect "error" with a TypeError, which silently
+        // turned every request into STUN only. "manual" hands back any 3xx
+        // unfollowed, and the response.ok check below then refuses it.
+        redirect: "manual",
         headers: {
           Authorization: "Bearer " + token,
           "Content-Type": "application/json",
