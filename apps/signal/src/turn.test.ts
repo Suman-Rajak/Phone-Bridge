@@ -22,6 +22,30 @@ function setup() {
 }
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+it("trims pasted secrets and reports only the upstream status on rejection", async () => {
+  const { request, env } = setup();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  request.mockResolvedValueOnce(
+    new Response("private details", { status: 401 }),
+  );
+  expect(
+    await iceResponse(
+      {
+        ...env,
+        TURN_KEY_ID: "  test/key\n",
+        TURN_KEY_API_TOKEN: " fixture\r\n",
+      },
+      ip,
+    ),
+  ).toEqual(direct);
+  expect(request.mock.calls[0]?.[0]).toContain("/keys/test%2Fkey/");
+  expect(request.mock.calls[0]?.[1].headers.Authorization).toBe(
+    "Bearer fixture",
+  );
+  expect(warn.mock.calls).toEqual([["TURN provider rejected request", 401]]);
 });
 
 it("limits by edge IP before issuing four-hour credentials and strips unsafe endpoints", async () => {
