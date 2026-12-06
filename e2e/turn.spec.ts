@@ -44,6 +44,20 @@ test("a rate-limited host and malformed phone ICE response still pair directly",
     viewport: { width: 390, height: 844 },
   });
   try {
+    await phone.addInitScript(() => {
+      window.WebSocket = class extends WebSocket {
+        constructor(url: string | URL, protocols?: string | string[]) {
+          super(url, protocols);
+          if (new URL(this.url).pathname.startsWith("/rooms/"))
+            window.addEventListener("drop-signaling", () => this.close(), {
+              once: true,
+            });
+        }
+      };
+    });
+    const signaling = phone.waitForEvent("websocket", (socket) =>
+      new URL(socket.url()).pathname.startsWith("/rooms/"),
+    );
     await phone.route("**/ice", (route) => {
       requests++;
       return route.fulfill({
@@ -57,6 +71,15 @@ test("a rate-limited host and malformed phone ICE response still pair directly",
         page.getByRole("button", { name: /^Connected/ }),
       ).toBeVisible({ timeout: 15000 });
     expect(requests).toBeGreaterThanOrEqual(2);
+    const closed = (await signaling).waitForEvent("close");
+    await phone.evaluate(() =>
+      window.dispatchEvent(new Event("drop-signaling")),
+    );
+    await closed;
+    await phone.getByRole("button", { name: "Clipboard", exact: true }).click();
+    await expect(
+      laptop.getByRole("heading", { name: "Clipboard", exact: true }),
+    ).toBeVisible();
   } finally {
     await phone.close();
   }
