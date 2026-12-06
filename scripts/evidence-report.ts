@@ -35,9 +35,17 @@ export function renderMarkdown(report: ReturnType<typeof buildReport>) {
   const lines = [
     "# PhoneBridge Codex evidence",
     "",
+    "[Submission check](sessions/T31.md) · [Screenshot index](screenshots/README.md) · [Production site](https://phonebridge.dpdns.org/)",
+    "",
     `This snapshot covers ${report.commits.length} commits reachable from [${report.head.slice(0, 7)}](${repoUrl}/commit/${report.head}). Commit trailers supply the model, effort, reason, surface and capabilities below. [Full ledger](evidence.json) · [Session notes](sessions/) · [Screenshots](screenshots/) · [Original source comparison](audit-2026-11-29.md)`,
     "",
   ];
+  lines.push(
+    "See the [December 4 model and effort correction](sessions/T31.md#model-and-effort-correction) when reading the original commit trailers.",
+    "",
+    "The [pre-squash evidence snapshot](https://github.com/Suman-Rajak/Phone-Bridge/blob/1941c2b/docs/evidence/EVIDENCE.md) preserves the individual task commits. The [T26R session](sessions/T26R.md) links the redesign to its tests, screenshots and PR.",
+    "",
+  );
   for (const { name, paths, shas } of report.stages) {
     lines.push(
       "## " + name,

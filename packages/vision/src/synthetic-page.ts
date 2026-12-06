@@ -1,6 +1,7 @@
 import type { OpenCvRuntime } from "./opencv.ts";
 import type { Corners, Frame, Point } from "./types.ts";
 
+/** Generate a repeatable document frame and its expected corners from a seed. */
 export function syntheticPage(
   cv: OpenCvRuntime,
   seed: number,

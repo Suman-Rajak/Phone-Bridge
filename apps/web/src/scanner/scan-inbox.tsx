@@ -5,7 +5,7 @@ import {
   ScanLine,
   Trash2,
 } from "lucide-react";
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { PdfPage } from "@phonebridge/pdf/worker";
 import type { PairingSession } from "@phonebridge/rtc";
 import type { PageMode, PageRotation } from "@phonebridge/vision/rectify";
@@ -17,6 +17,7 @@ import {
   Spinner,
 } from "../ui/primitives";
 import { SegmentedControl } from "../ui/selection";
+import { PageScreen } from "./page-screen";
 import { CornerEditor } from "./corner-editor";
 import { useBlobUrl } from "./use-blob-url";
 import { useScanPages } from "./use-scan-pages";
@@ -58,7 +59,11 @@ function Thumbnail({
 
 export default function ScanInbox({
   session,
+  active,
+  onShowing,
 }: {
+  active: boolean;
+  onShowing: (showing: boolean) => void;
   session: PairingSession | null;
 }) {
   const {
@@ -72,6 +77,9 @@ export default function ScanInbox({
     requestRetake,
     removePage,
   } = useScanPages(session);
+  const [show, setShow] = useState(false);
+  const [syncError, setSyncError] = useState(false);
+  const showing = show && active;
   const [editingId, setEditingId] = useState("");
   const [exportPages, setExportPages] = useState<PdfPage[] | null>(null);
   const drag = useRef<string | null>(null);
@@ -80,14 +88,40 @@ export default function ScanInbox({
     page.stage === "ready" && page.result ? [page.result] : [],
   );
   const preview = useBlobUrl(
-    selected?.result?.jpeg ??
-      (selected?.stage === "failed" ? selected.request.jpeg : undefined),
+    showing
+      ? undefined
+      : (selected?.result?.jpeg ??
+          (selected?.stage === "failed" ? selected.request.jpeg : undefined)),
+  );
+
+  useEffect(() => {
+    if (!session) return;
+    try {
+      session.sendTransferControl({ type: "scan.show", enabled: showing });
+      setSyncError(false);
+    } catch {
+      setSyncError(true);
+    }
+  }, [session, showing]);
+  useEffect(
+    () => onShowing(showing && Boolean(selected?.result)),
+    [showing, selected?.result, onShowing],
   );
 
   return (
-    <Card className="scan-inbox">
+    <Card className="scan-inbox" data-showing={showing}>
       <div className="scan-inbox-header">
         <h2>Pages</h2>
+        <button
+          className="screen-switch"
+          type="button"
+          role="switch"
+          aria-checked={show}
+          onClick={() => setShow(!show)}
+        >
+          <span aria-hidden="true" />
+          Show on screen
+        </button>
         {pages.length > 0 && (
           <Button
             disabled={readyPages.length !== pages.length}
@@ -97,6 +131,18 @@ export default function ScanInbox({
           </Button>
         )}
       </div>
+      {syncError && (
+        <p role="alert">Reconnect your phone to sync automatic capture.</p>
+      )}
+      {showing && pages.length > 0 && (
+        <PageScreen
+          page={selected?.result?.jpeg}
+          pages={pages}
+          index={index}
+          select={selectPage}
+          suspended={Boolean(exportPages || editingId)}
+        />
+      )}
       {exportPages && (
         <Suspense fallback={<Spinner label="Opening PDF export" />}>
           <PdfExportDrawer
@@ -177,70 +223,78 @@ export default function ScanInbox({
               Waiting for a replacement from your phone.
             </p>
           )}
-          <SegmentedControl
-            label="Page appearance"
-            options={modes}
-            value={selected.request.mode}
-            onChange={(value) => {
-              const mode = modes.find((option) => option.value === value);
-              if (mode) updatePage(selected, { mode: mode.value });
-            }}
-          />
-          <div
-            className="scan-page-actions"
-            role="group"
-            aria-label="Page actions"
-          >
-            <Button
-              variant="secondary"
-              disabled={selected.stage === "working"}
-              onClick={() =>
-                updatePage(selected, {
-                  rotation: ((selected.request.rotation + 90) %
-                    360) as PageRotation,
-                })
-              }
-            >
-              <RotateCw aria-hidden="true" /> Rotate
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={!selected.result || selected.stage === "working"}
-              onClick={() => setEditingId(selected.id)}
-            >
-              Edit corners
-            </Button>
-            <Button
-              variant="ghost"
-              disabled={!session}
-              onClick={() => requestRetake(selected.id)}
-            >
-              Retake
-            </Button>
-            <Button variant="ghost" onClick={() => removePage(selected.id)}>
-              <Trash2 aria-hidden="true" /> Delete
-            </Button>
-            {pages.length > 1 && (
-              <>
+          {!showing && (
+            <>
+              <SegmentedControl
+                label="Page appearance"
+                options={modes}
+                value={selected.request.mode}
+                onChange={(value) => {
+                  const mode = modes.find((option) => option.value === value);
+                  if (mode) updatePage(selected, { mode: mode.value });
+                }}
+              />
+              <div
+                className="scan-page-actions"
+                role="group"
+                aria-label="Page actions"
+              >
                 <Button
-                  variant="ghost"
-                  aria-label="Move page earlier"
-                  disabled={index <= 0}
-                  onClick={() => orderPage(selected.id, pages[index - 1].id)}
+                  variant="secondary"
+                  disabled={selected.stage === "working"}
+                  onClick={() =>
+                    updatePage(selected, {
+                      rotation: ((selected.request.rotation + 90) %
+                        360) as PageRotation,
+                    })
+                  }
                 >
-                  <ArrowLeft aria-hidden="true" />
+                  <RotateCw aria-hidden="true" /> Rotate
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={!selected.result || selected.stage === "working"}
+                  onClick={() => setEditingId(selected.id)}
+                >
+                  Edit corners
                 </Button>
                 <Button
                   variant="ghost"
-                  aria-label="Move page later"
-                  disabled={index >= pages.length - 1}
-                  onClick={() => orderPage(selected.id, pages[index + 1].id)}
+                  disabled={!session}
+                  onClick={() => requestRetake(selected.id)}
                 >
-                  <ArrowRight aria-hidden="true" />
+                  Retake
                 </Button>
-              </>
-            )}
-          </div>
+                <Button variant="ghost" onClick={() => removePage(selected.id)}>
+                  <Trash2 aria-hidden="true" /> Delete
+                </Button>
+                {pages.length > 1 && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      aria-label="Move page earlier"
+                      disabled={index <= 0}
+                      onClick={() =>
+                        orderPage(selected.id, pages[index - 1].id)
+                      }
+                    >
+                      <ArrowLeft aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      aria-label="Move page later"
+                      disabled={index >= pages.length - 1}
+                      onClick={() =>
+                        orderPage(selected.id, pages[index + 1].id)
+                      }
+                    >
+                      <ArrowRight aria-hidden="true" />
+                    </Button>
+                  </>
+                )}
+              </div>
+            </>
+          )}
           {editingId === selected.id && selected.result && (
             <CornerEditor
               key={selected.version}

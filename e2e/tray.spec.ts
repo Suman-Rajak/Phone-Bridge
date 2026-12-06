@@ -122,7 +122,13 @@ test("tray reorders, rotates, edits, retakes and deletes captured pages", async 
     }
 
     const beforeRetake = await image.getAttribute("src");
-    await phone.getByRole("button", { name: "Live", exact: true }).click();
+    await phone.getByRole("button", { name: "Present", exact: true }).click();
+    // The laptop follows the phone to Present; go back to the tray to retake.
+    const tools = laptop.getByRole("navigation", { name: "Tools" });
+    await expect(
+      tools.getByRole("button", { name: "Present" }),
+    ).toHaveAttribute("aria-current", "page");
+    await tools.getByRole("button", { name: "Scan" }).click();
     await laptop.getByRole("button", { name: "Retake" }).click();
     await expect(phone.getByText("Retake the page")).toBeVisible();
     await expect(image).toHaveAttribute("src", beforeRetake ?? "");
@@ -142,9 +148,11 @@ test("tray reorders, rotates, edits, retakes and deletes captured pages", async 
     await expect(image).toBeVisible();
     const retained = await image.getAttribute("src");
     await phone.close();
-    await expect(
-      laptop.getByRole("button", { name: "Reconnect" }),
-    ).toBeVisible();
+    // A signaling departure alone no longer ends a healthy peer connection.
+    // Allow ICE to notice the loss and exhaust its three five-second retries.
+    await expect(laptop.getByRole("button", { name: "Reconnect" })).toBeVisible(
+      { timeout: 40_000 },
+    );
     await expect(image).toHaveAttribute("src", retained ?? "");
   } finally {
     await context.close();

@@ -1,3 +1,4 @@
+import { settleEntrance } from "./settle-entrance";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
@@ -58,6 +59,7 @@ test("pairing shows a centred QR quickly and announces the connection on both sc
     await expect(laptop.getByText("Waiting for your phone")).toBeVisible();
     const card = await laptop.locator(".pairing-card").boundingBox();
     expect(Math.abs(card!.x + card!.width / 2 - 720)).toBeLessThan(8);
+    await settleEntrance(laptop);
     const { violations } = await new AxeBuilder({ page: laptop }).analyze();
     expect(
       violations.filter(
@@ -88,6 +90,12 @@ test("pairing shows a centred QR quickly and announces the connection on both sc
         /^Connected to (Windows PC|Mac|Linux computer|Chromebook|Laptop)$/,
       ),
     ).toBeVisible();
+    // A deliberate reopen belongs to the user, even during the initial notice.
+    const deviceMenu = laptop.locator(".device-menu .popover-trigger");
+    await deviceMenu.click();
+    await expect(deviceMenu).toHaveAttribute("aria-expanded", "false");
+    await deviceMenu.click();
+    await expect(deviceMenu).toHaveAttribute("aria-expanded", "true");
     // The phone lands straight in Scan.
     await expect(
       phone.getByRole("heading", { level: 1, name: "Scanner" }),
@@ -125,6 +133,10 @@ test("pairing shows a centred QR quickly and announces the connection on both sc
     await expect(phone.getByText(/^Connected to /)).toBeHidden({
       timeout: 6000,
     });
+    await laptop.waitForTimeout(
+      Math.max(0, 6300 - (Date.now() - scanned - connectMs)),
+    );
+    await expect(deviceMenu).toHaveAttribute("aria-expanded", "true");
   } finally {
     await phoneContext.close();
     await laptopContext.close();

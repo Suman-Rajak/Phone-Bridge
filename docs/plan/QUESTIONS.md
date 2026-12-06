@@ -4,16 +4,6 @@
 
 Run the two pairing checks on a physical phone and laptop, then paste back the result for each network. Include the OS and browser versions, the connection time, whether the verification codes matched, and whether all three channels opened on both devices. [HTTPS setup](../ship/dev-https.md#enable-pairing-from-the-https-page) · [Device matrix](../test/device-matrix.md)
 
-## H3 — Physical pointer and document camera measurements (T21)
-
-Pair the devices on the same Wi-Fi with the laptop page open at `/?debug=1`. Open a slide in Present and select **Record pointer trace** on the laptop. Hold **Hold for laser** on the phone and keep it still for the ten-second recording. Run `pnpm bench:rt <path-to-pointer-trace.json>` and share the output and the trace. The targets are jitter ≤ 2 px RMS and p95 latency ≤ 60 ms.
-
-In document camera mode, share the phone camera and frame a page. Read the render frame rate beside the flattened view on the laptop (target ≥ 24 fps). Send the observed fps, device models, operating systems and browser versions with the trace. [Device setup](../ship/dev-https.md)
-
-## H4 — TURN provider account (T22)
-
-Confirm which TURN provider account you can use and whether you can set its credentials as Wrangler secrets for the signaling Worker. Share the provider name only. Once the Worker can issue temporary credentials, pair the phone on mobile data with the laptop on Wi-Fi and record the connection type shown in Advanced.
-
 ## H5 — SmartDoc sample access (T03 benchmark)
 
 Resolved on 2026-11-29. The official Zenodo API delivered the checksum-verified sample. Two preview runs measured 0.789064 mean IoU on nine frames. [Results and target](../test/results/smartdoc.md)
@@ -21,3 +11,17 @@ Resolved on 2026-11-29. The official Zenodo API delivered the checksum-verified 
 ## H6 — Codex GitHub code review (T15)
 
 Enable the Codex GitHub integration’s code review for `Suman-Rajak/Phone-Bridge`, then confirm in the workspace that the repository is enabled. Codex can then request `@codex review` on the T15 review PR. The security review PR requires a human merge. [Repository](https://github.com/Suman-Rajak/Phone-Bridge) · [Human checkpoints](../ROADMAP.md#part-4--human-checkpoints-only-the-human-can-do-these)
+
+## H3 — Physical presenter and scanner measurements (T21)
+
+Use a build that includes Show on screen and Open slides from this phone. Pair a physical phone and laptop on the same Wi-Fi. Record each device model, OS and browser version. Use a non-sensitive PDF and test pages.
+
+1. Open the laptop site with `?debug=1`, pair the phone, open slides and hold the laser still. Choose **Record pointer trace** on the laptop and keep holding for ten seconds. Run `pnpm bench:rt <trace.json>` with the downloaded path. Report the RMS jitter and p50 and p95 latency.
+2. In Scan, enable **Show on screen**. Time a new page from entering the camera view to appearing flattened on the laptop.
+3. In Present, use **Open slides from this phone**. Time a 10 MB PDF from selection to the first visible laptop slide.
+
+Send the measurements and any failures, excluding QR links and credentials. The targets are 2 px RMS, 60 ms p95, 3 seconds for the page and 5 seconds for the deck.
+
+## H4 — TURN setup and cross-network check (T22)
+
+On 2026-12-06, Wrangler listed both required secret names on the signaling Worker. Once the TURN build is deployed, leave the laptop on Wi-Fi and disable Wi-Fi on the phone. Scan a fresh QR code over mobile data, compare the verification digits and open **Advanced**. Report whether pairing succeeded, which connection type was selected and whether all three channels opened. A direct connection does not prove relay use. Keep secret values private.

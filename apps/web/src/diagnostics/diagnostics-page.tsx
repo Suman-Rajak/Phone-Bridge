@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Brand, Card, ErrorState, Spinner, StatusPill } from "../ui/primitives";
+import { Card, ErrorState, Spinner, StatusPill } from "../ui/primitives";
+import { PageHeader } from "../ui/page-header";
 import { inspectCapabilities } from "./capabilities";
 import type { CapabilityId, CapabilityStatus } from "./capabilities";
 
@@ -65,18 +66,9 @@ export default function DiagnosticsPage() {
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div className="app-header-inner">
-          <a
-            href="/"
-            aria-label="PhoneBridge home"
-            className="inline-flex min-h-touch items-center"
-          >
-            <Brand />
-          </a>
-          {report?.secure && <StatusPill>Secure page</StatusPill>}
-        </div>
-      </header>
+      <PageHeader
+        end={report?.secure && <StatusPill>Secure page</StatusPill>}
+      />
       <main className="mx-auto grid max-w-4xl gap-6 px-4 py-8 sm:px-8 sm:py-12">
         <div className="grid gap-3">
           <h1 className="text-heading font-semibold tracking-tight">

@@ -1,43 +1,59 @@
 # PhoneBridge
 
-PhoneBridge is a browser app in development that aims to turn a phone into a scanner, document camera, presentation clicker, drawing tablet, and clipboard for a laptop after one QR scan. The laptop and phone can already pair over WebRTC and display a shared verification code.
+Turn your phone into a scanner, page viewer, PDF clicker and shared clipboard for your laptop.
 
-## Setup
+**[Try it live](https://phonebridge.dpdns.org/)** · [User guide](docs/user-guide.md) · [Troubleshooting](docs/troubleshooting.md)
 
-Install Node.js 24 and pnpm 11.25.0, then run these commands from the repository root.
+![A tour from the pairing screen through the guided demo, sample slides and full-size scan](docs/evidence/screenshots/demo.gif)
+
+## Use it in 30 seconds
+
+1. Open PhoneBridge on your laptop and leave the tab open.
+2. Scan the QR code with your phone’s camera and open the link.
+3. Compare the four digits on both screens, then choose a tool on your phone.
+
+## Features
+
+| What you can do                                                                                                                   | Preview                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Scan** a page, correct its corners, reorder pages and export a PDF to a target size.                                            | ![Scan tray and PDF size controls](docs/evidence/screenshots/t11-laptop-pdf.png) |
+| **Show on screen** displays each new scan at full size. Use the arrow keys to revisit earlier pages or pop out a page for a call. | ![Full-size scan and tray](docs/evidence/screenshots/app/T32-laptop-light.png)   |
+| **Present** a PDF from either device. Preview the next slide, time your talk and point from the phone.                            | ![Presenter on the laptop](docs/evidence/screenshots/app/T33-laptop.png)         |
+| **Clipboard** sends text and images in either direction.                                                                          | ![Image clipboard](docs/evidence/screenshots/app/T28-clipboard-laptop.png)       |
+| **Files** transfers documents and checks each file before saving.                                                                 | ![File transfer controls](docs/evidence/screenshots/t13-laptop-files.png)        |
+
+## How it works
+
+A short-lived room introduces your browsers. Scans, slides and clipboard content stay on your devices. The signaling service neither receives nor stores that content.
+
+![The pairing service connects the two browsers, which exchange content directly](docs/design/architecture.svg)
+
+## Results
+
+In three runs on one Windows laptop the QR appeared in **837 ms** and the two tabs connected in **3.65 s** at the median. Page detection scored **0.789064** overlap across nine annotated sample frames, below the 0.90 goal. [Pairing measurements](docs/test/results/pairing-moment.md) · [Detection results](docs/test/results/smartdoc.md)
+
+## Browser support and limitations
+
+Try a current Chrome or Edge browser on the laptop. On iPhone, tap **Turn on laser pointer** to allow motion. Clipboard access varies by browser. Use **Copy** or download the file when automatic copying is unavailable. PhoneBridge can relay encrypted traffic when a direct connection fails. If pairing still stalls, put both devices on the same Wi-Fi. [Check this browser](https://phonebridge.dpdns.org/diagnostics)
+
+## Built with Codex
+
+Explore the design decisions, tests, screenshots and commit records in the [Codex Evidence Pack](docs/evidence/EVIDENCE.md).
+
+## Run it yourself
+
+Install Git, Node.js 24 and pnpm 11.25.0. From a terminal, run
 
 ```sh
-pnpm install
+git clone https://github.com/Suman-Rajak/Phone-Bridge.git
+cd Phone-Bridge
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local URL printed by Vite, usually `http://localhost:5173`.
+Open the URL Vite prints, normally `http://localhost:5173`. The same command starts the local signaling Worker on port 8787. Open **Open pairing link** in another tab to try both roles. For a physical phone, use the [HTTPS guide](docs/ship/dev-https.md) for both services. The component gallery is at `/ui` in development.
 
-`pnpm dev` also starts the local signaling Worker at `http://127.0.0.1:8787`. Run `pnpm dev:web` or `pnpm dev:signal` to start either service independently.
-
-For a local pairing check on one machine, open the pairing link in a second browser tab and compare the four digits shown on both pages. Select the Connected status to see the connection type and the three data channels.
-
-For a quick tour, follow **Try it in 60 seconds** on the laptop home. It offers sample slides and a printable page to scan. After pairing, a checklist ticks off each step as you try it; select **Open sample slides** to present the bundled deck, or **Hide demo** to dismiss it.
-
-On a paired phone, choose **Scan** and **Start camera**. A green outline marks a detected page. An amber outline means the detector is estimating the boundary. Leave Scan or choose **Stop camera** to release the camera.
-
-Hold a sharp page steady to capture it automatically, or tap **Capture page**. The laptop shows the received scan after verifying it. Toggle **Auto capture** off to take scans only with the shutter.
-
-On the laptop, select a page to change its appearance, rotate it, or adjust its corners. Drag thumbnails to reorder pages or use the arrow buttons. Choose **Retake** to open Scan on the phone and capture a replacement.
-
-Choose **Export PDF** on the laptop and enter a target size in KB. Select **Create PDF** and check the final size before downloading. The PDF follows the tray’s page order.
-
-Choose **Live** on the paired phone, frame the page, and tap **Share live camera**. The laptop straightens the page and lets you adjust brightness and contrast. Each session opens on a before-and-after view of the camera and the flattened page for 10 seconds; drag the split or select **Before and after** to switch. The laptop tracks the page as it moves. Tap **Lock page** on the phone to hold its current corners, then tap again to resume tracking. Select **Pop out** on the laptop for a separate live view you can share in a call. Choose **Stop sharing** on the phone to release the camera. On a weak connection the phone lowers the picture quality and says so, then restores it once the connection recovers.
-
-Select **Present a PDF** on the laptop to show slides. Change slides with the arrow keys, the laptop’s **Previous** and **Next** buttons, or the large buttons in **Present** on the phone. Select **Full screen** for the audience view. Hold **Hold for laser** on the phone and aim it at the screen to move a red dot; let go to hide it. On iPhone, tap **Turn on laser pointer** once to allow motion access.
-
-Use **Files** on the laptop or open **Clipboard** on the phone to send documents in either direction. The receiving device confirms files larger than 50 MB. Once a file passes verification, select **Save file** or **Download file**.
-
-Use **Clipboard** to paste or type a message and select **Send**. When the browser allows it, a focused laptop copies received text automatically. Use **Copy** on the phone or when the laptop shows the received-text notification.
-
-To share an image, select **Choose image**, paste one with your device’s Paste command, or use **Paste from laptop**, then select **Send image**. PNG, JPEG, GIF and WebP images up to 20 MB are supported. A focused laptop copies a received image automatically; otherwise use **Copy image** or **Download image**. For images over 16 megapixels, use **Download image** to save the original. The same option is available when the browser cannot determine the dimensions.
-
-Run the checks before opening a pull request.
+Stop the development servers before checking the build.
 
 ```sh
 pnpm lint
@@ -45,18 +61,15 @@ pnpm typecheck
 pnpm test
 pnpm exec playwright install chromium
 pnpm test:e2e
+pnpm --filter @phonebridge/web build
 ```
 
-In development, open `/ui` to preview the shared components in light and dark themes.
+For the vision gate, install FFmpeg and tar, then run `pnpm data:smartdoc` and `pnpm bench:vision --check`. [Dataset setup](docs/understand/datasets.md)
 
-Open `/diagnostics` to check browser features. To pair a phone, serve the web app and its signaling endpoint over HTTPS. [HTTPS development guide](docs/ship/dev-https.md)
+For pointer measurements, append `?debug=1` to the laptop URL, present a PDF and hold the laser. Select **Record pointer trace** and hold still for ten seconds. Run `pnpm bench:rt pointer-trace.json` on the downloaded trace.
 
-To benchmark document detection, install FFmpeg and tar, then run `pnpm bench:vision`. The [SmartDoc setup guide](docs/understand/datasets.md) includes a manual download option.
+To deploy, create a Cloudflare Pages project, allow its origin on the signaling Worker, and set `VITE_SIGNAL_URL` to the Worker URL before building. Follow the [deployment and rollback runbook](docs/ship/runbook.md).
 
-To measure the laser pointer, open the laptop with `?debug=1`, present a PDF, hold the laser, and select **Record pointer trace**. Keep the phone still for the 10 s recording to measure jitter. Then run `pnpm bench:rt pointer-trace.json` for jitter in pixels, latency percentiles and the sample rate.
+## Contributing and licence
 
-The [Codex evidence pack](docs/evidence/EVIDENCE.md) links task records, source diffs, screenshots, and verification results.
-
-Build the web app with `pnpm --filter @phonebridge/web build`. Run `pnpm evidence` to print Codex trailers from the local Git history. Run `pnpm assets:demo` to regenerate the sample PDFs, icons and social preview in `apps/web/public/`.
-
-See the [roadmap](docs/ROADMAP.md) for feature milestones.
+See [Contributing](CONTRIBUTING.md) for tests and PR conventions. This repository has no declared project licence.

@@ -31,3 +31,24 @@ test("rearms only after the captured page moves or leaves the camera", () => {
   expect(stability.sample(quad, 120, 1_200, size)).toBe(false);
   expect(stability.sample(quad, 120, 1_700, size)).toBe(true);
 });
+
+test("book mode waits for new content even when the outline is lost or shifts", () => {
+  const stability = new CaptureStability();
+  const first = new Uint8Array(256).fill(190);
+  const second = first.slice();
+  second.fill(30, 30, 80);
+  stability.markCaptured(quad, first);
+  const sample = (at: number, content: Uint8Array) =>
+    stability.sample(slide(8), 130, at, size, content, true);
+  expect(stability.sample(null, 0, 500, size, undefined, true)).toBe(false);
+  expect(sample(1000, first)).toBe(false);
+  expect(sample(11000, new Uint8Array(256).fill(205))).toBe(false);
+  expect(sample(11200, second)).toBe(false);
+  expect(sample(11500, first)).toBe(false);
+  expect(sample(11800, second)).toBe(false);
+  stability.interruptHold();
+  expect(sample(12300, second)).toBe(false);
+  expect(sample(12800, second)).toBe(true);
+  stability.markCaptured(quad, second);
+  expect(sample(25000, second)).toBe(false);
+});

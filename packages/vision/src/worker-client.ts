@@ -23,7 +23,12 @@ export type VisionRequest =
 export type VisionResponse =
   | { id: number; ready: true; acceptsBitmap: boolean }
   | { id: number; page: PageResult }
-  | { id: number; detection: Detection | null; sharpness?: number }
+  | {
+      id: number;
+      detection: Detection | null;
+      sharpness?: number;
+      signature?: Uint8Array;
+    }
   | { id: number; error: { code: "vision_failed"; message: string } };
 
 /** Start a dedicated worker that owns OpenCV and accepts RGBA detection requests. */

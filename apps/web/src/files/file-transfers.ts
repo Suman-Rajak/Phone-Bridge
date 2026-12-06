@@ -29,12 +29,13 @@ export type ReceivedFile = {
   file: Blob;
   rate: number;
 };
-export type TransferKind = "file" | "clip-image";
+export type TransferKind = "file" | "clip-image" | "deck" | "slide-preview";
 export type TransferOptions = {
   /** Offers of other kinds belong to another FileTransfers instance. */
   kind: TransferKind;
   maxBytes: number;
   acceptMime(mime: string): boolean;
+  validateReceived?(file: Blob): Promise<boolean>;
 };
 export type FileNotice =
   "sent" | "canceled" | "declined" | "too_large" | "failed";
@@ -338,6 +339,15 @@ export class FileTransfers {
         incoming.signal.signal,
       );
       if (this.incoming !== incoming || !result.file) return;
+      if (this.options.validateReceived) {
+        const valid = await this.options.validateReceived(result.file);
+        if (this.incoming !== incoming) return;
+        if (!valid) {
+          this.reply("file.reject", incoming.view.id);
+          this.failIncoming(incoming, "failed");
+          return;
+        }
+      }
       const { id, name, rate } = incoming.view;
       const { mime } = incoming;
       this.peer.sendTransferControl({

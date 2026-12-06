@@ -1,11 +1,10 @@
 import {
-  Camera,
+  Monitor,
   Check,
   Clipboard,
   Download,
   Presentation,
   ScanLine,
-  ShieldCheck,
   Smartphone,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -22,17 +21,18 @@ import {
   type DemoStep,
 } from "./demo-guide";
 
-const stepIcons: Record<DemoStep, typeof Camera> = {
+const stepIcons: Record<DemoStep, typeof Monitor> = {
   pair: Smartphone,
   scan: ScanLine,
-  live: Camera,
+  showing: Monitor,
   present: Presentation,
   clipboard: Clipboard,
 };
 
 const hiddenKey = "phonebridge.demo-guide";
 
-function readHidden() {
+/** Whether the visitor hid the demo checklist on an earlier visit. */
+export function readDemoHidden() {
   try {
     return localStorage.getItem(hiddenKey) === "hidden";
   } catch {
@@ -52,16 +52,16 @@ function saveHidden() {
 /** Ticks demo steps as the laptop sees them happen. */
 export function useDemoProgress(
   session: PairingSession | null,
-  state: { connected: boolean; live: boolean; presenting: boolean },
+  state: { connected: boolean; showing: boolean; presenting: boolean },
 ) {
   const [progress, setProgress] = useState<DemoProgress>(noDemoProgress);
-  const { connected, live, presenting } = state;
+  const { connected, showing, presenting } = state;
   useEffect(() => {
     if (connected) setProgress((current) => completeStep(current, "pair"));
   }, [connected]);
   useEffect(() => {
-    if (live) setProgress((current) => completeStep(current, "live"));
-  }, [live]);
+    if (showing) setProgress((current) => completeStep(current, "showing"));
+  }, [showing]);
   useEffect(() => {
     if (presenting) setProgress((current) => completeStep(current, "present"));
   }, [presenting]);
@@ -91,45 +91,42 @@ function DemoDownloads() {
   );
 }
 
-/** Laptop home, below the QR code: what to try once the phone is paired. */
+/** Fetch the bundled sample deck as a File the presenter can open. */
+export async function fetchSampleSlides(): Promise<File> {
+  const response = await fetch(demoFiles.slides.href);
+  if (!response.ok) throw new Error("The sample slides are missing.");
+  return new File([await response.blob()], "phonebridge-sample-slides.pdf", {
+    type: "application/pdf",
+  });
+}
+
+/** The four things to try after pairing, with the sample files. */
 export function DemoTour() {
   return (
-    <>
-      <section className="demo-tour" aria-labelledby="demo-tour-title">
-        <div className="demo-tour-intro">
-          <h2 id="demo-tour-title">Try it in 60 seconds</h2>
-          <p className="muted">
-            After pairing, try these four things. Use any page, or print our
-            sample.
-          </p>
-        </div>
-        <ol>
-          {demoSteps
-            .filter(({ id }) => id !== "pair")
-            .map(({ id, title, text }) => {
-              const Icon = stepIcons[id];
-              return (
-                <li key={id}>
-                  <span className="icon-tile">
-                    <Icon aria-hidden="true" />
-                  </span>
+    <div className="demo-tour">
+      <p className="muted">
+        After pairing, try these four things. Use any page, or print our sample.
+      </p>
+      <ol>
+        {demoSteps
+          .filter(({ id }) => id !== "pair")
+          .map(({ id, title, text }, index) => {
+            const Icon = stepIcons[id];
+            return (
+              <li key={id} style={{ animationDelay: index * 70 + "ms" }}>
+                <span className="icon-tile">
+                  <Icon aria-hidden="true" />
+                </span>
+                <div>
                   <p className="step-title">{title}</p>
                   <p className="muted">{text}</p>
-                </li>
-              );
-            })}
-        </ol>
-        <DemoDownloads />
-      </section>
-      <footer className="home-footer">
-        <p>
-          <ShieldCheck aria-hidden="true" />
-          Your phone and laptop connect directly. Nothing is uploaded or stored.
-        </p>
-        <a href="/built-with-codex">Built with Codex</a>
-        <a href="/diagnostics">Check what this browser supports</a>
-      </footer>
-    </>
+                </div>
+              </li>
+            );
+          })}
+      </ol>
+      <DemoDownloads />
+    </div>
   );
 }
 
@@ -137,14 +134,14 @@ export function DemoTour() {
 export function DemoChecklist({
   progress,
   openSlides,
+  onHide,
 }: {
   progress: DemoProgress;
   openSlides: (file: File) => void;
+  onHide: () => void;
 }) {
-  const [hidden, setHidden] = useState(readHidden);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
-  if (hidden) return null;
   const next = nextStep(progress);
   const done = demoSteps.filter(({ id }) => progress[id]).length;
 
@@ -152,14 +149,7 @@ export function DemoChecklist({
     setLoading(true);
     setFailed(false);
     try {
-      const response = await fetch(demoFiles.slides.href);
-      if (!response.ok) throw new Error("The sample slides are missing.");
-      const blob = await response.blob();
-      openSlides(
-        new File([blob], "phonebridge-sample-slides.pdf", {
-          type: "application/pdf",
-        }),
-      );
+      openSlides(await fetchSampleSlides());
     } catch {
       setFailed(true);
     } finally {
@@ -228,7 +218,7 @@ export function DemoChecklist({
         size="small"
         onClick={() => {
           saveHidden();
-          setHidden(true);
+          onHide();
         }}
       >
         Hide demo

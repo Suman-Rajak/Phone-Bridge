@@ -1,4 +1,4 @@
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
@@ -109,6 +109,28 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
         __pbTestSensor: { yaw: number; pitch: number };
         __pbPointerSends: Record<string, number>;
       };
+      Object.defineProperty(navigator, "vibrate", {
+        value: () => {
+          document.body.dataset.pulses = String(
+            Number(document.body.dataset.pulses || 0) + 1,
+          );
+          return true;
+        },
+      });
+      let heldLocks = 0;
+      Object.defineProperty(navigator, "wakeLock", {
+        value: {
+          request: async () => {
+            document.body.dataset.lock = String(++heldLocks);
+            return Object.assign(new EventTarget(), {
+              released: false,
+              release: async () => {
+                document.body.dataset.lock = String(--heldLocks);
+              },
+            });
+          },
+        },
+      });
       target.__pbTestSensor = { yaw: 0, pitch: 0 };
       target.__pbPointerSends = {};
       const send = RTCDataChannel.prototype.send as (
@@ -130,6 +152,10 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
       timeout: 15000,
     });
 
+    await page.getByRole("button", { name: "Present", exact: true }).click();
+    await expect(
+      laptop.getByRole("button", { name: "Present a PDF" }),
+    ).toBeVisible();
     await laptop.getByLabel("PDF to present").setInputFiles({
       name: "deck.pdf",
       mimeType: "application/pdf",
@@ -144,14 +170,65 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
       .getByText(/Slide \d of 3/);
     await expect(counter).toHaveText("Slide 1 of 3", { timeout: 15000 });
     await expect.poll(() => slideColour(laptop)).toBe("red");
+    await expect(page.getByText("1 / 3")).toBeVisible();
+    await expect(page.locator("body")).toHaveAttribute("data-lock", "1");
+    await expect(page.getByRole("timer")).toHaveText("00:00");
+    await page.getByLabel("Presentation timer").selectOption("10");
+    await expect(page.getByRole("timer")).toHaveText("10:00");
+    await expect(
+      page.getByRole("img", { name: "Current slide" }),
+    ).toBeVisible();
+    const preview = page.getByRole("img", { name: "Next slide" });
+    await expect(preview).toBeVisible();
+    await laptop.evaluate(() => {
+      if (!PerformanceObserver.supportedEntryTypes.includes("longtask")) return;
+      document.body.dataset.longTasks = "0";
+      const observer = new PerformanceObserver((list) => {
+        const count = list.getEntries().filter((e) => e.duration > 50).length;
+        document.body.dataset.longTasks = String(
+          Number(document.body.dataset.longTasks) + count,
+        );
+      });
+      observer.observe({ type: "longtask" });
+    });
 
-    await page.getByRole("button", { name: "Present", exact: true }).click();
     await page.getByRole("button", { name: "Next" }).click();
     await expect(counter).toHaveText("Slide 2 of 3");
     await expect.poll(() => slideColour(laptop)).toBe("green");
+    await expect(page.getByText("2 / 3")).toBeVisible();
+    await expect(page.locator("body")).toHaveAttribute("data-pulses", "1");
+    await expect
+      .poll(() =>
+        preview.evaluate(async (node) => {
+          const img = node as HTMLImageElement;
+          await img.decode();
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d")!;
+          ctx.drawImage(img, 0, 0, 1, 1);
+          const bytes = (await (await fetch(img.src)).blob()).size;
+          return ctx.getImageData(0, 0, 1, 1).data[2] > 200 && bytes <= 40000;
+        }),
+      )
+      .toBe(true);
+    const tasks = await laptop.locator("body").getAttribute("data-long-tasks");
+    if (tasks !== null && process.env.PLAYWRIGHT_EVIDENCE_DIR) {
+      await mkdir(process.env.PLAYWRIGHT_EVIDENCE_DIR, { recursive: true });
+      await writeFile(
+        join(process.env.PLAYWRIGHT_EVIDENCE_DIR, "T34-long-tasks.txt"),
+        tasks,
+      );
+    }
+    if (tasks !== null)
+      await test.info().attach("Slide change long tasks", {
+        body: tasks,
+        contentType: "text/plain",
+      });
+    await expect(page.getByRole("timer")).not.toHaveText("10:00");
     await laptop.keyboard.press("ArrowRight");
     await expect(counter).toHaveText("Slide 3 of 3");
     await expect.poll(() => slideColour(laptop)).toBe("blue");
+    await expect(page.getByText("3 / 3")).toBeVisible();
+    await expect(page.getByText("End of deck")).toBeVisible();
     await laptop.keyboard.press("ArrowRight");
     await expect(counter).toHaveText("Slide 3 of 3");
     await laptop.keyboard.press("ArrowLeft");
@@ -184,6 +261,17 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
     await expect
       .poll(async () => (await laserCentre(laptop))?.x ?? -1)
       .toBeCloseTo(0.5, 1);
+    const rtSends = () =>
+      page.evaluate(
+        () =>
+          (
+            window as typeof window & {
+              __pbPointerSends: Record<string, number>;
+            }
+          ).__pbPointerSends.rt ?? 0,
+      );
+    // The control channel can centre the dot before the first aim sets the sensor origin.
+    await expect.poll(rtSends).toBeGreaterThan(0);
     // 7.5° right is a quarter of the 30° sweep; 2° up moves 2/30 of the width.
     await page.evaluate(() => {
       const sensor = (
@@ -205,15 +293,6 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
     const expectedY = 0.5 - ((frame.width / 30) * 2) / frame.height;
     expect(Math.abs(aimed.y - expectedY)).toBeLessThan(0.04);
 
-    const rtSends = () =>
-      page.evaluate(
-        () =>
-          (
-            window as typeof window & {
-              __pbPointerSends: Record<string, number>;
-            }
-          ).__pbPointerSends.rt ?? 0,
-      );
     const before = await rtSends();
     await page.waitForTimeout(1000);
     // Target 60 Hz; half that still proves streaming on a loaded CI machine.
@@ -250,7 +329,113 @@ test("presenter changes slides from phone and keyboard, goes full screen, and po
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(360);
+    await page.getByRole("button", { name: "Scan", exact: true }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-lock", "0");
   } finally {
     await phone.close();
+  }
+});
+
+test("presenter opens a verified phone deck on slide one and clears it on disconnect", async ({
+  page: laptop,
+  browser,
+}) => {
+  test.setTimeout(90000);
+  await laptop.setViewportSize({ width: 1440, height: 900 });
+  await laptop.goto("/");
+  const link = laptop.getByRole("link", { name: "Open pairing link" });
+  await expect(link).toBeVisible({ timeout: 15000 });
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: "dark",
+  });
+  try {
+    const phone = await context.newPage();
+    await phone.addInitScript(() => {
+      Object.defineProperty(navigator, "vibrate", { value: undefined });
+      Object.defineProperty(navigator, "wakeLock", { value: undefined });
+    });
+    await phone.goto((await link.getAttribute("href"))!);
+    await phone
+      .getByRole("button", { name: "Present", exact: true })
+      .click({ timeout: 15000 });
+    const input = phone.getByLabel("Slides from this phone");
+    await input.setInputFiles({
+      name: "bad.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("not a PDF"),
+    });
+    await expect(phone.getByRole("alert")).toHaveText(
+      "Choose a PDF to present your slides.",
+    );
+    await input.evaluate((element) => {
+      const picker = element as HTMLInputElement;
+      const selection = new DataTransfer();
+      selection.items.add(
+        new File(["%PDF-", new Uint8Array(50_000_000)], "large.pdf", {
+          type: "application/pdf",
+        }),
+      );
+      picker.files = selection.files;
+      picker.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await expect(phone.getByRole("alert")).toHaveText(
+      "Choose a PDF that’s 50 MB or smaller.",
+    );
+    await laptop.getByRole("button", { name: "Scan", exact: true }).click();
+    const chooser = phone.waitForEvent("filechooser");
+    await phone
+      .getByRole("button", { name: "Open slides from this phone" })
+      .click();
+    await (
+      await chooser
+    ).setFiles("apps/web/public/demo/phonebridge-sample-slides.pdf");
+    const counter = laptop
+      .locator(".presenter-heading")
+      .getByText(/Slide \d of 5/);
+    await expect(counter).toHaveText("Slide 1 of 5", { timeout: 15000 });
+    await expect(phone.getByRole("alert")).toHaveCount(0);
+    await phone.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(counter).toHaveText("Slide 2 of 5");
+    await expect(
+      laptop.getByRole("img", { name: "Slide 2 of 5" }),
+    ).toBeVisible();
+    await expect(phone.getByText("2 / 5")).toBeVisible();
+    await expect(
+      phone.getByRole("img", { name: "Current slide" }),
+    ).toBeVisible();
+    await expect(phone.getByRole("img", { name: "Next slide" })).toBeVisible();
+    await expect(
+      phone.getByText("Tap occasionally to keep your screen awake."),
+    ).toBeVisible();
+    for (const [side, page] of [
+      ["laptop", laptop],
+      ["phone", phone],
+    ] as const) {
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(
+        violations
+          .filter((v) => v.impact === "serious" || v.impact === "critical")
+          .map((v) => v.id),
+      ).toEqual([]);
+      const dir = process.env.PLAYWRIGHT_EVIDENCE_DIR;
+      if (dir) {
+        await mkdir(dir, { recursive: true });
+        await page.screenshot({
+          path: join(dir, "T34-" + side + ".png"),
+          mask: [page.getByText(/^\d{4}$/)],
+          maskColor: "#465375",
+        });
+      }
+    }
+    await phone.close();
+    await expect(
+      laptop.getByRole("button", { name: "Present a PDF" }),
+    ).toBeVisible({ timeout: 15000 });
+    await expect(counter).toHaveCount(0);
+  } finally {
+    await context.close();
   }
 });

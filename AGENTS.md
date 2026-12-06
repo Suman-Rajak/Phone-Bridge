@@ -1,6 +1,6 @@
 # AGENTS.md — PhoneBridge
 
-PhoneBridge turns a phone into a laptop's scanner, live document camera, presentation clicker with laser pointer, drawing tablet and clipboard after one QR scan, with no app installed on either device. It is a browser-only TypeScript web app plus a tiny signaling Worker. Devices talk directly over WebRTC.
+PhoneBridge turns a phone into a laptop's scanner (which can show each page full-screen), presentation clicker with laser pointer, drawing tablet and clipboard after one QR scan, with no app installed on either device. It is a browser-only TypeScript web app plus a tiny signaling Worker. Devices talk directly over WebRTC.
 
 Sources of truth, in order: the current task in `docs/ROADMAP.md`, the rest of `docs/ROADMAP.md`, `docs/plan/prd.md`, `docs/design/architecture.md`, `docs/design/protocol.md`, `docs/design/threat-model.md`, `docs/design/adr/`. If this file conflicts with those docs, stop and ask in the PR instead of guessing.
 
@@ -115,7 +115,7 @@ Native apps, browser extensions or desktop helpers; controlling other desktop ap
 - Web hosting: Cloudflare Pages
 - WebRTC via native browser APIs only (no wrapper library)
 - Computer vision: OpenCV.js in a Web Worker (packaging decided in ADR-0002)
-- Live warp rendering: WebGL2
+- Show on screen: Scanner JPEGs rectified in the vision worker, with fullscreen and pop-out display
 - PDF: `pdf-lib` (create), `pdfjs-dist` (render slides)
 - QR generation: `qrcode`
 - Tests: Vitest (unit), Playwright (E2E, Chromium primary)
@@ -156,6 +156,7 @@ pnpm typecheck
 pnpm test           # Vitest
 pnpm exec playwright install chromium
 pnpm test:e2e       # Playwright (starts the web app and local signaling Worker)
+pnpm check:turn      # production pairing and relay-only smoke check (uses TURN traffic)
 pnpm --filter @phonebridge/web build
 pnpm data:smartdoc  # download the official sample archive
 pnpm bench:vision   # score the SmartDoc sample and create the first baseline

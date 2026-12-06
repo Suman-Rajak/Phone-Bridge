@@ -1,5 +1,6 @@
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
+/** Read each exported PDF page’s width and height in points for assertions. */
 export async function readPdfPageSizes(
   bytes: Uint8Array,
 ): Promise<[number, number][]> {

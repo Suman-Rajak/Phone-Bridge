@@ -73,3 +73,87 @@ The first hosted run counted all seven instructions on the home page instead of 
 ## T28 · Large clipboard images opened automatically
 
 A 4001 × 4000 PNG below the 20 MB transfer limit reached the thumbnail and automatic clipboard paths. The paired-browser regression initially failed because the laptop offered no download-only state. The receiver now inspects the image headers in a worker before previewing or copying it. Above 16 million pixels, it offers the verified original for download. The test also compares the downloaded bytes and checks that the clipboard write count stays unchanged. [Browser regression](../../e2e/image-clipboard.spec.ts)
+
+## T10 · Clean colour scans came out black on real photos
+
+- Symptom — A phone scan of a handwritten notebook page showed a black page in **Clean colour** (and grey in Grayscale).
+- Reproduction — Rectify a page photo where a dark area (a tablecloth, a spiral binding, a shadow) holds a single bright speck. `packages/vision/src/rectify.test.ts` ("keeps the paper white when a bright speck sits on a dark background") measured the paper at 19 of 255.
+- Cause — `cleanColour` divides each pixel by a blurred background and then stretched between the smallest and largest ratio in the whole image. A bright speck on a near-black background has a ratio near 255, so the stretch mapped all the paper close to zero. The synthetic fixture never contained such an outlier.
+- Fix — Stretch between robust points of a ratio histogram: the darkest 1% maps to black and the brightest 5% (always paper on a document) to white. The new test passes, the real notebook photo comes out white with legible coloured ink, and the clean, grayscale and black-and-white golden images were regenerated.
+- PR — [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23)
+
+## T08 · Phone drew a sliver as the estimated page
+
+- Symptom — With a notebook page whose bottom edge was out of frame, the phone and laptop showed a thin outline along the spiral binding, or one reaching outside the picture.
+- Reproduction — Run `detectDocument` on the camera frame from the user's screenshot: preview mode returned a 13 × 541 px fallback strip; refine mode returned a corner at x = −334.
+- Cause — The fallback (`minAreaRect` of the largest contour) was used whatever its shape.
+- Fix — Reject a fallback longer than 4:1 or with a corner more than 5% outside the frame; the scanner then asks for the whole page with all four corners in view. A unit test covers the strip. The SmartDoc score is unchanged at 0.789064.
+- PR — [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23)
+
+## T17 · Before and after showed the same picture twice
+
+- Symptom — The doc-cam split showed identical "Camera" and "Flattened" halves.
+- Reproduction — Share the live camera with a page that has a corner out of frame.
+- Cause — Until a page is found, the warp uses the full frame, so the flattened view is the raw camera image; the split was shown anyway.
+- Fix — Show only the camera, with a hint to fit all four corners, until a page is found; the split and its toggle appear once the page is flattened.
+- PR — [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23)
+
+## T08 · Notebook page on a patterned cloth was never cropped
+
+- Symptom — Scans of a spiral notebook page lying on a colourful tablecloth came out uncropped in every mode: the whole photo, cloth included.
+- Reproduction — Run `detectDocument` on the user's 1500 × 2000 photo: preview and refine both found no four-sided outline and fell back to almost the whole frame, so the laptop used the full image.
+- Cause — The edge method traces outlines in a Canny edge map. The cloth's busy pattern touched the page border, so the page's outline merged with the background and never closed as a quadrilateral.
+- Fix — When no outline is found, `detectPaperQuad` looks for the page as the largest bright, colourless region, opened to cut thin bridges to the cloth, and trims it back to the solid run of paper in rectified space, which stops at a spiral binding instead of including the facing page. It always works at 320 px, so phone preview and laptop refine agree. On the photo it now crops the page and leaves out the cloth and the facing page; a synthetic notebook test covers it, and the SmartDoc score is unchanged at 0.789064.
+- PR — [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23)
+
+## T10 · Black-and-white scans were full of specks
+
+- Symptom — Black-and-white scans showed paper texture and mirrored writing from the back of the page as black specks.
+- Reproduction — Rectify the user's notebook photo in black-and-white mode.
+- Cause — The adaptive threshold used a window of 1.5% of the page width and an offset of 10, so faint, low-contrast show-through counted as ink.
+- Fix — Use a window of 4% of the page width and an offset of 22, then a 3 px median filter. At full resolution handwriting stays solid and almost all show-through disappears. The black-and-white golden image was regenerated.
+- PR — [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23)
+
+## T17 · Live page outline jumped and lost the page
+
+- Symptom — On real devices the live doc-cam's page outline jumped around, and the flattened view flickered between the page and the whole frame.
+- Reproduction — Feed the tracker detections with small noise and an occasional wrong quad (a patch of cloth, or a switch between the edge and paper methods); `apps/web/src/live/page-tracker.test.ts` covers both.
+- Cause — Every detection moved the corners 30% of the way towards it, so a single wrong quad yanked the warp and detector noise made it shimmer.
+- Fix — `createPageStabilizer`: a dead zone ignores changes under 0.6% of the frame, a per-corner median of the last three detections removes single-frame spikes, a jump of more than 12% is accepted only after three agreeing detections, the first page needs two, smoothing speeds up for real movement, and a missed detection keeps the last page. Still-page jitter in the test stays under 1% of the diagonal. Detection now runs every 120 ms instead of 200 ms.
+- PR — [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23)
+
+## T26R · Browser checks sampled unfinished screens
+
+The Edge presenter test read a blank slide while the phone was on Scan. The hosted axe checks sampled partially transparent text during entrance animations. Codex reproduced the failures, switched the phone to Present and verified the laptop action before loading the PDF. The landing and pairing audits now wait for finite entrance animations while continuous indicators keep running. All seven focused Edge tests passed. [Failed CI run](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/46734120477) · [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23)
+
+## T26R · SmartDoc could not read the PR base
+
+The [hosted gate](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/47178419515) stopped at the baseline comparison with a missing Git object after a nightly main commit. The checkout fetched two levels of history. Codex switched it to full history so the comparison can read the event’s base revision. [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23)
+
+## T30 · Theme reload assertion sampled a transition
+
+[CI](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/47179931841) observed the correct dark background at 0.996 opacity immediately after reload. The check now waits for the exact opaque colour on both initial load and reload, as it does after a manual toggle. Codex ran the theme test three times in Edge and all three passed. [PR #24](https://github.com/Suman-Rajak/Phone-Bridge/pull/24)
+
+## T30 · Presenter test moved the simulated phone before calibration
+
+The [hosted presenter test](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/47190236197) saw the laser stay at the centre after moving the phone. The control message can centre the dot before the first orientation sample establishes the origin. Codex made the test wait for the first real-time sample before changing the simulated aim. All three consecutive Edge runs passed with the original accuracy and send-rate assertions. [PR #24](https://github.com/Suman-Rajak/Phone-Bridge/pull/24)
+
+## T33 · Connection menu closed during the slide demo
+
+In Edge, the demo reached **Pair a new phone** and lost the button during the click. Close and reopen the connection menu within six seconds of pairing, then wait for the initial notice to expire. The original timer closed the manually opened panel. The focused `pairing-moment` test observed `aria-expanded="false"` at that point. Codex cancels the notice timer when the user changes the menu state. The demo passed after the fix and the focused Edge test passed twice. [PR #27](https://github.com/Suman-Rajak/Phone-Bridge/pull/27)
+
+## T22 · Invalid ICE entries and late peer creation
+
+The initial credential parser accepted a TURN URL without credentials. A canceled phone session also constructed a new peer after the lookup returned. Codex reproduced both failures in `pnpm exec vitest run packages/rtc/src/ice-servers.test.ts` with malformed responses and a stubbed peer constructor. Shared schema validation now filters the endpoints and credentials, and startup checks the closed state after awaiting ICE configuration. Both tests passed after the fix. [PR #29](https://github.com/Suman-Rajak/Phone-Bridge/pull/29)
+
+In Edge, `e2e/tray.spec.ts` expected Reconnect in five seconds after closing the phone. ICE can still be retrying then. Codex allowed time for recovery and kept the retained-page assertion. The full suite passed. A separate test switches tools after signaling loss to check the healthy link stays usable. [PR #29](https://github.com/Suman-Rajak/Phone-Bridge/pull/29)
+
+In `pnpm exec vitest run apps/signal/src/turn.test.ts`, a fixture with surrounding whitespace produced an encoded newline in the key URL. Codex trimmed both secret values and verified that provider rejection reports only a fixed warning and numeric status. The test passed. This fixture does not establish the cause of the initial production fallback. [PR #29](https://github.com/Suman-Rajak/Phone-Bridge/pull/29)
+
+## T22 · Production never issued relay credentials
+
+After T22 shipped, direct pairing worked but relay-only pairing (`pnpm check:turn`) failed. With an allowed origin, production `/ice` returned only `stun:stun.cloudflare.com:3478`, although both TURN secrets were set. `wrangler tail` showed the Worker's own fallback warning, `TURN fallback during provider`, meaning the credential request threw before any response arrived.
+
+Cause: the provider request used `redirect: "error"`. Node and browsers accept it, so the unit tests passed, but the Workers runtime throws a `TypeError` for anything other than `follow` or `manual`. The catch block turned that into a silent STUN fallback on every request.
+
+Fix: the Worker now sends `redirect: "manual"`, so a redirect comes back unfollowed and the existing `response.ok` check refuses it. A new test in `apps/signal/src/turn.test.ts` stubs `fetch` with the runtime's rule and fails on the old option; it also checks that a 302 falls back to STUN without being followed. Locally, `wrangler dev` with dummy keys now reaches the provider (which answers 404) instead of throwing. After the Worker was redeployed on 2026-12-07, production `/ice` returned Cloudflare's TURN URLs with credentials (other origins still get 403), and `pnpm check:turn` passed both runs: direct pairing chose the same network, and relay-only pairing showed **TURN relay** on both devices with matching codes and three open channels. PR: pending.

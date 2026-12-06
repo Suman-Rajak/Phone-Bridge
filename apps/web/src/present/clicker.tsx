@@ -8,6 +8,9 @@ import {
   startAimSource,
 } from "@phonebridge/sensors";
 import type { AimSource, TestSensor } from "@phonebridge/sensors";
+import { SpeakerView } from "./speaker-view";
+import type { SpeakerState } from "./speaker-receiver";
+import { PhoneDeck } from "./deck-transfer";
 import { Button } from "../ui/primitives";
 
 const minSampleMs = 1000 / 60 - 1;
@@ -19,7 +22,13 @@ function testSensor(): TestSensor | undefined {
     : undefined;
 }
 
-export default function Clicker({ session }: { session: PairingSession }) {
+export default function Clicker({
+  session,
+  speaker,
+}: {
+  session: PairingSession;
+  speaker: SpeakerState | null;
+}) {
   const [holding, setHolding] = useState(false);
   const [needsPermission, setNeedsPermission] = useState(
     needsOrientationPermission,
@@ -100,6 +109,8 @@ export default function Clicker({ session }: { session: PairingSession }) {
 
   return (
     <section className="clicker">
+      {speaker && <SpeakerView state={speaker} />}
+      <PhoneDeck session={session} />
       <div className="clicker-slides">
         <Button
           variant="secondary"

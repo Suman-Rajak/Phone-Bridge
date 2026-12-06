@@ -63,6 +63,11 @@ const samples = {
       ],
     },
   },
+  "scan.show": {
+    from: laptop,
+    valid: { enabled: true },
+    invalid: { enabled: 1 },
+  },
   "scan.retake": {
     from: laptop,
     valid: { scanId: id },
@@ -111,6 +116,11 @@ const samples = {
   },
   "pointer.recenter": { from: phone, valid: {}, invalid: { dx: 0 } },
   "laser.set": { from: phone, valid: { on: true }, invalid: { on: "yes" } },
+  "slide.state": {
+    from: laptop,
+    valid: { page: 2, count: 3 },
+    invalid: { page: 4 },
+  },
   "slide.next": { from: phone, valid: {}, invalid: { page: 1 } },
   "slide.prev": { from: phone, valid: {}, invalid: { page: 1 } },
   "slide.goto": { from: phone, valid: { page: 2 }, invalid: { page: 0 } },
@@ -131,16 +141,6 @@ const samples = {
   },
   "ink.undo": { from: phone, valid: {}, invalid: { steps: 3 } },
   "ink.clear": { from: phone, valid: {}, invalid: { all: true } },
-  "doccam.lock": {
-    from: phone,
-    valid: { locked: true },
-    invalid: { locked: "true" },
-  },
-  "doccam.state": {
-    from: phone,
-    valid: { active: true, facingMode: "environment" },
-    invalid: { facingMode: "rear" },
-  },
   error: {
     from: laptop,
     valid: { code: "room_closed", message: "The session ended." },
@@ -249,4 +249,72 @@ test("returns a v1 error payload for an unsupported version without creating an 
     ok: false,
     code: "invalid_message",
   });
+});
+
+test("only the laptop can request screen display on control", () => {
+  const show = { ...base, type: "scan.show", enabled: false };
+  expect(validateMessage(show, { from: phone, channel: "control" })).toEqual({
+    ok: false,
+    code: "wrong_sender",
+  });
+  expect(validateMessage(show, { from: laptop, channel: "rt" })).toEqual({
+    ok: false,
+    code: "wrong_channel",
+  });
+  expect(
+    validateMessage(
+      { ...base, type: "mode.set", mode: "doccam" },
+      { from: phone, channel: "control" },
+    ).ok,
+  ).toBe(false);
+});
+
+test("only a phone offers slide decks over control", () => {
+  const deck = {
+    ...base,
+    type: "file.offer",
+    ...samples["file.offer"].valid,
+    kind: "deck",
+    name: "slides.pdf",
+    mime: "application/pdf",
+    size: 1234,
+  };
+  expect(validateMessage(deck, { from: phone, channel: "control" }).ok).toBe(
+    true,
+  );
+  expect(validateMessage(deck, { from: laptop, channel: "control" })).toEqual({
+    ok: false,
+    code: "wrong_sender",
+  });
+  expect(validateMessage(deck, { from: phone, channel: "rt" })).toEqual({
+    ok: false,
+    code: "wrong_channel",
+  });
+});
+
+test("slide state and previews come from the laptop and use ordered control", () => {
+  const closed = { ...base, type: "slide.state", page: 0, count: 0 };
+  const preview = {
+    ...base,
+    type: "file.offer",
+    ...samples["file.offer"].valid,
+    kind: "slide-preview",
+  };
+  for (const value of [closed, preview]) {
+    expect(
+      validateMessage(value, { from: laptop, channel: "control" }).ok,
+    ).toBe(true);
+    expect(validateMessage(value, { from: phone, channel: "control" })).toEqual(
+      { ok: false, code: "wrong_sender" },
+    );
+    expect(validateMessage(value, { from: laptop, channel: "rt" }).ok).toBe(
+      false,
+    );
+  }
+  expect(
+    validateMessage(
+      { ...closed, count: 4 },
+      { from: laptop, channel: "control" },
+    ).ok,
+  ).toBe(false);
 });

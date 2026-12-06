@@ -116,7 +116,7 @@ Next: T27 (automation and the Evidence Pack generator).
 
 ## T28 · Security review
 
-Codex completed the source review and recorded the maintainer’s 16-megapixel decision. The browser regression verified the download-only path. Human merge and external review are pending. [Review #18](https://github.com/Suman-Rajak/Phone-Bridge/pull/18) · [Fix #21](https://github.com/Suman-Rajak/Phone-Bridge/pull/21)
+Codex completed the source review and recorded the maintainer’s 16-megapixel decision. The browser regression verified the download-only path. On 2026-12-07 the maintainer requested the merge. Codex reviewed the T26R changes against 0f0629a and checked the release bundle. The separate H6 checkpoint tracks GitHub review. [Review #18](https://github.com/Suman-Rajak/Phone-Bridge/pull/18) · [Fix #21](https://github.com/Suman-Rajak/Phone-Bridge/pull/21)
 
 ## T12 · SmartDoc gate
 
@@ -125,3 +125,57 @@ The official nine-frame reference is 0.789064 mean IoU. GitHub Actions rejected 
 ## T27 · Automation and evidence
 
 The evidence page and generator, nightly measurement workflow, Codex scheduled review and browser checks are in [PR #22](https://github.com/Suman-Rajak/Phone-Bridge/pull/22). Live preview and production release verification await the maintainer’s Cloudflare setup. [Session evidence](../evidence/sessions/T27.md)
+
+## T29 · Production deploy (in progress)
+
+The deploy runbook (first deploy, release workflow, checks and rollback) is in [docs/ship/runbook.md](../ship/runbook.md), and the site now ships Cloudflare Pages headers that stop pairing links leaking as referrers. Production is live at <https://phonebridge.dpdns.org/>, with the signaling Worker at `phonebridge-signal.rajaksuman670.workers.dev`. Checked from Node: every route returns 200 with the new headers, fingerprinted assets are cached as immutable, the Worker creates rooms for the site's origin and rejects other origins with 403, and the social preview uses an absolute URL. Chrome on the development laptop gets a connection reset from `pages.dev`, so a browser pairing check on the live site still needs another network or the phone. Waiting on the human: the device matrix (H3) and the GitHub release variables from the runbook.
+
+## Device run fixes and redesign (2026-12-01)
+
+The first real-device run (iPhone with a Windows laptop on the live site) paired, scanned and streamed, and found three bugs, now fixed and logged in the [bug log](../test/bug-log.md): before/after showed the same picture twice before a page was found, the phone drew a sliver along a notebook binding as the page, and Clean colour turned real photos black. The laptop UI was rebuilt as a tool sidebar with one focused stage that follows the phone's open tool (`mode.set`), with CSS motion throughout. [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23).
+
+## Midnight redesign (2026-12-01)
+
+The interface was rebuilt in a dark midnight style with electric-blue glows and a matching light version: a one-screen home page, a full-height paired app with pill tabs and header menus (no long scrolling), and a floating glass tab bar on the phone. [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23).
+
+## Device-run UX fixes (2026-12-01)
+
+Live tracking now holds a steady page (median, dead zone and confirmed jumps), the laptop can pair a new phone from its connection menu, a phone whose link stops working gets a clear reconnect screen, secondary pages have a back button, and press and menu motion was tightened. [PR #23](https://github.com/Suman-Rajak/Phone-Bridge/pull/23).
+
+Codex verified the production domain returned HTTP 200 on 2026-12-02. The full physical device matrix remains open under H3. [Redesign verification and screenshots](../evidence/sessions/T26R.md)
+
+## T30 · Documentation set (2026-12-04)
+
+Codex wrote the product walkthrough, mode guide, troubleshooting and contributing instructions, checked package exports and tested a clean installation, build and development startup. The README links measured results while T27R and H3 remain open. [Session](../evidence/sessions/T30.md) · [PR #24](https://github.com/Suman-Rajak/Phone-Bridge/pull/24)
+
+## T31 · Submission check (2026-12-04)
+
+Codex verified public visibility and live pairing, captured the demo and both presenter screens, indexed screenshots and checked task records. Remaining checkpoints include physical results, T27E, T27R, H6, H7 and H8. [Submission checklist](../evidence/sessions/T31.md) · [PR #25](https://github.com/Suman-Rajak/Phone-Bridge/pull/25)
+
+## Roadmap update (2026-12-04)
+
+The maintainer reviewed the live site and reopened feature work as Phase 4b (T32–T40) of the [roadmap](../ROADMAP.md). The live document camera will be folded into Scanner as Show on screen (T32); T22 (TURN) is written locally and waits on H4. T32 started the new phase.
+
+## T32 · Show on screen (2026-12-04)
+
+Codex replaced the Live tool with a full-size scanner display and hands-free page changes. The worker compares page content before a new 500 ms hold. The new display control keeps the JSON v1 envelope. [PR #26](https://github.com/Suman-Rajak/Phone-Bridge/pull/26) SmartDoc passed its unchanged gate at 0.789064 mean IoU across nine frames. [Session and screenshots](../evidence/sessions/T32.md) · [ADR 0006](../design/adr/0006-show-on-screen.md)
+
+Next is T33, opening slides from the phone, at medium effort. T22 stays local pending H4.
+
+## T33 · Present slides sent from the phone (2026-12-04)
+
+Codex added a phone PDF picker, a 50 MB cap and a verified in-memory transfer to the laptop presenter. The sample opened on slide 1 and advanced from the phone. All 160 unit tests passed. [PR #27](https://github.com/Suman-Rajak/Phone-Bridge/pull/27) [Session and screenshots](../evidence/sessions/T33.md) · [Decisions](../design/decisions.md#t33--present-slides-sent-from-the-phone)
+
+Next is T34, the phone speaker view. Physical deck timing remains in T21.
+
+## T34 · Speaker view (2026-12-04)
+
+Codex synchronized the phone previews and timer with laptop navigation. The Edge fixture verified the 40,000-byte JPEG limit and recorded zero laptop tasks over 50 ms during the measured slide change. [PR #28](https://github.com/Suman-Rajak/Phone-Bridge/pull/28) · [Session and screenshots](../evidence/sessions/T34.md) · [Decisions](../design/decisions.md#t34--speaker-view-on-the-phone-clicker)
+
+The next Phase 4b task is T35 at high effort. It belongs to Stretch, so the remaining Should checks come first, including T21 device measurements and T22 cross-network pairing. On 2026-12-06 Wrangler listed both TURN secret names. [Remaining device checks](QUESTIONS.md#h3--physical-presenter-and-scanner-measurements-t21)
+
+## T22 · TURN and cross-network pairing (2026-12-06)
+
+Codex integrated Cloudflare TURN with the chosen origin checks and per-IP limit. All 30 Edge tests and 172 unit tests passed, including startup cancellation and direct pairing after a rejected lookup. [PR #29 and rollout results](https://github.com/Suman-Rajak/Phone-Bridge/pull/29) · [Session evidence](../evidence/sessions/T22.md) · [ADR 0005](../design/adr/0005-turn-relay.md)
+
+Next are the physical pairing check for T22 and T21 timings before T35. [Instructions](QUESTIONS.md#h3--physical-presenter-and-scanner-measurements-t21)

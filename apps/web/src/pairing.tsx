@@ -1,6 +1,5 @@
 import { Check, QrCode } from "lucide-react";
 import { useEffect, useState } from "react";
-import { flushSync } from "react-dom";
 import { initialPairing } from "@phonebridge/rtc/state";
 import type {
   Diagnostics,
@@ -10,63 +9,40 @@ import type {
 } from "@phonebridge/rtc";
 import { Drawer } from "./ui/overlay";
 import { Button, ErrorState, StatusPill } from "./ui/primitives";
-import { exposeTestCamera } from "./test-hooks";
 import { readDeviceName } from "./device-name";
+import { withViewTransition } from "./ui/view-transition";
 
-type TransitionDocument = Document & {
-  startViewTransition?: (update: () => void) => unknown;
+/** Plain-language title and next step for each pairing failure. */
+export const failures: Record<
+  PairingFailure,
+  { title: string; description: string }
+> = {
+  unsupported: {
+    title: "Pairing unavailable",
+    description:
+      "Open PhoneBridge in a browser that supports WebRTC over HTTPS.",
+  },
+  pairing_not_secure: {
+    title: "Pairing not secure",
+    description: "Scan a fresh QR code from your laptop.",
+  },
+  server_unavailable: {
+    title: "Couldn’t connect",
+    description: "Check that both devices can reach the signaling service.",
+  },
+  room_full: {
+    title: "Room is full",
+    description: "Another phone is already connected to this laptop.",
+  },
+  room_missing: {
+    title: "Pairing link expired",
+    description: "Open PhoneBridge on your laptop and scan its QR code.",
+  },
+  disconnected: {
+    title: "Connection lost",
+    description: "Start a new pairing session on your laptop.",
+  },
 };
-
-/** Morph the pairing card into the connected card where the browser can. */
-function revealConnection(update: () => void) {
-  const start = (document as TransitionDocument).startViewTransition;
-  const still =
-    typeof matchMedia === "function" &&
-    matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (typeof start !== "function" || still || document.hidden) {
-    update();
-    return;
-  }
-  // The transition runs the update at its next rendering opportunity, which a
-  // background or occluded tab may not get soon; never hold the state back.
-  let done = false;
-  const run = () => {
-    if (done) return;
-    done = true;
-    flushSync(update);
-  };
-  start.call(document, run);
-  setTimeout(run, 250);
-}
-
-const failures: Record<PairingFailure, { title: string; description: string }> =
-  {
-    unsupported: {
-      title: "Pairing unavailable",
-      description:
-        "Open PhoneBridge in a browser that supports WebRTC over HTTPS.",
-    },
-    pairing_not_secure: {
-      title: "Pairing not secure",
-      description: "Scan a fresh QR code from your laptop.",
-    },
-    server_unavailable: {
-      title: "Couldn’t connect",
-      description: "Check that both devices can reach the signaling service.",
-    },
-    room_full: {
-      title: "Room is full",
-      description: "Another phone is already connected to this laptop.",
-    },
-    room_missing: {
-      title: "Pairing link expired",
-      description: "Open PhoneBridge on your laptop and scan its QR code.",
-    },
-    disconnected: {
-      title: "Connection lost",
-      description: "Start a new pairing session on your laptop.",
-    },
-  };
 
 export function usePairing(role: "host" | "phone", room?: string) {
   const [snapshot, setSnapshot] = useState(() => initialPairing(role));
@@ -108,7 +84,7 @@ export function usePairing(role: "host" | "phone", room?: string) {
     const publish = (next: PairingSnapshot) => {
       const connecting = phase !== "connected" && next.phase === "connected";
       phase = next.phase;
-      if (connecting) revealConnection(() => setSnapshot(next));
+      if (connecting) withViewTransition(() => setSnapshot(next));
       else setSnapshot(next);
     };
     // Otherwise the QR library starts loading only after the room exists.
@@ -122,8 +98,6 @@ export function usePairing(role: "host" | "phone", room?: string) {
           siteOrigin: origin,
           deviceName,
           publish,
-          // Dev builds only: E2E caps the encoder to create real WebRTC congestion.
-          onCameraSender: import.meta.env.DEV ? exposeTestCamera : undefined,
         });
         setSession(activeSession);
         return activeSession.start(room, fingerprint);
@@ -195,7 +169,9 @@ export function PairingCode({ url }: { url: string }) {
       aria-label="Open pairing link"
     >
       {image ? (
-        <img alt="Pairing QR code" src={image} width={256} height={256} />
+        <span className="qr-frame">
+          <img alt="Pairing QR code" src={image} width={256} height={256} />
+        </span>
       ) : (
         // Same footprint as the code, so nothing moves when it appears.
         <span className="qr-placeholder" aria-hidden="true">
@@ -207,7 +183,20 @@ export function PairingCode({ url }: { url: string }) {
   );
 }
 
-export function VerificationCode({ sas }: { sas: string }) {
+export function VerificationCode({
+  sas,
+  compact = false,
+}: {
+  sas: string;
+  compact?: boolean;
+}) {
+  if (compact)
+    return (
+      <div className="verification-chip">
+        <span>Verification code</span>
+        <output aria-label="Verification code">{sas}</output>
+      </div>
+    );
   return (
     <div className="verification-code">
       <span className="icon-tile">
@@ -348,7 +337,8 @@ export function ConnectedCard({
         </span>
         Connected to {peerName ?? "your phone"}
       </h2>
-      <VerificationCode sas={sas} />
+      <VerificationCode sas={sas} compact />
+      <p className="muted">Check that your phone shows the same code.</p>
     </div>
   );
 }

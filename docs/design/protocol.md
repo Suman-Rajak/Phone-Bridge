@@ -10,6 +10,10 @@ The peers exchange JSON over `control` and `rt`, and binary frames over `bulk`. 
 
 ## Signaling
 
+Each browser requests `GET /ice` with its browser origin before creating a peer. Missing or disallowed origins receive 403. The Worker limits issuance by the Cloudflare connecting IP and returns 429 when throttled. It never caches responses. The response is `{ iceServers: [{ urls: string[], username?: string, credential?: string }] }`. Both ends validate Cloudflare endpoint addresses, drop port 53 and require credentials for TURN. The Worker falls back to STUN on provider or limiter failure. The client also falls back after three seconds or a failed request.
+
+The signaling socket sends a literal `ping` every 20 seconds. The edge returns a literal `pong` without forwarding it to the peer. These two transport keepalives are separate from the JSON messages below. A closed signaling socket does not interrupt already connected data channels. A lost data channel still ends the session.
+
 `POST /rooms` creates a room and returns `201` with `{ "room": "<token>" }`. The Worker encodes 16 cryptographically random bytes as 22 unpadded base64url characters. `GET /rooms/:token` upgrades an existing room connection to WebSocket. Browser origins must match the Worker’s comma-separated `ALLOWED_ORIGINS`. Local development allows the Vite loopback origins on port 5173.
 
 | Type          | Direction                     | Payload                                                                                                                                                                           |
@@ -25,6 +29,8 @@ Signaling uses strict JSON objects without the data channel envelope. The Worker
 
 ## Data channel JSON envelope
 
+T32 retains v1. Older peers reject the new `scan.show` type as unknown, and current peers reject retired camera messages and the former camera mode. Shared messages keep their meaning. Reload both tabs to get hands-free display on both devices.
+
 Each message is a flat object with `v: 1`, `id` as a UUID, `t` as the sender timestamp in milliseconds, and a `type` discriminator. Payload fields sit beside the envelope fields. Unknown fields and unknown types are invalid. Timestamps are finite and nonnegative. A receiver supplies the actual channel and known peer role when validating a frame.
 
 For an unsupported integer version, the receiver sends the returned `error` payload once over `control` with its own v1 envelope and ends the incompatible session. It drops incompatible error frames without replying. A malformed message or a message on the wrong channel or from the wrong role is rejected without inspecting its contents in the application. Bump the version and update this document for a breaking wire change.
@@ -34,11 +40,12 @@ For an unsupported integer version, the receiver sends the returned `error` payl
 | `hello`                    | Either | `device` is `laptop` or `phone` and matches the sender. `caps` is an array of strings. Optional `name` is a 1–40 character device label without control or bidirectional override characters, shown as plain text.                                                                    |
 | `ping`                     | Either | `seq` is an unsigned 32-bit sequence number. `t` is the sender’s ping time.                                                                                                                                                                                                           |
 | `pong`                     | Either | `seq` and `sentAt` echo the ping sequence and timestamp. `receivedAt` and `repliedAt` use the replying peer’s clock.                                                                                                                                                                  |
-| `mode.set`                 | Phone  | `mode` is `scan`, `doccam`, `clicker`, `ink`, or `clipboard`.                                                                                                                                                                                                                         |
+| `mode.set`                 | Phone  | `mode` is `scan`, `clicker`, `ink`, or `clipboard`. Sent once the connection opens and on every tool change; the laptop shows the matching workspace.                                                                                                                                 |
 | `surface.info`             | Laptop | `aspect` is positive width divided by height.                                                                                                                                                                                                                                         |
 | `scan.meta`                | Phone  | `scanId` is a UUID. `width`, `height`, and `bytes` are positive integers. `mime` is `image/jpeg`. `capturedAt` uses the phone’s clock. Optional `corners` contains four normalized `[x, y]` pairs in TL, TR, BR, BL order. Optional `replacesScanId` names a laptop-requested retake. |
+| `scan.show`                | Laptop | Boolean `enabled` requests hands-free page display. The phone still controls camera access and can pause automatic capture.                                                                                                                                                           |
 | `scan.retake`              | Laptop | `scanId` is the UUID of the page to replace. The phone opens Scan and sets `replacesScanId` on its next capture for this request.                                                                                                                                                     |
-| `file.offer`               | Either | `transferId` is a UUID. `name` is a nonempty untrusted string. `size` is a nonnegative byte count. `mime` is a string and `kind` is `file`, `scan`, or `clip-image`.                                                                                                                  |
+| `file.offer`               | Either | `transferId` is a UUID. `name` is a nonempty untrusted string. `size` is a nonnegative byte count. `mime` is a string and `kind` is `file`, `scan`, `clip-image`, `deck` (phone only), or `slide-preview` (laptop only).                                                              |
 | `file.accept`              | Either | `transferId` references the offer.                                                                                                                                                                                                                                                    |
 | `file.reject`              | Either | `transferId` references the offer. `reason` is optional text.                                                                                                                                                                                                                         |
 | `file.done`                | Either | `transferId` and `sha256`, a 64-character hex digest of the complete file.                                                                                                                                                                                                            |
@@ -48,13 +55,12 @@ For an unsupported integer version, the receiver sends the returned `error` payl
 | `pointer.recenter`         | Phone  | No payload.                                                                                                                                                                                                                                                                           |
 | `laser.set`                | Phone  | `on` is boolean.                                                                                                                                                                                                                                                                      |
 | `slide.next`, `slide.prev` | Phone  | No payload.                                                                                                                                                                                                                                                                           |
+| `slide.state`              | Laptop | One-based integer `page` and integer `count` with `page <= count`. Both zero clear the view when the deck closes.                                                                                                                                                                     |
 | `slide.goto`               | Phone  | `page` is a positive one-based page index.                                                                                                                                                                                                                                            |
 | `ink.begin`                | Phone  | `strokeId` is a UUID. `color` is `#RRGGBB`. `baseWidth` is positive.                                                                                                                                                                                                                  |
 | `ink.points`               | Phone  | `strokeId` and a batch of 1–256 `[x, y, t, pressure]` tuples. Coordinates and pressure are normalized from 0 to 1.                                                                                                                                                                    |
 | `ink.end`                  | Phone  | `strokeId` references an active stroke.                                                                                                                                                                                                                                               |
 | `ink.undo`, `ink.clear`    | Phone  | No payload.                                                                                                                                                                                                                                                                           |
-| `doccam.lock`              | Phone  | `locked` is a boolean. Freeze or resume the current live page transform on the laptop.                                                                                                                                                                                                |
-| `doccam.state`             | Phone  | `active` is boolean. `facingMode` is `environment` or `user`.                                                                                                                                                                                                                         |
 | `error`                    | Either | `code` and `message` are nonempty strings.                                                                                                                                                                                                                                            |
 
 The schema verifies a message’s shape. The application must verify transfer or stroke state, enforce feature-level limits, sanitize file names, and keep raw content out of logs. [Threat model](threat-model.md)
@@ -78,9 +84,9 @@ The phone sends `scan.meta` on `control`. Use its `scanId` for the bulk chunk UU
 2. The phone sends the ordered chunks and its `file.done` with the SHA-256. The laptop waits for both the digest and every declared byte because the two channels deliver independently.
 3. The laptop validates the JPEG dimensions and SHA-256 in a worker. It displays the scan and replies with `file.done` containing the verified digest. The phone shows success after receiving that reply. A failed check sends `file.reject`. A canceled or interrupted transfer releases its buffers.
 
-Scan transfer uses the existing version 1 schemas.
+Scan transfer keeps the existing payload fields.
 
-The phone adds `replacesScanId` only after receiving `scan.retake`. The laptop accepts a replacement only for a pending request and keeps the previous scan until the new JPEG passes verification. Existing capture messages keep their version 1 format.
+The phone adds `replacesScanId` only after receiving `scan.retake`. The laptop accepts a replacement only for a pending request and keeps the previous scan until the new JPEG passes verification. Existing capture messages keep their payload format.
 
 ### File transfer
 
@@ -90,9 +96,19 @@ After `file.accept`, the sender streams 16 KiB frames on `bulk`, pauses at 8 MiB
 
 Either peer may send `file.cancel` during a transfer. Both peers stop the active job and release its buffers. An interruption or stalled transfer also releases temporary data. The signaling Worker stays outside the file flow.
 
+### Presenting a PDF from the phone
+
+Only the phone can send a `file.offer` with `kind: "deck"` over `control`. This adds a new kind to v1. An older peer rejects the unknown kind. The phone checks the 50,000,000 byte limit and the first five bytes (`%PDF-`) before offering `application/pdf`. The laptop checks the size and MIME type before accepting. It verifies the SHA-256 and PDF signature before acknowledging receipt, then opens the sanitized name as plain text and the PDF in the presenter. A failed check rejects the transfer. The deck stays in memory until replaced, closed or disconnected.
+
+### Speaker view
+
+The laptop publishes `slide.state` over ordered control when a deck opens or the page changes. It sends `0 / 0` on close. Both the keyboard and the clicker update the laptop page first. A v1 peer that predates these messages rejects the new type or kind without reinterpreting existing payloads.
+
+The current and following pages travel as `file.offer` with `kind: "slide-preview"`, MIME `image/jpeg` and the one-based page number as a decimal filename ending in `.jpg`. The normal accept, bulk framing and SHA-256 handshake apply. Each JPEG is limited to 40,000 bytes. The phone keeps only the current and next page, checks image dimensions before display and drops out-of-date previews. The timer and wake lock are local to the phone.
+
 ### Text clipboard
 
-Either peer sends `clip.text` on `control` after the user selects Send. The existing version 1 validator allows up to 1,000,000 UTF-8 bytes. The receiving interface displays the text in a plain-text field and provides a Copy action when browser permissions or focus prevent an automatic laptop write.
+Either peer sends `clip.text` on `control` after the user selects Send. The validator allows up to 1,000,000 UTF-8 bytes. The receiving interface displays the text in a plain-text field and provides a Copy action when browser permissions or focus prevent an automatic laptop write.
 
 ## Short authentication string
 

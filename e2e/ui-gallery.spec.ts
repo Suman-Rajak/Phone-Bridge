@@ -113,10 +113,14 @@ test("laptop and phone shells at their intended viewports", async ({
 
   await page.setViewportSize(views[1].viewport);
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.goto("/p/example");
+  // Hold the phone in its connecting state: a mocked signaling socket never
+  // answers, so the shell and tool bar stay up (a dead link shows the
+  // disconnected screen instead).
+  await page.routeWebSocket(/\/rooms\//, () => {});
+  await page.goto("/p/AAAAAAAAAAAAAAAAAAAAAA#fp=" + "ab".repeat(32));
   await expect(page.getByRole("heading", { name: "Scanner" })).toBeVisible();
   const modeBar = page.getByRole("group", { name: "Phone tools" });
-  await expect(modeBar.getByRole("button")).toHaveCount(4);
+  await expect(modeBar.getByRole("button")).toHaveCount(3);
   await expectAccessible(page);
   await capture(page, "phone");
 
@@ -129,10 +133,8 @@ test("laptop and phone shells at their intended viewports", async ({
     expect(box?.width).toBeGreaterThanOrEqual(44);
     expect(box?.height).toBeGreaterThanOrEqual(44);
   }
-  const live = modeBar.getByRole("button", { name: "Live" });
-  await live.click();
-  await expect(live).toHaveAttribute("aria-pressed", "true");
-  await expect(
-    page.getByRole("heading", { name: "Document camera" }),
-  ).toBeVisible();
+  const present = modeBar.getByRole("button", { name: "Present" });
+  await present.click();
+  await expect(present).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "Presenter" })).toBeVisible();
 });

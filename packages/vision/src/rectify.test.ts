@@ -164,3 +164,41 @@ test("rectifies four perspective-distorted landmarks within two pixels and rotat
     source.delete();
   }
 });
+
+test("keeps the paper white when a bright speck sits on a dark background", () => {
+  // A real photo: white paper with text, plus a dark tablecloth edge holding
+  // one bright speck. Its ratio to the blurred background is huge, and a
+  // min-max stretch on it once turned the whole clean page black.
+  const width = 200;
+  const height = 280;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const cloth = y < 60;
+      const text = !cloth && y % 20 < 3 && x > 20 && x < 180;
+      const value = cloth ? 8 : text ? 40 : 225;
+      data[i] = data[i + 1] = data[i + 2] = value;
+      data[i + 3] = 255;
+    }
+  const speck = (30 * width + 100) * 4;
+  data[speck] = data[speck + 1] = data[speck + 2] = 255;
+  const full: Corners = [
+    { x: 0, y: 0 },
+    { x: 1, y: 0 },
+    { x: 1, y: 1 },
+    { x: 0, y: 1 },
+  ];
+  for (const mode of ["clean", "grayscale"] as const) {
+    const result = rectifyPage(cv, { width, height, data }, full, mode, 0);
+    let paper = 0;
+    let count = 0;
+    for (let y = 150; y < 270; y++)
+      for (let x = 30; x < 170; x++) {
+        if (y % 20 < 5) continue;
+        paper += result.data[(y * result.width + x) * 4];
+        count++;
+      }
+    expect(paper / count, mode).toBeGreaterThan(200);
+  }
+});

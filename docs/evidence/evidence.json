@@ -1,5 +1,5 @@
 {
-  "head": "ea9652046c34a9dd9995bb6a4cb5b717108f3f46",
+  "head": "06468983784880bc399d85470ed84ba43fabcaf2",
   "commits": [
     {
       "sha": "18f545c8865cae1812b376d9d1a6040223a13cf5",
@@ -275,315 +275,6 @@
       }
     },
     {
-      "sha": "9b85ce2030683dc0cedc6be7ddf93c6ab8251cc0",
-      "parents": [
-        "fc2c1549cce9718d779d733753cfb11be843bc06"
-      ],
-      "date": "2026-11-29",
-      "subject": "feat(sensors): add pointer tracking and realtime benchmarks",
-      "trailers": {
-        "Codex-Stage": "Build",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Grouped the existing sensor pipeline with its trace measurements."
-      }
-    },
-    {
-      "sha": "59d8688bd20a5e7acd8d40cd43c6d4d7043e7dd8",
-      "parents": [
-        "9b85ce2030683dc0cedc6be7ddf93c6ab8251cc0"
-      ],
-      "date": "2026-11-29",
-      "subject": "feat(rtc): support camera quality changes and presenter controls",
-      "trailers": {
-        "Codex-Stage": "Build",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Reviewed the protocol and RTC changes as one transport update."
-      }
-    },
-    {
-      "sha": "de2fd76b8e6eff05befdeb6b99f5b3623b5d50e9",
-      "parents": [
-        "59d8688bd20a5e7acd8d40cd43c6d4d7043e7dd8"
-      ],
-      "date": "2026-11-29",
-      "subject": "feat(web): integrate live tracking and PDF presentation",
-      "trailers": {
-        "Codex-Stage": "Build",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Kept the shared shell, styles and workspace dependencies with the new views."
-      }
-    },
-    {
-      "sha": "2728d9df3fafd4a988f0c20899ffb1f12ff8ca0b",
-      "parents": [
-        "de2fd76b8e6eff05befdeb6b99f5b3623b5d50e9"
-      ],
-      "date": "2026-11-29",
-      "subject": "feat(clipboard): share verified clipboard images",
-      "trailers": {
-        "Codex-Stage": "Build",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Grouped image clipboard handling with the associated file transfer changes."
-      }
-    },
-    {
-      "sha": "30d533ec08daf2e0f828939c99ea7dae9e1ace2c",
-      "parents": [
-        "2728d9df3fafd4a988f0c20899ffb1f12ff8ca0b"
-      ],
-      "date": "2026-11-29",
-      "subject": "test(e2e): cover camera quality, presentation and clipboard flows",
-      "trailers": {
-        "Codex-Stage": "Test",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Preserved browser coverage and captured evidence for the pending features."
-      }
-    },
-    {
-      "sha": "5a949c9166aff890cf56a6b60f4fdf841a13ee71",
-      "parents": [
-        "30d533ec08daf2e0f828939c99ea7dae9e1ace2c"
-      ],
-      "date": "2026-11-29",
-      "subject": "docs(roadmap): update requirements and record feature progress",
-      "trailers": {
-        "Codex-Stage": "Plan",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Preserved the updated roadmap, decisions and progress notes as supplied."
-      }
-    },
-    {
-      "sha": "f5352f6994d4950ab1b0b586c89c6fdf86998ca9",
-      "parents": [
-        "5a949c9166aff890cf56a6b60f4fdf841a13ee71"
-      ],
-      "date": "2026-11-29",
-      "subject": "feat(pairing): identify paired devices and show connection feedback",
-      "trailers": {
-        "Codex-Stage": "Build",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Grouped the existing pairing and device-name changes with their protocol and timing evidence."
-      }
-    },
-    {
-      "sha": "55ee32d1624a36f3216192d7d76b757b61fbc724",
-      "parents": [
-        "f5352f6994d4950ab1b0b586c89c6fdf86998ca9"
-      ],
-      "date": "2026-11-29",
-      "subject": "feat(doccam): compare the outlined camera feed with the flattened page",
-      "trailers": {
-        "Codex-Stage": "Build",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Kept the live comparison implementation with its geometry checks and screenshot."
-      }
-    },
-    {
-      "sha": "18a2f82ad7bf8044a2e7cb1fec3b2b1df97af380",
-      "parents": [
-        "55ee32d1624a36f3216192d7d76b757b61fbc724"
-      ],
-      "date": "2026-11-29",
-      "subject": "feat(demo): add the guided landing flow and sample assets",
-      "trailers": {
-        "Codex-Stage": "Build",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Grouped the guided flow, shared interface changes, and reproducible demo assets."
-      }
-    },
-    {
-      "sha": "7a17e32b4950287a5f17e402cb5fb55199eaf242",
-      "parents": [
-        "18a2f82ad7bf8044a2e7cb1fec3b2b1df97af380"
-      ],
-      "date": "2026-11-29",
-      "subject": "docs(evidence): record demo results and updated roadmap progress",
-      "trailers": {
-        "Codex-Stage": "Document",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Preserved the supplied measurements, screenshots, decisions, and remaining human checkpoints."
-      }
-    },
-    {
-      "sha": "9d73bc1a9f7d08645e343cdc12262384c9737275",
-      "parents": [
-        "7a17e32b4950287a5f17e402cb5fb55199eaf242"
-      ],
-      "date": "2026-11-29",
-      "subject": "feat(evidence): export reproducible commit attribution by revision",
-      "trailers": {
-        "Codex-Stage": "Automate",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Compared the exported fields and commit graph to Git before publishing the snapshot.",
-        "Codex-Capabilities": "exec"
-      }
-    },
-    {
-      "sha": "0cc2338fbe631f94ff8e9f3b8d256e30cb87e084",
-      "parents": [
-        "9d73bc1a9f7d08645e343cdc12262384c9737275"
-      ],
-      "date": "2026-11-29",
-      "subject": "docs(evidence): link task artifacts and qualify authoring provenance",
-      "trailers": {
-        "Codex-Stage": "Document",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Audited the historical claims, original tracker edit, verification artifacts and gaps.",
-        "Codex-Capabilities": "exec"
-      }
-    },
-    {
-      "sha": "a9445af4aa5162dc6c0b877f4b3266d1e9d83d1b",
-      "parents": [
-        "0cc2338fbe631f94ff8e9f3b8d256e30cb87e084"
-      ],
-      "date": "2026-11-29",
-      "subject": "docs(evidence): describe the build and verification for five tasks",
-      "trailers": {
-        "Codex-Stage": "Document",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Matched each task summary to the recorded implementation and verification."
-      }
-    },
-    {
-      "sha": "a654587e6ba50651b4c8dfa8e5a8c2eb85d858e3",
-      "parents": [
-        "a9445af4aa5162dc6c0b877f4b3266d1e9d83d1b"
-      ],
-      "date": "2026-11-29",
-      "subject": "bench(vision): record the first official SmartDoc measurement",
-      "trailers": {
-        "Codex-Stage": "Test",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Reproduced the container mismatch and verified two independent official sample runs.",
-        "Codex-Capabilities": "skill:vision-bench, skill:bug-fix"
-      }
-    },
-    {
-      "sha": "d6220b6acb49e06f82ea7cc21d639ba7c9fe67a3",
-      "parents": [
-        "a9445af4aa5162dc6c0b877f4b3266d1e9d83d1b"
-      ],
-      "date": "2026-11-29",
-      "subject": "test(web): verify the final shell and stable camera and theme states",
-      "trailers": {
-        "Codex-Stage": "Test",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Diagnosed the hosted assertions and integrated the prepared T26 shell corrections.",
-        "Codex-Capabilities": "skill:bug-fix, github-actions"
-      }
-    },
-    {
-      "sha": "4e1f7484cb7737a816c4d37bc5eada27382a329b",
-      "parents": [
-        "a654587e6ba50651b4c8dfa8e5a8c2eb85d858e3",
-        "d6220b6acb49e06f82ea7cc21d639ba7c9fe67a3"
-      ],
-      "date": "2026-11-29",
-      "subject": "test(vision): integrate feature checks and link the baseline review",
-      "trailers": {
-        "Codex-Stage": "Test",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Integrated the reviewed benchmark with the latest feature branch."
-      }
-    },
-    {
-      "sha": "29f52ea14cc657231366e97cae0dfa19729a3d3b",
-      "parents": [
-        "4e1f7484cb7737a816c4d37bc5eada27382a329b"
-      ],
-      "date": "2026-11-29",
-      "subject": "ci(vision): gate pull requests on the measured SmartDoc score",
-      "trailers": {
-        "Codex-Stage": "Automate",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Verified comparable runs, the tolerated drop and archive integrity.",
-        "Codex-Capabilities": "skill:vision-bench, github-actions"
-      }
-    },
-    {
-      "sha": "a1ded986ead37966e37142b01621af6fd5de2a07",
-      "parents": [
-        "29f52ea14cc657231366e97cae0dfa19729a3d3b"
-      ],
-      "date": "2026-11-29",
-      "subject": "test(vision): exercise the hosted regression gate with a temporary drop",
-      "trailers": {
-        "Codex-Stage": "Test",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "The roadmap requires a real failing CI run before reverting the probe.",
-        "Codex-Capabilities": "github-actions"
-      }
-    },
-    {
-      "sha": "3c0bd03a3e6ec4a5b19ac35db83b3ca8a1b00bf4",
-      "parents": [
-        "a1ded986ead37966e37142b01621af6fd5de2a07"
-      ],
-      "date": "2026-11-29",
-      "subject": "ci(vision): fetch a cold cache from the official archive endpoints",
-      "trailers": {
-        "Codex-Stage": "Automate",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Hosted Node downloads returned HTTP 403 before scoring.",
-        "Codex-Capabilities": "github-actions"
-      }
-    },
-    {
-      "sha": "7bea2d773a764e971bb98f90358f53b94ec5f790",
-      "parents": [
-        "3c0bd03a3e6ec4a5b19ac35db83b3ca8a1b00bf4"
-      ],
-      "date": "2026-11-30",
-      "subject": "test(vision): restore measured scores after the hosted regression probe",
-      "trailers": {
-        "Codex-Stage": "Test",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "The hosted gate rejected the deliberate drop on the official nine-frame sample.",
-        "Codex-Capabilities": "github-actions"
-      }
-    },
-    {
       "sha": "f4bd5997c11fa72a520ae8345fd8b0dcb7c6f47c",
       "parents": [
         "fc2c1549cce9718d779d733753cfb11be843bc06"
@@ -596,38 +287,6 @@
         "Codex-Model": "GPT-6.2 Astra",
         "Codex-Effort": "high",
         "Codex-Why": "Integrated the roadmap features after the full hosted suite passed.",
-        "Codex-Capabilities": "github-actions"
-      }
-    },
-    {
-      "sha": "73c7102bc271e3c6e73797c4cbd90ce362e5782e",
-      "parents": [
-        "7bea2d773a764e971bb98f90358f53b94ec5f790",
-        "f4bd5997c11fa72a520ae8345fd8b0dcb7c6f47c"
-      ],
-      "date": "2026-11-30",
-      "subject": "ci(vision): verify the gate against the merged reference",
-      "trailers": {
-        "Codex-Stage": "Automate",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Retained the measured failure and restored the unchanged detector on main."
-      }
-    },
-    {
-      "sha": "a41119fdb35388ee345a2fbfaec1b58e70ff7019",
-      "parents": [
-        "73c7102bc271e3c6e73797c4cbd90ce362e5782e"
-      ],
-      "date": "2026-11-30",
-      "subject": "docs(vision): record hosted gate failure and recovery",
-      "trailers": {
-        "Codex-Stage": "Test",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Linked the real failing and recovered benchmark runs.",
         "Codex-Capabilities": "github-actions"
       }
     },
@@ -648,54 +307,6 @@
       }
     },
     {
-      "sha": "1f7d0ca8bf0ddcbbda5698887fdafbcf46de2d78",
-      "parents": [
-        "a41119fdb35388ee345a2fbfaec1b58e70ff7019",
-        "ee4e46236134db0b497c5d4b5b8427c5c473145c"
-      ],
-      "date": "2026-12-01",
-      "subject": "chore(automation): link the identical merged T12 base",
-      "trailers": {
-        "Codex-Stage": "Automate",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Aligned identical trees after the required squash merge without rewriting history."
-      }
-    },
-    {
-      "sha": "8ff6bae82632aee123ce90ebd4dab5f73e15c8ae",
-      "parents": [
-        "1f7d0ca8bf0ddcbbda5698887fdafbcf46de2d78"
-      ],
-      "date": "2026-12-01",
-      "subject": "ci(automation): schedule measurements and verify deployment packages",
-      "trailers": {
-        "Codex-Stage": "Automate",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Reused the measured gate and kept live Cloudflare deployments pending as requested.",
-        "Codex-Capabilities": "scheduled-task, github-actions"
-      }
-    },
-    {
-      "sha": "fe8c9611c98110e63cf60a162fbdeb29ef7beb86",
-      "parents": [
-        "8ff6bae82632aee123ce90ebd4dab5f73e15c8ae"
-      ],
-      "date": "2026-12-01",
-      "subject": "feat(evidence): generate and display lifecycle records from Git history",
-      "trailers": {
-        "Codex-Stage": "Automate",
-        "Codex-Surface": "app",
-        "Codex-Model": "GPT-6.2 Astra",
-        "Codex-Effort": "high",
-        "Codex-Why": "Verified the ledger, stage views and browser checks against repository history.",
-        "Codex-Capabilities": "github-actions, scheduled-task"
-      }
-    },
-    {
       "sha": "f3748542e5c07046acf19555b6b0dc5a528412d8",
       "parents": [
         "ee4e46236134db0b497c5d4b5b8427c5c473145c"
@@ -712,19 +323,300 @@
       }
     },
     {
-      "sha": "ea9652046c34a9dd9995bb6a4cb5b717108f3f46",
+      "sha": "4e11c0ea6ebdab3ed6bcecb3ef1ae5ac9128bb6a",
       "parents": [
-        "fe8c9611c98110e63cf60a162fbdeb29ef7beb86",
         "f3748542e5c07046acf19555b6b0dc5a528412d8"
       ],
       "date": "2026-12-01",
-      "subject": "chore(automation): include the verified clipboard fix",
+      "subject": "T27: Automate measurements and publish the Codex evidence pack (#22)",
       "trailers": {
         "Codex-Stage": "Automate",
         "Codex-Surface": "app",
         "Codex-Model": "GPT-6.2 Astra",
         "Codex-Effort": "high",
-        "Codex-Why": "Generated the evidence snapshot from the integrated feature history."
+        "Codex-Why": "Exercised real benchmarks, evidence generation, browser compatibility and packaging.",
+        "Codex-Capabilities": "scheduled-task, github-actions"
+      }
+    },
+    {
+      "sha": "9e1d5d428a001fc443edd9baa916829287cb4890",
+      "parents": [
+        "4e11c0ea6ebdab3ed6bcecb3ef1ae5ac9128bb6a"
+      ],
+      "date": "2026-12-01",
+      "subject": "bench(nightly): record SmartDoc measurement for 2026-12-01",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "none",
+        "Codex-Model": "none",
+        "Codex-Effort": "low",
+        "Codex-Why": "Scheduled Actions recorded the detector output.",
+        "Codex-Capabilities": "github-actions"
+      }
+    },
+    {
+      "sha": "1941c2ba76cdf253b71030853d1ed8bfcc1df3f3",
+      "parents": [
+        "9e1d5d428a001fc443edd9baa916829287cb4890"
+      ],
+      "date": "2026-12-01",
+      "subject": "deploy",
+      "trailers": {}
+    },
+    {
+      "sha": "7842aae4c323096a55807fea3403c65bd5de31bb",
+      "parents": [
+        "1941c2ba76cdf253b71030853d1ed8bfcc1df3f3"
+      ],
+      "date": "2026-12-02",
+      "subject": "feat(web): refresh paired tools and stabilize document capture",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Verify the coordinated UI, pairing and vision changes against the revised roadmap.",
+        "Codex-Capabilities": "exec, image-input"
+      }
+    },
+    {
+      "sha": "8f20c15593cae5a94bb2f1ce6c378dacdc7e7c7e",
+      "parents": [
+        "7842aae4c323096a55807fea3403c65bd5de31bb"
+      ],
+      "date": "2026-12-02",
+      "subject": "docs(evidence): link redesign verification and the live custom domain",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Cross-check the updated roadmap and design against the live domain, regression tests and visual evidence.",
+        "Codex-Capabilities": "exec, image-input, github-actions"
+      }
+    },
+    {
+      "sha": "b54f87075ca85842021203dca48c0d077d1e35ae",
+      "parents": [
+        "8f20c15593cae5a94bb2f1ce6c378dacdc7e7c7e"
+      ],
+      "date": "2026-12-04",
+      "subject": "test(presenter): open the laptop tool before selecting a deck",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Exercise the visible presenter flow after the tool navigation redesign.",
+        "Codex-Capabilities": "exec, skill:bug-fix"
+      }
+    },
+    {
+      "sha": "df55c897d68e6fb68ede8856ba5f5d5f563c2d82",
+      "parents": [
+        "b54f87075ca85842021203dca48c0d077d1e35ae"
+      ],
+      "date": "2026-12-04",
+      "subject": "test(web): check contrast after entrance and follow phone tool selection",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Reproduce and resolve browser timing failures across paired tabs.",
+        "Codex-Capabilities": "exec, skill:bug-fix, github-actions"
+      }
+    },
+    {
+      "sha": "6f346dc3614591526867b34a9677df6e0c883192",
+      "parents": [
+        "df55c897d68e6fb68ede8856ba5f5d5f563c2d82"
+      ],
+      "date": "2026-12-04",
+      "subject": "ci(vision): retain the PR base for the baseline comparison",
+      "trailers": {
+        "Codex-Stage": "Automate",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Follow the failed hosted comparison across nightly main updates.",
+        "Codex-Capabilities": "exec, github-actions, skill:bug-fix"
+      }
+    },
+    {
+      "sha": "407478719a23e8afad649589db23f1d8371673ef",
+      "parents": [
+        "6f346dc3614591526867b34a9677df6e0c883192"
+      ],
+      "date": "2026-12-04",
+      "subject": "docs(product): guide users through pairing, tools and clean setup",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Verify setup, package documentation and user guidance across the redesigned flows.",
+        "Codex-Capabilities": "exec, image-input"
+      }
+    },
+    {
+      "sha": "1af7e47db7f7f3fa1d66caa2949287f65ea7029d",
+      "parents": [
+        "407478719a23e8afad649589db23f1d8371673ef"
+      ],
+      "date": "2026-12-04",
+      "subject": "docs(ship): capture live pairing and sample slide control",
+      "trailers": {
+        "Codex-Stage": "Ship",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Verify the live custom domain with separate browser contexts and redact pairing details.",
+        "Codex-Capabilities": "exec, image-input"
+      }
+    },
+    {
+      "sha": "f2e8b5b40912ac11c7bdb3034d918efcf038467c",
+      "parents": [
+        "1af7e47db7f7f3fa1d66caa2949287f65ea7029d"
+      ],
+      "date": "2026-12-04",
+      "subject": "docs(review): audit task records and submission evidence",
+      "trailers": {
+        "Codex-Stage": "Review",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Match public evidence against all roadmap tasks and check reachable Git content.",
+        "Codex-Capabilities": "exec, github-actions"
+      }
+    },
+    {
+      "sha": "bcb95562ba9fdb409663c6d190121814c38d988a",
+      "parents": [
+        "f2e8b5b40912ac11c7bdb3034d918efcf038467c"
+      ],
+      "date": "2026-12-04",
+      "subject": "docs(evidence): publish the eight-stage ledger and submission links",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6",
+        "Codex-Effort": "high",
+        "Codex-Why": "Validate generated attribution and local documentation links.",
+        "Codex-Capabilities": "exec, github-actions"
+      }
+    },
+    {
+      "sha": "0ba1ae3fc82a3950151f98b61c4e4fd4146f6633",
+      "parents": [
+        "407478719a23e8afad649589db23f1d8371673ef"
+      ],
+      "date": "2026-12-04",
+      "subject": "test(theme): wait for the exact restored background after reload",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Reproduce the hosted transition race and verify the unchanged colour assertion three times.",
+        "Codex-Capabilities": "skill:bug-fix, exec, github-actions"
+      }
+    },
+    {
+      "sha": "b1f1d0afe629866dce7e9712c46077a8aae39976",
+      "parents": [
+        "bcb95562ba9fdb409663c6d190121814c38d988a",
+        "0ba1ae3fc82a3950151f98b61c4e4fd4146f6633"
+      ],
+      "date": "2026-12-04",
+      "subject": "test(theme): include the verified T30 browser check",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Keep submission verification aligned with the documentation branch."
+      }
+    },
+    {
+      "sha": "94a07b2174ce77e7492f71ace2b244b44b74d7c6",
+      "parents": [
+        "b1f1d0afe629866dce7e9712c46077a8aae39976"
+      ],
+      "date": "2026-12-04",
+      "subject": "docs(evidence): record the visible Codex setting and link the correction",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Ground model and effort attribution in the visible PhoneBridge thread.",
+        "Codex-Capabilities": "exec, image-input, skill:computer-use, github-actions"
+      }
+    },
+    {
+      "sha": "d9ec8dd9a2518567165a40a41b48aa933474eeb1",
+      "parents": [
+        "1941c2ba76cdf253b71030853d1ed8bfcc1df3f3"
+      ],
+      "date": "2026-12-02",
+      "subject": "bench(nightly): record SmartDoc measurement for 2026-12-02",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "none",
+        "Codex-Model": "none",
+        "Codex-Effort": "low",
+        "Codex-Why": "Scheduled Actions recorded the detector output.",
+        "Codex-Capabilities": "github-actions"
+      }
+    },
+    {
+      "sha": "51a13292f9dcabfa60bac9535570a739c26686f8",
+      "parents": [
+        "d9ec8dd9a2518567165a40a41b48aa933474eeb1"
+      ],
+      "date": "2026-12-04",
+      "subject": "T26R: Refresh paired tools and stabilize document capture (#23)",
+      "trailers": {
+        "Codex-Stage": "Build",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Validate the paired tools, document tracking and browser regressions before integration.",
+        "Codex-Capabilities": "exec, github-actions, image-input"
+      }
+    },
+    {
+      "sha": "1f2a6fa219851e71990a8d7882f12ffae206341d",
+      "parents": [
+        "51a13292f9dcabfa60bac9535570a739c26686f8"
+      ],
+      "date": "2026-12-04",
+      "subject": "T30: Document the live tools and clean developer setup (#24)",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Verify clean setup, the user guides and browser flows against the redesigned tools.",
+        "Codex-Capabilities": "exec, github-actions, image-input"
+      }
+    },
+    {
+      "sha": "06468983784880bc399d85470ed84ba43fabcaf2",
+      "parents": [
+        "94a07b2174ce77e7492f71ace2b244b44b74d7c6",
+        "1f2a6fa219851e71990a8d7882f12ffae206341d"
+      ],
+      "date": "2026-12-04",
+      "subject": "docs(evidence): incorporate the merged documentation and verified presenter checks",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.2 Astra",
+        "Codex-Effort": "medium",
+        "Codex-Why": "Tie the submission snapshot to the tested T30 revision."
       }
     }
   ],
@@ -748,8 +640,7 @@
         "docs/plan"
       ],
       "shas": [
-        "3e4eb44ab5f5825da3b01d033ab51677ccec34c8",
-        "5a949c9166aff890cf56a6b60f4fdf841a13ee71"
+        "3e4eb44ab5f5825da3b01d033ab51677ccec34c8"
       ]
     },
     {
@@ -770,15 +661,10 @@
         "d895ce9058e9d67a0bd3cac3edac78106c2b1b26",
         "97f607a2350ea07a3b43dcb81394adb8e079ca92",
         "fc2c1549cce9718d779d733753cfb11be843bc06",
-        "9b85ce2030683dc0cedc6be7ddf93c6ab8251cc0",
-        "59d8688bd20a5e7acd8d40cd43c6d4d7043e7dd8",
-        "de2fd76b8e6eff05befdeb6b99f5b3623b5d50e9",
-        "2728d9df3fafd4a988f0c20899ffb1f12ff8ca0b",
-        "f5352f6994d4950ab1b0b586c89c6fdf86998ca9",
-        "55ee32d1624a36f3216192d7d76b757b61fbc724",
-        "18a2f82ad7bf8044a2e7cb1fec3b2b1df97af380",
         "f4bd5997c11fa72a520ae8345fd8b0dcb7c6f47c",
-        "f3748542e5c07046acf19555b6b0dc5a528412d8"
+        "f3748542e5c07046acf19555b6b0dc5a528412d8",
+        "7842aae4c323096a55807fea3403c65bd5de31bb",
+        "51a13292f9dcabfa60bac9535570a739c26686f8"
       ]
     },
     {
@@ -790,13 +676,12 @@
       ],
       "shas": [
         "d986e527c809e2133f7ff65665af47c3fc394e01",
-        "30d533ec08daf2e0f828939c99ea7dae9e1ace2c",
-        "a654587e6ba50651b4c8dfa8e5a8c2eb85d858e3",
-        "d6220b6acb49e06f82ea7cc21d639ba7c9fe67a3",
-        "4e1f7484cb7737a816c4d37bc5eada27382a329b",
-        "a1ded986ead37966e37142b01621af6fd5de2a07",
-        "7bea2d773a764e971bb98f90358f53b94ec5f790",
-        "a41119fdb35388ee345a2fbfaec1b58e70ff7019"
+        "9e1d5d428a001fc443edd9baa916829287cb4890",
+        "b54f87075ca85842021203dca48c0d077d1e35ae",
+        "df55c897d68e6fb68ede8856ba5f5d5f563c2d82",
+        "0ba1ae3fc82a3950151f98b61c4e4fd4146f6633",
+        "b1f1d0afe629866dce7e9712c46077a8aae39976",
+        "d9ec8dd9a2518567165a40a41b48aa933474eeb1"
       ]
     },
     {
@@ -804,7 +689,9 @@
       "paths": [
         "docs/design/threat-model.md"
       ],
-      "shas": []
+      "shas": [
+        "f2e8b5b40912ac11c7bdb3034d918efcf038467c"
+      ]
     },
     {
       "name": "Document",
@@ -813,9 +700,12 @@
         "docs/evidence/sessions"
       ],
       "shas": [
-        "7a17e32b4950287a5f17e402cb5fb55199eaf242",
-        "0cc2338fbe631f94ff8e9f3b8d256e30cb87e084",
-        "a9445af4aa5162dc6c0b877f4b3266d1e9d83d1b"
+        "8f20c15593cae5a94bb2f1ce6c378dacdc7e7c7e",
+        "407478719a23e8afad649589db23f1d8371673ef",
+        "bcb95562ba9fdb409663c6d190121814c38d988a",
+        "94a07b2174ce77e7492f71ace2b244b44b74d7c6",
+        "1f2a6fa219851e71990a8d7882f12ffae206341d",
+        "06468983784880bc399d85470ed84ba43fabcaf2"
       ]
     },
     {
@@ -823,7 +713,9 @@
       "paths": [
         "docs/ship"
       ],
-      "shas": []
+      "shas": [
+        "1af7e47db7f7f3fa1d66caa2949287f65ea7029d"
+      ]
     },
     {
       "name": "Automate",
@@ -834,18 +726,12 @@
       ],
       "shas": [
         "22349e35074a73dbfaaf6516c70319440cb22173",
-        "9d73bc1a9f7d08645e343cdc12262384c9737275",
-        "29f52ea14cc657231366e97cae0dfa19729a3d3b",
-        "3c0bd03a3e6ec4a5b19ac35db83b3ca8a1b00bf4",
-        "73c7102bc271e3c6e73797c4cbd90ce362e5782e",
         "ee4e46236134db0b497c5d4b5b8427c5c473145c",
-        "1f7d0ca8bf0ddcbbda5698887fdafbcf46de2d78",
-        "8ff6bae82632aee123ce90ebd4dab5f73e15c8ae",
-        "fe8c9611c98110e63cf60a162fbdeb29ef7beb86",
-        "ea9652046c34a9dd9995bb6a4cb5b717108f3f46"
+        "4e11c0ea6ebdab3ed6bcecb3ef1ae5ac9128bb6a",
+        "6f346dc3614591526867b34a9677df6e0c883192"
       ]
     }
   ],
   "verifiedReviews": [],
-  "reviewsCheckedAt": "2026-11-30"
+  "reviewsCheckedAt": "2026-12-03"
 }

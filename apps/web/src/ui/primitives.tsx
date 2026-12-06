@@ -8,7 +8,7 @@ export function Brand() {
       <span className="brand-mark">
         <Link2 aria-hidden="true" />
       </span>
-      PhoneBridge
+      <span className="brand-name">PhoneBridge</span>
     </div>
   );
 }

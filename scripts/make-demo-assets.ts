@@ -10,11 +10,11 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 const out = resolve(import.meta.dirname, "../apps/web/public");
 
 // Light-theme tokens from docs/design/ui.md.
-const ink = rgb(0x15 / 255, 0x28 / 255, 0x22 / 255);
-const muted = rgb(0x4d / 255, 0x62 / 255, 0x59 / 255);
-const line = rgb(0xd5 / 255, 0xe0 / 255, 0xda / 255);
-const accent = rgb(0x12 / 255, 0x63 / 255, 0x4d / 255);
-const accentSoft = rgb(0xde / 255, 0xf0 / 255, 0xe7 / 255);
+const ink = rgb(0x0a / 255, 0x13 / 255, 0x30 / 255);
+const muted = rgb(0x4a / 255, 0x56 / 255, 0x77 / 255);
+const line = rgb(0xdb / 255, 0xe2 / 255, 0xf2 / 255);
+const accent = rgb(0x24 / 255, 0x50 / 255, 0xf0 / 255);
+const accentSoft = rgb(0xe7 / 255, 0xed / 255, 0xff / 255);
 const white = rgb(1, 1, 1);
 const laser = rgb(1, 0x2d / 255, 0x2d / 255);
 
@@ -259,7 +259,7 @@ async function sampleSlides() {
   }
   slide(4, "Scan, show and share", [
     "Scan pages into a PDF on this laptop.",
-    "Show a page live as a document camera.",
+    "Show the next scan on screen.",
     "Send text and images between your devices.",
   ]);
   slide(
@@ -279,7 +279,7 @@ async function sampleSlides() {
 const linkPaths =
   '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/>';
 
-/** The brand mark: a rounded accent square with the link glyph. */
+/** The brand mark: a rounded electric-blue square with the link glyph. */
 function markSvg(
   size: number,
   { padding = 0, radius = 0.22, glyphScale = 0.56 } = {},
@@ -287,7 +287,7 @@ function markSvg(
   const inner = size - padding * 2;
   const glyph = inner * glyphScale;
   const offset = padding + (inner - glyph) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect x="${padding}" y="${padding}" width="${inner}" height="${inner}" rx="${inner * radius}" fill="#12634d"/><g transform="translate(${offset} ${offset}) scale(${glyph / 24})" fill="none" stroke="#ffffff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${linkPaths}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><defs><linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b93ff"/><stop offset="1" stop-color="#2347e6"/></linearGradient></defs><rect x="${padding}" y="${padding}" width="${inner}" height="${inner}" rx="${inner * radius}" fill="url(#mark)"/><g transform="translate(${offset} ${offset}) scale(${glyph / 24})" fill="none" stroke="#ffffff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${linkPaths}</g></svg>`;
 }
 
 /**
@@ -328,25 +328,28 @@ function decorativeCode(size: number) {
           `<rect x="${x * cell}" y="${y * cell}" width="${cell + 0.3}" height="${cell + 0.3}"/>`,
         );
     }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="#152822" shape-rendering="crispEdges">${rects.join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="#0a1330" shape-rendering="crispEdges">${rects.join("")}</svg>`;
 }
 
 const socialHtml = `<!doctype html><html><head><meta charset="utf-8"><style>
   * { margin: 0; box-sizing: border-box; }
-  body { width: 1200px; height: 630px; font-family: "Segoe UI", system-ui, sans-serif; background: #f4f7f6; color: #152822; display: grid; grid-template-columns: 1fr 380px; align-items: center; gap: 56px; padding: 0 88px; }
+  body { width: 1200px; height: 630px; font-family: "Segoe UI", system-ui, sans-serif; color: #eef2ff; display: grid; grid-template-columns: 1fr 380px; align-items: center; gap: 56px; padding: 0 88px;
+    background: radial-gradient(900px 360px at 50% 120%, #2f63ffcc, transparent 70%), radial-gradient(520px 320px at 92% 105%, #59b6ff66, transparent 70%), radial-gradient(#ffffff14 1px, transparent 1.4px) 0 0 / 22px 22px, #040814; }
+  em { font-family: Georgia, "Palatino Linotype", serif; font-weight: 400; }
   .brand { display: flex; align-items: center; gap: 18px; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
-  h1 { margin-top: 40px; font-size: 64px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 650; }
-  p { margin-top: 26px; font-size: 27px; line-height: 1.4; color: #4d6259; }
-  .card { background: #fff; border: 2px solid #d5e0da; border-radius: 36px; padding: 40px; display: grid; justify-items: center; gap: 24px; box-shadow: 0 24px 60px #17352b14; }
-  .live { font-size: 22px; color: #4d6259; display: flex; align-items: center; gap: 10px; }
-  .live::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #12634d; }
+  h1 { margin-top: 40px; font-size: 66px; line-height: 1.02; letter-spacing: -0.035em; font-weight: 650; background: linear-gradient(180deg, #ffffff 35%, #9cb6ff); -webkit-background-clip: text; color: transparent; padding-bottom: 6px; }
+  p { margin-top: 22px; font-size: 27px; line-height: 1.4; color: #9ba8cc; }
+  .card { background: #0b1326; border: 2px solid #3b5bb5; border-radius: 40px; padding: 36px; display: grid; justify-items: center; gap: 22px; box-shadow: 0 40px 110px -30px #2f63ff, inset 0 1px 0 #ffffff14; }
+  .code { background: #fff; border-radius: 24px; padding: 16px; }
+  .live { font-size: 22px; color: #9ba8cc; display: flex; align-items: center; gap: 10px; }
+  .live::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #3361ff; box-shadow: 0 0 14px #3361ff; }
 </style></head><body>
   <div>
     <div class="brand">${markSvg(64)}PhoneBridge</div>
-    <h1>Your phone, your laptop’s new tools.</h1>
-    <p>Scanner, document camera, clicker and clipboard. One scan, no app.</p>
+    <h1>Your phone, your laptop’s <em>new tools.</em></h1>
+    <p>Scanner, clicker and clipboard. One scan, no app.</p>
   </div>
-  <div class="card">${decorativeCode(240)}<div class="live">Waiting for your phone</div></div>
+  <div class="card"><div class="code">${decorativeCode(220)}</div><div class="live">Waiting for your phone</div></div>
 </body></html>`;
 
 async function icons() {
