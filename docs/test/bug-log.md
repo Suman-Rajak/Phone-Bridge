@@ -144,4 +144,8 @@ In Edge, the demo reached **Pair a new phone** and lost the button during the cl
 
 ## T22 · Invalid ICE entries and late peer creation
 
-The initial credential parser accepted a TURN URL without credentials. A canceled phone session also constructed a new peer after the lookup returned. Codex reproduced both failures in `pnpm exec vitest run packages/rtc/src/ice-servers.test.ts` with malformed responses and a stubbed peer constructor. Shared schema validation now filters the endpoints and credentials, and startup checks the closed state after awaiting ICE configuration. Both tests passed after the fix.
+The initial credential parser accepted a TURN URL without credentials. A canceled phone session also constructed a new peer after the lookup returned. Codex reproduced both failures in `pnpm exec vitest run packages/rtc/src/ice-servers.test.ts` with malformed responses and a stubbed peer constructor. Shared schema validation now filters the endpoints and credentials, and startup checks the closed state after awaiting ICE configuration. Both tests passed after the fix. [PR #29](https://github.com/Suman-Rajak/Phone-Bridge/pull/29)
+
+In Edge, `e2e/tray.spec.ts` expected Reconnect in five seconds after closing the phone. ICE can still be retrying then. Codex allowed time for recovery and kept the retained-page assertion. The full suite passed. A separate test switches tools after signaling loss to check the healthy link stays usable. [PR #29](https://github.com/Suman-Rajak/Phone-Bridge/pull/29)
+
+In `pnpm exec vitest run apps/signal/src/turn.test.ts`, a fixture with surrounding whitespace produced an encoded newline in the key URL. Codex trimmed both secret values and verified that provider rejection reports only a fixed warning and numeric status. The test passed. This fixture does not establish the cause of the initial production fallback. [PR #29](https://github.com/Suman-Rajak/Phone-Bridge/pull/29)
