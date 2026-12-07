@@ -191,3 +191,7 @@ Hold to draw was built and deployed for a trial on 2026-12-07; the maintainer fo
 ## T36 · Signing (2026-12-07)
 
 **Sign** on a scanned page and **Sign a PDF** turn the phone into a signature pad; the signature is then placed by dragging or with the keyboard, exported inside the scan PDF or saved into an existing PDF (sideways pages included). Unit tests (191) and `e2e/sign.spec.ts` pass, including the exported position and that nothing is stored. [T36 evidence](../evidence/sessions/T36.md) Next is T37 (rejoin without a new QR), which needs the maintainer’s security approval first.
+
+## T37 · Rejoin design (2026-12-07)
+
+Codex proposed a 30-second grace period within the original ten-minute room lifetime. Both WebRTC identities must match. The [threat model](../design/threat-model.md#t37-proposal--rejoin-after-a-laptop-refresh) explains the storage, cleanup and role checks. The maintainer must approve the exception to rule 6 before implementation. [Design evidence](../evidence/sessions/T37.md)
