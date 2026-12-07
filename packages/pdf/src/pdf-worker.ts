@@ -1,4 +1,5 @@
 import { createPdf, PdfExportError } from "./create-pdf.ts";
+import { stampPdf, StampError } from "./stamp.ts";
 import type { JpegEncoder, PdfPage } from "./create-pdf.ts";
 import type { PdfRequest } from "./worker-client.ts";
 
@@ -48,19 +49,25 @@ async function openEncoder(page: PdfPage): Promise<JpegEncoder> {
 
 globalThis.onmessage = async ({ data }: MessageEvent<PdfRequest>) => {
   try {
-    const bytes = await createPdf(
-      data.pages,
-      data.targetBytes,
-      openEncoder,
-      (progress) => globalThis.postMessage({ progress }),
-    );
+    const bytes =
+      "pdf" in data
+        ? await stampPdf(
+            new Uint8Array(await data.pdf.arrayBuffer()),
+            data.stamps,
+          )
+        : await createPdf(
+            data.pages,
+            data.targetBytes,
+            openEncoder,
+            (progress) => globalThis.postMessage({ progress }),
+          );
     const file = new Blob([Uint8Array.from(bytes)], {
       type: "application/pdf",
     });
     globalThis.postMessage({ file });
   } catch (error) {
     const details =
-      error instanceof PdfExportError
+      error instanceof PdfExportError || error instanceof StampError
         ? { code: error.code, message: error.message }
         : { code: "export_failed", message: "Try creating the PDF again." };
     globalThis.postMessage({ error: details });

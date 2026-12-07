@@ -2,6 +2,7 @@ import {
   Clipboard,
   Laptop,
   Link2,
+  PenLine,
   Presentation,
   QrCode,
   RefreshCw,
@@ -43,6 +44,9 @@ import { ThemeSwitch } from "./ui/theme-switch";
 import { withViewTransition } from "./ui/view-transition";
 import type { SpeakerState } from "./present/speaker-receiver";
 import { PresentCard } from "./present/present-card";
+import { useLaptopInk, usePhoneInk } from "./present/ink-state";
+import type { Pen } from "./present/ink-state";
+import { inkColors, inkWidths } from "@phonebridge/ink";
 import {
   DemoChecklist,
   DemoTour,
@@ -59,6 +63,8 @@ const SpeakerReceiver = lazy(() => import("./present/speaker-receiver"));
 const DeckReceiver = lazy(() => import("./present/deck-transfer"));
 const Presenter = lazy(() => import("./present/presenter"));
 const Clicker = lazy(() => import("./present/clicker"));
+const Whiteboard = lazy(() => import("./present/whiteboard"));
+const DrawPad = lazy(() => import("./present/draw-pad"));
 
 /** A floating glass bar: brand on the left, page controls in the middle. */
 function AppHeader({
@@ -123,7 +129,7 @@ const tools: {
     id: "present",
     label: "Present",
     title: "Presenter",
-    hint: "Open a PDF on either device, then use your phone as a clicker.",
+    hint: "Open a PDF on either device, then use your phone as a clicker and pen.",
     icon: Presentation,
   },
   {
@@ -138,9 +144,8 @@ const tools: {
 /** The laptop follows the tool the phone has open. */
 const toolForPhoneMode: Record<PhoneMode, Tool> = {
   scan: "scan",
-
   clicker: "present",
-  ink: "scan",
+  ink: "present",
   clipboard: "clipboard",
 };
 
@@ -278,6 +283,7 @@ export function LaptopShell() {
   const [phoneDeck, setPhoneDeck] = useState<File | null>(null);
   const deck = phoneDeck ?? localDeck;
   const [tool, setTool] = useState<Tool>("scan");
+  const [board, setBoard] = useState(false);
   const [deviceOpen, setDeviceOpen] = useState(true);
   const noticeTimer = useRef<number | undefined>(undefined);
   const [demoOpen, setDemoOpen] = useState(false);
@@ -297,9 +303,18 @@ export function LaptopShell() {
     noticeTimer.current = window.setTimeout(() => setDeviceOpen(false), 6000);
     return () => window.clearTimeout(noticeTimer.current);
   }, [connected]);
+  // Declared before the effects that read it; filled in below.
+  const signingRef = useRef<() => boolean>(() => false);
   useEffect(() => {
-    if (peerMode) switchTool(toolForPhoneMode[peerMode]);
+    // While signing, the phone shows its pad without moving the laptop.
+    if (peerMode && !signingRef.current())
+      switchTool(toolForPhoneMode[peerMode]);
   }, [peerMode, switchTool]);
+  // Drawing needs a surface: without slides, the phone draws on the whiteboard.
+  const hasDeck = Boolean(deck);
+  useEffect(() => {
+    if (peerMode === "ink" && !hasDeck && !signingRef.current()) setBoard(true);
+  }, [peerMode, hasDeck]);
   const demo = useDemoProgress(session, {
     connected,
     showing,
@@ -309,6 +324,7 @@ export function LaptopShell() {
     (file: File) => {
       setLocalDeck(file);
       setPhoneDeck(null);
+      setBoard(false);
       switchTool("present");
     },
     [switchTool],
@@ -319,11 +335,14 @@ export function LaptopShell() {
     (file: File) => {
       setLocalDeck(null);
       setPhoneDeck(file);
+      setBoard(false);
       showSlides();
     },
     [showSlides],
   );
   const liveSession = connected ? session : null;
+  const ink = useLaptopInk(liveSession);
+  signingRef.current = ink.overlaid;
   useEffect(() => {
     setPhoneDeck(null);
   }, [liveSession]);
@@ -432,6 +451,7 @@ export function LaptopShell() {
               session={liveSession}
               active={tool === "scan"}
               onShowing={setShowing}
+              ink={ink}
             />
           </Suspense>
         </div>
@@ -453,11 +473,19 @@ export function LaptopShell() {
                 close={() => {
                   setPhoneDeck(null);
                   setLocalDeck(null);
+                  setBoard(false);
                 }}
+                ink={ink}
+                board={board}
+                setBoard={setBoard}
               />
             </Suspense>
+          ) : board ? (
+            <Suspense fallback={<Spinner label="Loading whiteboard" />}>
+              <Whiteboard ink={ink} close={() => setBoard(false)} />
+            </Suspense>
           ) : (
-            <PresentCard open={openDeck} />
+            <PresentCard open={openDeck} openBoard={() => setBoard(true)} />
           )}
         </div>
         <div
@@ -494,6 +522,14 @@ const modes = [
     text: "Connect to your laptop to control slides.",
   },
   {
+    id: "draw",
+    phoneMode: "ink",
+    label: "Draw",
+    title: "Drawing pad",
+    icon: PenLine,
+    text: "Connect to your laptop to draw on slides or a whiteboard.",
+  },
+  {
     id: "clipboard",
     phoneMode: "clipboard",
     label: "Clipboard",
@@ -503,6 +539,7 @@ const modes = [
   },
 ] as const;
 const clipboardMode = modes.find(({ id }) => id === "clipboard")!;
+const drawMode = modes.find(({ id }) => id === "draw")!;
 
 /** Phone: what happened and exactly how to get going again. */
 function PhoneDisconnected({ failure }: { failure: PairingFailure }) {
@@ -547,6 +584,26 @@ export function PhoneShell({ room }: { room: string }) {
   const { snapshot, session } = usePairing("phone", room);
   const { failure, phase, sas } = snapshot;
   const [speaker, setSpeaker] = useState<SpeakerState | null>(null);
+  const ink = usePhoneInk(session);
+  // The laptop asks for a signature: show the pad, then go back afterwards.
+  const signing = ink.surface.kind === "signature";
+  const beforeSigning = useRef<(typeof modes)[number] | null>(null);
+  useEffect(() => {
+    if (signing)
+      setMode((current) => {
+        if (current.id !== "draw") beforeSigning.current = current;
+        return drawMode;
+      });
+    else if (beforeSigning.current) {
+      setMode(beforeSigning.current);
+      beforeSigning.current = null;
+    }
+  }, [signing]);
+  // Kept here so the chosen colour and width survive switching tools.
+  const [pen, setPen] = useState<Pen>({
+    color: inkColors[0].value,
+    width: inkWidths[0].value,
+  });
   const showScanner = phase === "connected" && mode.id === "scan";
   const [retake, setRetake] = useState<RetakeRequest | null>(null);
   // The laptop follows whichever tool is open here.
@@ -583,7 +640,9 @@ export function PhoneShell({ room }: { room: string }) {
       <AppHeader snapshot={snapshot} />
       <main className="phone-main">
         <div className="phone-heading">
-          <h1 key={mode.id}>{mode.title}</h1>
+          <h1 key={mode.id}>
+            {signing && mode.id === "draw" ? "Sign here" : mode.title}
+          </h1>
           {phase === "connected" && sas && (
             <VerificationCode sas={sas} compact />
           )}
@@ -633,7 +692,9 @@ export function PhoneShell({ room }: { room: string }) {
                 ? "scan-workspace"
                 : phase === "connected" && mode.id === "present"
                   ? "present-workspace"
-                  : "phone-workspace"
+                  : phase === "connected" && mode.id === "draw"
+                    ? "present-workspace draw-workspace"
+                    : "phone-workspace"
             }
           >
             {failure ? (
@@ -643,6 +704,17 @@ export function PhoneShell({ room }: { room: string }) {
                 {mode.id === "present" && session && (
                   <Suspense fallback={<Spinner label="Loading presenter" />}>
                     <Clicker session={session} speaker={speaker} />
+                  </Suspense>
+                )}
+                {mode.id === "draw" && session && (
+                  <Suspense fallback={<Spinner label="Loading drawing pad" />}>
+                    <DrawPad
+                      session={session}
+                      ink={ink}
+                      speaker={speaker}
+                      pen={pen}
+                      setPen={setPen}
+                    />
                   </Suspense>
                 )}
                 {showScanner && session && (

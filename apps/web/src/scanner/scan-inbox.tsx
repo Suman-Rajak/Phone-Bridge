@@ -3,10 +3,22 @@ import {
   ArrowRight,
   RotateCw,
   ScanLine,
+  Signature as SignatureIcon,
   Trash2,
 } from "lucide-react";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { fitStamp } from "@phonebridge/pdf/placement";
 import type { PdfPage } from "@phonebridge/pdf/worker";
+import type { LaptopInk } from "../present/ink-state";
+import type { Signature } from "../sign/signature-image";
+import type { Placement } from "../sign/signature-placer";
 import type { PairingSession } from "@phonebridge/rtc";
 import type { PageMode, PageRotation } from "@phonebridge/vision/rectify";
 import {
@@ -24,6 +36,11 @@ import { useScanPages } from "./use-scan-pages";
 import type { ScanPage } from "./use-scan-pages";
 
 const PdfExportDrawer = lazy(() => import("./pdf-export-drawer"));
+const SignDialog = lazy(() => import("../sign/sign-dialog"));
+const SignPdf = lazy(() => import("../sign/sign-pdf"));
+
+/** A signature box on a scanned page; refitted if the page or signature changes. */
+type PageSignature = Placement;
 
 const modes: { value: PageMode; label: string }[] = [
   { value: "original", label: "Original" },
@@ -61,10 +78,12 @@ export default function ScanInbox({
   session,
   active,
   onShowing,
+  ink,
 }: {
   active: boolean;
   onShowing: (showing: boolean) => void;
   session: PairingSession | null;
+  ink: LaptopInk;
 }) {
   const {
     pages,
@@ -83,10 +102,43 @@ export default function ScanInbox({
   const [editingId, setEditingId] = useState("");
   const [exportPages, setExportPages] = useState<PdfPage[] | null>(null);
   const drag = useRef<string | null>(null);
-  const index = selected ? pages.indexOf(selected) : -1;
-  const readyPages = pages.flatMap((page) =>
-    page.stage === "ready" && page.result ? [page.result] : [],
+  const pdfInput = useRef<HTMLInputElement>(null);
+  // The signature lives only in this tab, never in storage.
+  const [signature, setSignatureState] = useState<Signature | null>(null);
+  const [signed, setSigned] = useState<Record<string, PageSignature>>({});
+  const [signingId, setSigningId] = useState("");
+  const [signFile, setSignFile] = useState<File | null>(null);
+  const setSignature = useCallback((next: Signature) => {
+    setSignatureState((previous) => {
+      if (previous) URL.revokeObjectURL(previous.url);
+      return next;
+    });
+  }, []);
+  useEffect(
+    () => () => {
+      if (signature) URL.revokeObjectURL(signature.url);
+    },
+    [signature],
   );
+  const stampFor = (id: string, aspect: number) => {
+    const placed = signed[id];
+    return placed && signature
+      ? fitStamp(placed, aspect, signature.aspect)
+      : null;
+  };
+  const index = selected ? pages.indexOf(selected) : -1;
+  const readyPages = pages.flatMap((page) => {
+    if (page.stage !== "ready" || !page.result) return [];
+    const stamp = stampFor(page.id, page.result.width / page.result.height);
+    return [
+      stamp && signature
+        ? { ...page.result, stamps: [{ png: signature.png, ...stamp }] }
+        : page.result,
+    ];
+  });
+  const selectedStamp =
+    selected?.result &&
+    stampFor(selected.id, selected.result.width / selected.result.height);
   const preview = useBlobUrl(
     showing
       ? undefined
@@ -122,6 +174,22 @@ export default function ScanInbox({
           <span aria-hidden="true" />
           Show on screen
         </button>
+        <input
+          ref={pdfInput}
+          type="file"
+          accept="application/pdf,.pdf"
+          hidden
+          aria-label="PDF to sign"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file) setSignFile(file);
+          }}
+        />
+        <Button variant="secondary" onClick={() => pdfInput.current?.click()}>
+          <SignatureIcon aria-hidden="true" />
+          Sign a PDF
+        </Button>
         {pages.length > 0 && (
           <Button
             disabled={readyPages.length !== pages.length}
@@ -140,8 +208,19 @@ export default function ScanInbox({
           pages={pages}
           index={index}
           select={selectPage}
-          suspended={Boolean(exportPages || editingId)}
+          suspended={Boolean(exportPages || editingId || signingId || signFile)}
         />
+      )}
+      {signFile && (
+        <Suspense fallback={<Spinner label="Opening PDF" />}>
+          <SignPdf
+            file={signFile}
+            ink={ink}
+            signature={signature}
+            setSignature={setSignature}
+            onClose={() => setSignFile(null)}
+          />
+        </Suspense>
       )}
       {exportPages && (
         <Suspense fallback={<Spinner label="Opening PDF export" />}>
@@ -198,7 +277,22 @@ export default function ScanInbox({
           </ol>
           {preview && (
             <figure>
-              <img src={preview} alt="Scanned document" />
+              <span className="stamped-page">
+                <img src={preview} alt="Scanned document" />
+                {selectedStamp && signature && (
+                  <img
+                    className="page-signature"
+                    src={signature.url}
+                    alt="Your signature"
+                    style={{
+                      left: `${selectedStamp.x * 100}%`,
+                      top: `${selectedStamp.y * 100}%`,
+                      width: `${selectedStamp.width * 100}%`,
+                      height: `${selectedStamp.height * 100}%`,
+                    }}
+                  />
+                )}
+              </span>
             </figure>
           )}
           {selected.stage === "working" && (
@@ -259,6 +353,14 @@ export default function ScanInbox({
                   Edit corners
                 </Button>
                 <Button
+                  variant="secondary"
+                  disabled={!selected.result || selected.stage === "working"}
+                  onClick={() => setSigningId(selected.id)}
+                >
+                  <SignatureIcon aria-hidden="true" />
+                  {signed[selected.id] ? "Move signature" : "Sign"}
+                </Button>
+                <Button
                   variant="ghost"
                   disabled={!session}
                   onClick={() => requestRetake(selected.id)}
@@ -294,6 +396,34 @@ export default function ScanInbox({
                 )}
               </div>
             </>
+          )}
+          {signingId === selected.id && selected.result && preview && (
+            <Suspense fallback={<Spinner label="Opening signing" />}>
+              <SignDialog
+                ink={ink}
+                signature={signature}
+                setSignature={setSignature}
+                page={preview}
+                pageAspect={selected.result.width / selected.result.height}
+                placement={selectedStamp ?? null}
+                onPlace={(placement) => {
+                  setSigned((current) => ({
+                    ...current,
+                    [selected.id]: placement,
+                  }));
+                  setSigningId("");
+                }}
+                onRemove={() => {
+                  setSigned((current) => {
+                    const next = { ...current };
+                    delete next[selected.id];
+                    return next;
+                  });
+                  setSigningId("");
+                }}
+                onClose={() => setSigningId("")}
+              />
+            </Suspense>
           )}
           {editingId === selected.id && selected.result && (
             <CornerEditor

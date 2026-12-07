@@ -35,8 +35,8 @@ const samples = {
   },
   "surface.info": {
     from: laptop,
-    valid: { aspect: 16 / 9 },
-    invalid: { aspect: 0 },
+    valid: { aspect: 3, surface: "signature-1", kind: "signature" },
+    invalid: { aspect: 1, surface: "Slide 3" },
   },
   "scan.meta": {
     from: phone,

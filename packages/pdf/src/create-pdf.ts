@@ -1,10 +1,15 @@
 import { PageSizes, PDFDocument } from "pdf-lib";
+import type { PDFImage } from "pdf-lib";
+import { drawStamps } from "./stamp.ts";
+import type { PdfStamp } from "./placement.ts";
 
 export type PdfPage = {
   jpeg: Blob;
   width: number;
   height: number;
   a4: boolean;
+  /** Signatures drawn over the scan. */
+  stamps?: readonly PdfStamp[];
 };
 
 export type JpegEncoder = {
@@ -96,11 +101,13 @@ async function assemble(
   images: readonly Uint8Array[],
 ): Promise<Uint8Array> {
   const document = await PDFDocument.create();
+  const stamps = new Map<Uint8Array, PDFImage>();
   for (let index = 0; index < pages.length; index++) {
     const [width, height] = pdfPageSize(pages[index]);
     const page = document.addPage([width, height]);
     const jpeg = await document.embedJpg(images[index]);
     page.drawImage(jpeg, { x: 0, y: 0, width, height });
+    await drawStamps(document, page, pages[index].stamps ?? [], stamps);
   }
   return document.save();
 }
@@ -120,7 +127,11 @@ export async function createPdf(
   if (!Number.isSafeInteger(targetBytes) || targetBytes <= 0) {
     throw new PdfExportError("invalid_target", "Enter a positive size in KB.");
   }
-  const available = targetBytes - overheadPerPage * pages.length;
+  // Each distinct signature image is stored once, whatever the page count.
+  const stampBytes = [
+    ...new Set(pages.flatMap((page) => (page.stamps ?? []).map((s) => s.png))),
+  ].reduce((sum, png) => sum + png.byteLength, 0);
+  const available = targetBytes - overheadPerPage * pages.length - stampBytes;
   if (available <= 0) throw targetTooSmall();
 
   const weights: number[] = [];

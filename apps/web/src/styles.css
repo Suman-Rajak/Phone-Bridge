@@ -1238,7 +1238,7 @@ a.ui-button[data-variant="primary"]:hover {
   }
 }
 .mode-bar {
-  @apply fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-3 gap-1 rounded-[1.6rem] border border-line p-1.5;
+  @apply fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-4 gap-1 rounded-[1.6rem] border border-line p-1.5;
   padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
   background: var(--pb-glass);
   backdrop-filter: saturate(1.6) blur(18px);
@@ -1558,4 +1558,128 @@ a.ui-button:active,
 }
 .book-status {
   @apply text-center text-sm font-semibold text-accent-ink;
+}
+
+/* Drawing: a white board on the laptop, a matching pad on the phone. */
+.whiteboard {
+  @apply relative aspect-video max-h-full w-full max-w-full overflow-hidden bg-white;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 8%, transparent);
+}
+.presenter-stage:fullscreen .whiteboard {
+  @apply h-auto max-h-dvh w-auto;
+  width: min(100vw, calc(100dvh * 16 / 9));
+}
+.whiteboard .ink-layer {
+  @apply pointer-events-none absolute inset-0 size-full;
+}
+.board-stage {
+  @apply bg-transparent;
+}
+.draw-pad {
+  @apply grid gap-3;
+}
+.draw-area {
+  @apply grid w-full justify-items-center;
+}
+.draw-surface {
+  @apply relative overflow-hidden rounded-control bg-white select-none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000 10%, transparent),
+    var(--pb-shadow);
+}
+.draw-surface img,
+.draw-surface .ink-layer {
+  @apply pointer-events-none absolute inset-0 size-full;
+}
+.draw-surface img {
+  @apply object-fill;
+}
+.ink-colours {
+  @apply flex items-center justify-center gap-3;
+}
+.ink-colours label {
+  @apply grid size-11 cursor-pointer place-items-center rounded-full;
+}
+.ink-colours span {
+  @apply size-8 rounded-full border-2 border-surface;
+  box-shadow: 0 0 0 1px var(--color-line);
+  transition: transform 160ms var(--pb-ease-out);
+}
+.ink-colours input:checked + span {
+  box-shadow: 0 0 0 3px var(--color-accent);
+  transform: scale(1.08);
+}
+.ink-colours input:focus-visible + span {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+.draw-tools {
+  @apply grid grid-cols-[1fr_auto_auto] items-center gap-2;
+}
+.draw-tools .segmented-control {
+  @apply min-w-0;
+}
+@media (max-width: 22rem) {
+  .draw-tools {
+    @apply grid-cols-2;
+  }
+  .draw-tools .segmented-control {
+    @apply col-span-2;
+  }
+}
+
+/* Signing: capture on the phone, place on the laptop. */
+.sign-dialog {
+  @apply grid gap-4;
+}
+.signature-capture {
+  @apply grid gap-3;
+}
+.signature-preview {
+  @apply relative grid w-full max-w-[30rem] place-items-center overflow-hidden rounded-control bg-white;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 10%, transparent);
+}
+.signature-preview .ink-layer {
+  @apply pointer-events-none absolute inset-0 size-full;
+}
+.signature-waiting {
+  @apply inline-flex items-center gap-2 text-sm text-neutral-500;
+}
+.signature-placer {
+  @apply relative mx-auto touch-none select-none;
+}
+.signature-placer > img {
+  @apply block size-full rounded-control border border-line bg-white object-fill;
+}
+.signature-box {
+  @apply absolute cursor-move rounded-sm outline-2 outline-offset-2 outline-accent outline-dashed;
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+}
+.signature-box:focus-visible {
+  @apply outline-solid;
+}
+.signature-box img {
+  @apply pointer-events-none size-full object-contain;
+}
+.signature-resize {
+  @apply absolute -right-3 -bottom-3 size-6 cursor-nwse-resize rounded-full border-2 border-white bg-accent;
+  box-shadow: var(--pb-shadow);
+}
+.sign-pages {
+  @apply flex items-center justify-between gap-2 text-sm font-medium;
+}
+.sign-note {
+  @apply text-sm;
+}
+.stamped-page {
+  @apply relative inline-block max-w-full;
+}
+/* Block images leave no baseline gap, so the signature lines up exactly. */
+.stamped-page > img:first-child {
+  @apply block;
+}
+.scan-inbox img.page-signature {
+  @apply pointer-events-none absolute max-h-none rounded-none border-0 object-contain;
 }

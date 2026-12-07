@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
   Circle,
   Maximize,
   Minimize,
+  PenLine,
+  Presentation,
   X,
 } from "lucide-react";
 import type { PairingSession } from "@phonebridge/rtc";
@@ -17,6 +19,12 @@ import { clampPage, openDeck, renderPage } from "./pdf-deck";
 import type { Deck } from "./pdf-deck";
 import { downloadTrace, traceMs } from "./pointer-trace";
 import type { TraceSample } from "./pointer-trace";
+import { InkCanvas } from "./ink-canvas";
+import type { LaptopInk } from "./ink-state";
+import { BoardSurface, SaveBoardButton } from "./whiteboard";
+
+// Each opened deck gets fresh ink surfaces.
+let deckSerial = 0;
 
 const nextKeys = new Set(["ArrowRight", "ArrowDown", "PageDown", " "]);
 const previousKeys = new Set(["ArrowLeft", "ArrowUp", "PageUp"]);
@@ -33,10 +41,17 @@ export default function Presenter({
   session,
   file,
   close,
+  ink,
+  board,
+  setBoard,
 }: {
   session: PairingSession | null;
   file: File;
   close: () => void;
+  ink: LaptopInk;
+  /** Show the whiteboard in place of the slides. */
+  board: boolean;
+  setBoard: (board: boolean) => void;
 }) {
   const stage = useRef<HTMLDivElement>(null),
     slide = useRef<HTMLCanvasElement>(null),
@@ -53,6 +68,14 @@ export default function Presenter({
   const frameSize = useRef(frame);
   const trace = useRef<TraceSample[] | null>(null);
   const count = deck?.numPages ?? 0;
+  const deckId = useMemo(() => {
+    void file;
+    return ++deckSerial;
+  }, [file]);
+  const slideSurface = "d" + deckId + "-p" + page;
+  const boardRef = useRef(board);
+  boardRef.current = board;
+  const { store: inkStore, setSurface } = ink;
   useSlidePublisher(session, deck, page);
   const debug = new URLSearchParams(window.location.search).has("debug");
   const canFullscreen =
@@ -61,6 +84,21 @@ export default function Presenter({
   useEffect(() => {
     frameSize.current = frame;
   }, [frame]);
+
+  useEffect(
+    () => () => inkStore.forget("d" + deckId + "-"),
+    [inkStore, deckId],
+  );
+
+  useEffect(() => {
+    if (!deck || board || frame.width < 1 || frame.height < 1) return;
+    setSurface({
+      id: slideSurface,
+      kind: "slide",
+      aspect: frame.width / frame.height,
+    });
+    return () => setSurface(null);
+  }, [deck, board, frame, slideSurface, setSurface]);
 
   useEffect(() => {
     let active = true,
@@ -127,14 +165,20 @@ export default function Presenter({
     };
   }, [deck, page, box]);
 
+  // Changing slides from either device brings the slides back.
   const go = useCallback(
-    (to: number) => setPage((current) => clampPage(to, count || current)),
-    [count],
+    (to: number) => {
+      if (boardRef.current) setBoard(false);
+      setPage((current) => clampPage(to, count || current));
+    },
+    [count, setBoard],
   );
   const step = useCallback(
-    (delta: number) =>
-      setPage((current) => clampPage(current + delta, count || current)),
-    [count],
+    (delta: number) => {
+      if (boardRef.current) setBoard(false);
+      setPage((current) => clampPage(current + delta, count || current));
+    },
+    [count, setBoard],
   );
 
   useEffect(() => {
@@ -291,13 +335,19 @@ export default function Presenter({
             data-laser={laserOn ? "on" : "off"}
           >
             {!deck && <Spinner label="Loading slides" />}
-            <div className="slide-frame" hidden={!deck}>
+            {board && <BoardSurface ink={ink} />}
+            <div className="slide-frame" hidden={!deck || board}>
               <canvas
                 ref={slide}
                 role="img"
                 aria-label={deck ? `Slide ${page} of ${count}` : "Slide"}
               />
-              <canvas className="ink-layer" aria-hidden="true" />
+              <InkCanvas
+                store={inkStore}
+                surface={slideSurface}
+                width={frame.width}
+                height={frame.height}
+              />
               <canvas ref={laser} className="laser-layer" aria-hidden="true" />
             </div>
             {fullscreen && (
@@ -313,22 +363,42 @@ export default function Presenter({
           </div>
           {failure && deck && <p role="alert">{failure}</p>}
           <div className="presenter-controls">
-            <Button
-              variant="secondary"
-              disabled={!deck || page <= 1}
-              onClick={() => step(-1)}
-            >
-              <ChevronLeft aria-hidden="true" />
-              Previous
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={!deck || page >= count}
-              onClick={() => step(1)}
-            >
-              Next
-              <ChevronRight aria-hidden="true" />
-            </Button>
+            {board ? (
+              <>
+                <Button variant="secondary" onClick={() => setBoard(false)}>
+                  <Presentation aria-hidden="true" />
+                  Back to slides
+                </Button>
+                <SaveBoardButton store={inkStore} />
+              </>
+            ) : (
+              <>
+                <Button
+                  variant="secondary"
+                  disabled={!deck || page <= 1}
+                  onClick={() => step(-1)}
+                >
+                  <ChevronLeft aria-hidden="true" />
+                  Previous
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={!deck || page >= count}
+                  onClick={() => step(1)}
+                >
+                  Next
+                  <ChevronRight aria-hidden="true" />
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={!deck}
+                  onClick={() => setBoard(true)}
+                >
+                  <PenLine aria-hidden="true" />
+                  Whiteboard
+                </Button>
+              </>
+            )}
             {canFullscreen && !fullscreen && (
               <Button
                 variant="secondary"
@@ -348,6 +418,7 @@ export default function Presenter({
           </div>
           <p className="muted presenter-hint">
             Use the arrow keys or your phone’s Present tab to change slides.
+            Draw over a slide or the whiteboard from the Draw tab.
           </p>
         </>
       )}

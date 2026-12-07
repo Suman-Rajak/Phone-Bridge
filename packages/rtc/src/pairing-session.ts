@@ -59,7 +59,7 @@ type TransferObserver = {
   bulk?(chunk: BulkChunk): void;
 };
 
-/** Presenter commands and slide updates on the ordered control channel. */
+/** Presenter commands, slide updates and ink on the ordered control channel. */
 export type PresenterMessage = Extract<
   Message,
   {
@@ -69,7 +69,13 @@ export type PresenterMessage = Extract<
       | "slide.prev"
       | "slide.goto"
       | "laser.set"
-      | "pointer.recenter";
+      | "pointer.recenter"
+      | "surface.info"
+      | "ink.begin"
+      | "ink.points"
+      | "ink.end"
+      | "ink.undo"
+      | "ink.clear";
   }
 >;
 /** One orientation sample on the unreliable `rt` channel. */
@@ -740,6 +746,12 @@ export class PairingSession {
       case "slide.goto":
       case "laser.set":
       case "pointer.recenter":
+      case "surface.info":
+      case "ink.begin":
+      case "ink.points":
+      case "ink.end":
+      case "ink.undo":
+      case "ink.clear":
         for (const observer of this.presenterObservers)
           observer.control?.(message);
         return;

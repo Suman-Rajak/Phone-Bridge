@@ -1,12 +1,31 @@
 import type { PdfErrorCode, PdfPage } from "./create-pdf.ts";
+import type { PageStamp } from "./placement.ts";
+import type { StampError } from "./stamp.ts";
 
 export type { PdfPage } from "./create-pdf.ts";
+export type { PageStamp, PdfStamp } from "./placement.ts";
 
-export type PdfRequest = { pages: readonly PdfPage[]; targetBytes: number };
+export type PdfRequest =
+  | { pages: readonly PdfPage[]; targetBytes: number }
+  | { pdf: Blob; stamps: readonly PageStamp[] };
 type PdfResponse =
   | { progress: number }
   | { file: Blob }
-  | { error: { code: PdfErrorCode | "export_failed"; message: string } };
+  | {
+      error: {
+        code: PdfErrorCode | StampError["code"] | "export_failed";
+        message: string;
+      };
+    };
+
+/** Add signatures to an existing PDF off the main thread. */
+export function signPdf(
+  pdf: Blob,
+  stamps: readonly PageStamp[],
+  signal: AbortSignal,
+): Promise<Blob> {
+  return buildScanPdf({ pdf, stamps }, signal, () => undefined);
+}
 
 /** Build a PDF off the main thread and release the worker when the job finishes. */
 export async function buildScanPdf(

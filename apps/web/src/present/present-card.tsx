@@ -1,10 +1,16 @@
 import { useRef, useState } from "react";
-import { Presentation } from "lucide-react";
+import { PenLine, Presentation } from "lucide-react";
 import { Button, Card, ErrorState } from "../ui/primitives";
 import { fetchSampleSlides } from "../demo/demo-tour";
 
 /** Laptop entry point; kept free of pdf.js so it loads with the shell. */
-export function PresentCard({ open }: { open: (file: File) => void }) {
+export function PresentCard({
+  open,
+  openBoard,
+}: {
+  open: (file: File) => void;
+  openBoard: () => void;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -13,7 +19,8 @@ export function PresentCard({ open }: { open: (file: File) => void }) {
       <div>
         <h2>Presenter</h2>
         <p className="muted">
-          Open a PDF, then change slides and point from your phone.
+          Open a PDF, then change slides, point and draw from your phone. Or
+          start with a blank whiteboard.
         </p>
       </div>
       <input
@@ -45,6 +52,10 @@ export function PresentCard({ open }: { open: (file: File) => void }) {
           }}
         >
           {loading ? "Opening slides…" : "Use sample slides"}
+        </Button>
+        <Button variant="secondary" onClick={openBoard}>
+          <PenLine aria-hidden="true" />
+          Open whiteboard
         </Button>
       </div>
       {failed && (

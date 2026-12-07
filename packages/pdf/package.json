@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./worker": "./src/worker-client.ts"
+    "./worker": "./src/worker-client.ts",
+    "./placement": "./src/placement.ts"
   },
   "dependencies": {
     "pdf-lib": "1.17.1"
