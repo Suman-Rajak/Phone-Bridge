@@ -20,6 +20,14 @@ On the laptop, select a page to change its appearance, rotate it, or adjust its 
 
 Choose **Export PDF** on the laptop and enter a target size in KB. Select **Create PDF** and check the final size before downloading. The PDF follows the tray’s page order.
 
+## Sign a page
+
+Select a page in the tray and choose **Sign**. Your phone switches to a signature pad by itself: sign with your finger, then choose **Use this signature** on the laptop. Drag the signature where it belongs, drag its corner to resize it, or use the arrow keys and plus and minus. Choose **Place signature**; it is included when you export the PDF. Use **Sign** on other pages to reuse the same signature; **Sign again** replaces it everywhere.
+
+To sign a PDF you already have, choose **Sign a PDF** in the scanner. Move between pages, choose **Sign this page** where you need it, then **Save signed PDF** and **Download signed PDF**. Password-protected PDFs can’t be signed here.
+
+This adds a picture of your signature, not a certified digital signature. The signature is kept only while this tab is open and is never uploaded.
+
 ## Show on screen
 
 Open **Scan** on the laptop and turn on **Show on screen**. On your phone tap **Start camera** and hold a page still. When you turn the page, the next sharp scan replaces the previous one. Use **Pause** while arranging pages and **Resume** when ready. You can still tap **Capture page** for two nearly identical sheets.
@@ -37,6 +45,12 @@ You can also choose **Present a PDF** or **Use sample slides** on the laptop. Ch
 Open **Present** on your phone to see the current slide, the next slide and your place in the deck. The clock starts on the first slide change, including one made with the laptop keyboard. Tap **Elapsed** to choose a 5, 10, 15 or 20 minute countdown. Changing the duration keeps the same start time.
 
 The timer turns amber with five minutes left and red with one minute left. Supported phones also vibrate briefly at those reminders and when a slide changes. Keep Present visible to keep the screen awake. If your browser cannot do that, tap the screen occasionally.
+
+### Draw on slides and a whiteboard
+
+Open **Draw** on your phone and draw with a finger or a stylus. The ink appears on the laptop as you draw: over the current slide when slides are open, otherwise on a white whiteboard. Ink stays with its slide when you move to another slide and back. Choose a colour and **Fine** or **Bold**, tap **Undo** to remove your last stroke, or **Clear** to remove everything on the slide or board. Stylus pressure makes lines thicker or thinner on phones that sense it.
+
+On the laptop, choose **Open whiteboard** on the Present card, or **Whiteboard** while presenting, and **Back to slides** to return. Select **Save as image** to download the whiteboard as a PNG. Ink is kept only while this tab is open.
 
 ## Transfer files
 

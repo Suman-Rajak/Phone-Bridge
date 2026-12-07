@@ -22,7 +22,7 @@ PhoneBridge turns any phone into a laptop's **scanner that can show each page fu
 | --- | --- |
 | Must | QR pairing + WebRTC; Scanner (detect, auto-capture, rectify, enhance); multi-page PDF with exact size target; file drop both ways; text clipboard both ways; Show on screen (each captured page shown full-screen on the laptop; replaced the live Document Camera in T32); connection doctor |
 | Should | Presenter (PDF slides opened on the laptop or sent from the phone, phone clicker with speaker view, gyroscope laser); TURN relay for cross-network pairing; image clipboard |
-| Stretch | Drawing tablet; signing a page from the phone; rejoining without a new QR; OCR text layer; corner refinement; Hindi interface; curved-page dewarping (not planned) |
+| Stretch | Drawing tablet; signing a page from the phone; rejoining without a new QR; OCR text layer; corner refinement; curved-page dewarping, air drawing and a Hindi interface (not planned) |
 
 **Non-goals (never build):** native apps, extensions or desktop helpers; controlling other desktop apps (presenter works only inside the PhoneBridge tab); virtual webcam drivers; accounts, login, cloud storage or analytics; any AI/LLM feature; Bluetooth, USB or phone screen mirroring.
 
@@ -426,14 +426,22 @@ The maintainer reopened feature work on 2026-12-04 after testing the live site o
 - Verify: `pnpm test && pnpm test:e2e -- presenter`
 
 #### T35 · Drawing tablet: ink on slides and a whiteboard (reopens T24)
-- Stage: Build · Effort: high · Depends: T34 · Status: todo
+- Stage: Build · Effort: high · Depends: T34 · Status: done (commit 8211c47)
 - Why: the pitch promises a drawing tablet, and the protocol already defines `surface.info` and the `ink.*` messages.
 - Build: T24's spec with these details: a **Draw** tool on the phone (the fourth tool once Live is gone) and a **Whiteboard** view in the laptop's Present tool; the phone canvas matches the laptop surface aspect from `surface.info`; ink draws over the current slide while presenting (kept per slide until cleared) or on a blank whiteboard; four colours, two widths, Undo and Clear on the phone; **Save as image** (PNG) for the whiteboard.
 - Done when: T24's criteria (golden stroke images from recorded points; undo restores the previous image exactly) plus E2E: a stroke drawn with synthetic pointer events on the phone appears on the laptop slide and survives a slide change; axe finds no serious or critical violations.
 - Verify: `pnpm test -- ink && pnpm test:e2e -- ink`
 
+#### T41 · Air drawing with phone motion
+- Stage: Build · Effort: high · Depends: T35, T20 · Status: skipped (maintainer decision, 2026-12-07: not feasible; built, tried on the live site and removed)
+- Why: the maintainer asked (2026-12-07) to draw on the screen by moving the phone, like the laser pointer, so a speaker can circle or underline from across the room. It sits here, out of number order, because it builds directly on T35.
+- Build: a **Hold to draw** button in the phone's Present screen beside **Hold for laser**, using the colour and width chosen in Draw. Pressing it recentres the aim and sends a new `ink.air {strokeId, color, baseWidth, on}` message (phone → laptop, control channel; `on: false` ends the stroke); while held, the phone streams the same `pointer.sample` messages on `rt` as the laser. The laptop maps each sample with `mapPointer`, smooths it further for ink (a stronger One Euro setting than the laser, *tune*) and appends it as normalized points to a stroke on the surface it is showing, so the stroke joins that slide's or the whiteboard's ink and **Undo** and **Clear** work as for finger strokes. Use a lower sensitivity than the laser (a wider sweep than the laser’s 30° for the full width, *tune*) so small wrist movements give fine control. Stop the stroke if the tab hides, the button is released or samples stop for 500 ms. The phone shows no live preview; the laptop draws a small cursor while a stroke is held. iPhone needs the same one-time motion permission as the laser.
+- Optional, only if the rest passes: straighten a nearly straight stroke and turn a rough closed loop into a clean ellipse, by simple shape fitting (not AI), with a setting to turn it off.
+- Done when: unit tests for sample-to-point mapping, the ink smoothing and the 500 ms stop; E2E with `window.__pbTestSensor`: holding **Hold to draw** and moving the test aim draws a stroke on the laptop slide in the right place, Undo from the phone removes it exactly, and pointer samples still travel only on `rt`; the human tries it on a real phone during H3 and records whether circling and underlining are usable.
+- Verify: `pnpm test -- ink sensors && pnpm test:e2e -- ink presenter`
+
 #### T36 · Sign a page from the phone
-- Stage: Build · Effort: medium · Depends: T35, T11 · Status: todo
+- Stage: Build · Effort: medium · Depends: T35, T11 · Status: done (commit 8211c47)
 - Build: **Sign** on a page in the scan tray and on any page of a PDF opened with **Sign a PDF** on the laptop. The phone shows a signature pad (reusing T35's ink); the signature arrives as strokes and is drawn on a transparent layer; the user drags and resizes it on the page, then exports with `pdf-lib` (vector paths, or a transparent PNG if paths prove impractical; record which). The signature stays in memory for the session only and can be placed again on other pages. The interface says plainly that this is a drawn signature, not a certified digital signature.
 - Done when: E2E: a signature drawn on the phone is placed on a scanned page, and the exported PDF contains it at the chosen position (checked by parsing the PDF); unit tests for the placement maths; nothing is written to storage.
 - Verify: `pnpm test -- pdf && pnpm test:e2e -- sign`
@@ -458,7 +466,7 @@ The maintainer reopened feature work on 2026-12-04 after testing the live site o
 - Verify: `pnpm test -- vision && pnpm bench:vision --check`
 
 #### T40 · Hindi interface
-- Stage: Build · Effort: medium · Depends: T32–T39 done or skipped, so the text is final · Human: H9 · Status: todo
+- Stage: Build · Effort: medium · Depends: T32–T39 and T41 done or skipped, so the text is final · Human: H9 · Status: skipped (maintainer decision, 2026-12-07: not needed)
 - Build: move every visible string into a typed message catalogue in `apps/web/src/i18n/` (no library); English and Hindi; the language follows `navigator.language` and can be switched from the header, remembered per device like the theme; `<html lang>` updates; Devanagari falls back to system fonts (Nirmala UI on Windows, Noto Sans Devanagari on Android); check both viewports for longer strings. Protocol error codes stay in English; only what people read is translated.
 - Done when: a unit test fails if any key is missing in either language; E2E switches to Hindi and sees the Hindi heading with `lang="hi"`; axe finds no serious or critical violations in Hindi; the H9 review is applied.
 - Verify: `pnpm test && pnpm test:e2e -- landing`
@@ -495,4 +503,4 @@ When a task needs one that is not done: set the task `blocked (H#)`, write exact
 | H6 | Enable the Codex GitHub integration (code review) on the repo | `@codex review` from T15 on |
 | H7 | Record the 3-minute demo video | T31 |
 | H8 | Screenshots of the Codex interface, only if Codex cannot capture them | T31 |
-| H9 | Review the Hindi interface text (a native speaker) | T40 |
+| H9 | Review the Hindi interface text (a native speaker). Not needed: T40 was skipped | T40 |

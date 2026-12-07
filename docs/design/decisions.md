@@ -230,3 +230,33 @@ See the [UI specification](ui.md), [Tailwind theme variables](https://tailwindcs
 - Retain ADR 0005 because ADR 0004 belongs to PDF export. Use Cloudflare Realtime TURN and a four-hour credential lifetime. Validate provider responses at both ends and keep a three-second client deadline.
 - The maintainer chose per-IP rate limiting plus origin checks. Allow 12 lookups per minute per location to accommodate two peers and retries behind one NAT. Unavailable or exhausted issuance falls back to direct connectivity.
 - Keep the existing selected-pair diagnostics. A relay candidate counts only if its pair is selected. Keep established data channels alive on signaling loss, and stop startup when the session closes during credential lookup.
+
+## T35 · Drawing tablet
+
+- Put stroke geometry, rendering, the per-surface store and the 16 ms point batcher in the new framework-free `packages/ink`. Both devices run the same commands through an `InkStore`: the laptop holds the truth and the phone mirrors its own strokes per surface key, so Undo and Clear stay in step.
+- Extend `surface.info` with optional `surface` (opaque key such as `d2-p5` or `whiteboard`) and `kind`. The laptop assigns each stroke to the surface it is showing when the stroke begins; undo and clear act on that surface. Ink stays per slide until cleared, and a closed deck forgets its surfaces.
+- Define `baseWidth` as a fraction of the surface width: Fine 0.004 and Bold 0.012 (tune). Pressure is 0.5 for fingers and the width factor is 0.5 + pressure, so fingers draw at 1× and a stylus between 0.5× and 1.5×. Speed is measured over at least 24 ms and the width eases by 0.3 per sample, because touch samples arrive with uneven timing (tune).
+- Draw runs of pieces whose width stays within 8% (or 0.35 px) as one path; stroking each Bézier piece alone left beads at the joints. Finished strokes are cached in a bitmap and only the active stroke repaints per frame; undo rebuilds the cache, so the image after Undo matches the earlier one exactly.
+- Bound memory against a misbehaving peer: 200 surfaces, 500 strokes per surface and 5,000 points per stroke.
+- Golden images come from a deterministic software rasterizer in `packages/ink/test` (arithmetic and square roots only) over a fixed trace with slow and fast sections, a pressure stroke and a tap, and compare decoded pixels so zlib versions do not matter. Regenerate deliberately with `UPDATE_GOLDEN=1`. The browser test checks the real canvas: synthetic pointer strokes appear on the laptop, survive a slide change, and Undo restores the exact pixels.
+- The whiteboard is white and 16:9 in both themes and saves at 1920 × 1080. Opening Draw with no slides opens it on the laptop; changing slides from either device leaves it. [Pointer Events](https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/getCoalescedEvents) · [Canvas toBlob](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toBlob)
+
+## Air drawing added to the roadmap (2026-12-07)
+
+- The maintainer asked to draw by moving the phone, like the laser pointer. Added as T41 right after T35. The laptop builds air strokes from the laser samples it already receives on `rt`, framed by a new `ink.air` start and stop message on the control channel, so ink stays on the laptop surface model from T35 and Undo and Clear behave the same. Expect it to suit circling, underlining and arrows rather than handwriting, because hand tremor and sensor drift limit precision.
+
+## Hindi interface skipped (2026-12-07)
+
+- The maintainer decided the Hindi interface (T40) is not needed, so it is skipped and checkpoint H9 falls away. The interface stays English only. Hindi text recognition in T38 is a separate choice and still depends on its ADR.
+
+## T41 · Air drawing skipped
+
+- T41 was built (Hold to draw in Present, a new `ink.air` message, laptop-built strokes from the laser’s motion samples) and deployed for a trial. The maintainer judged it not feasible and asked for it to be removed, so the code, the `ink.air` message and its tests were taken out and T41 is skipped. Pen colour and width stay shared across phone tools, which T35 benefits from.
+
+## T36 · Sign a page from the phone
+
+- Signatures go into the PDF as a transparent PNG rather than vector paths: it matches the on-screen ink exactly (variable width, round joins) and pdf-lib embeds it once per document however many pages carry it. The PNG is trimmed to the ink with a 12 px margin from a 1200 × 400 render.
+- Signing reuses T35 ink. The laptop puts a temporary `signature-<n>` surface over whatever is on screen, and `surface.info` gains the kinds `signature` and `none`. The phone opens its pad by itself and returns to its previous tool afterwards; the laptop stops following the phone’s tool while signing. When the laptop shows no surface it now says so (`none`), and the phone shows an empty state instead of a pad that draws nowhere. Surface announcements are coalesced in a microtask so swapping views sends one message.
+- Placement is stored as fractions of the page as the reader sees it, from the top left, and refitted whenever the page or signature shape changes. `fitStamp` keeps the box on the page and between 8% and 90% of its width. For existing PDFs, `stampDrawing` maps the box through the page’s crop box and `/Rotate`, and draws the image turned back so it reads upright on pages shown sideways.
+- One signature per tab, kept in memory only (never storage); **Sign again** replaces it on every page. The scan PDF size target subtracts the signature image bytes before budgeting the JPEGs. Signing an existing PDF runs in the PDF worker; protected or damaged PDFs get one plain sentence.
+- The interface states that this is a picture of a signature, not a certified digital signature.

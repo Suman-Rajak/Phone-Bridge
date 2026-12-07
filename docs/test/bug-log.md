@@ -157,3 +157,9 @@ After T22 shipped, direct pairing worked but relay-only pairing (`pnpm check:tur
 Cause: the provider request used `redirect: "error"`. Node and browsers accept it, so the unit tests passed, but the Workers runtime throws a `TypeError` for anything other than `follow` or `manual`. The catch block turned that into a silent STUN fallback on every request.
 
 Fix: the Worker now sends `redirect: "manual"`, so a redirect comes back unfollowed and the existing `response.ok` check refuses it. A new test in `apps/signal/src/turn.test.ts` stubs `fetch` with the runtime's rule and fails on the old option; it also checks that a 302 falls back to STUN without being followed. Locally, `wrangler dev` with dummy keys now reaches the provider (which answers 404) instead of throwing. After the Worker was redeployed on 2026-12-07, production `/ice` returned Cloudflare's TURN URLs with credentials (other origins still get 403), and `pnpm check:turn` passed both runs: direct pairing chose the same network, and relay-only pairing showed **TURN relay** on both devices with matching codes and three open channels. PR: pending.
+
+## T36 · Phone drawing pad stayed zero-width
+
+In the full E2E run, `e2e/ink.spec.ts` found the phone’s whiteboard pad present but hidden. Since T36 the laptop tells the phone when nothing is on screen (`kind: "none"`); if that arrived before the phone opened Draw, the pad was not rendered at first, so its size observer never attached and the pad kept zero width once the whiteboard appeared. It depended on message timing, which is why the test passed alone.
+
+Fix: the size observer re-attaches when the pad appears. The ink and signing specs and the full suite (32 tests) pass. [Fix in 8211c47](https://github.com/Suman-Rajak/Phone-Bridge/commit/8211c4757415ad727c2e43e215f875fb44f6045b)

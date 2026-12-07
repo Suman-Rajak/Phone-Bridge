@@ -1,6 +1,6 @@
 # PhoneBridge
 
-Turn your phone into a scanner, page viewer, PDF clicker and shared clipboard for your laptop.
+Turn your phone into a scanner, page viewer, PDF clicker, drawing pad and shared clipboard for your laptop.
 
 **[Try it live](https://phonebridge.dpdns.org/)** · [User guide](docs/user-guide.md) · [Troubleshooting](docs/troubleshooting.md)
 
@@ -14,13 +14,15 @@ Turn your phone into a scanner, page viewer, PDF clicker and shared clipboard fo
 
 ## Features
 
-| What you can do                                                                                                                   | Preview                                                                          |
-| --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| **Scan** a page, correct its corners, reorder pages and export a PDF to a target size.                                            | ![Scan tray and PDF size controls](docs/evidence/screenshots/t11-laptop-pdf.png) |
-| **Show on screen** displays each new scan at full size. Use the arrow keys to revisit earlier pages or pop out a page for a call. | ![Full-size scan and tray](docs/evidence/screenshots/app/T32-laptop-light.png)   |
-| **Present** a PDF from either device. Preview the next slide, time your talk and point from the phone.                            | ![Presenter on the laptop](docs/evidence/screenshots/app/T33-laptop.png)         |
-| **Clipboard** sends text and images in either direction.                                                                          | ![Image clipboard](docs/evidence/screenshots/app/T28-clipboard-laptop.png)       |
-| **Files** transfers documents and checks each file before saving.                                                                 | ![File transfer controls](docs/evidence/screenshots/t13-laptop-files.png)        |
+| What you can do                                                                                                                   | Preview                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Scan** a page, correct its corners, reorder pages and export a PDF to a target size.                                            | ![Scan tray and PDF size controls](docs/evidence/screenshots/t11-laptop-pdf.png)             |
+| **Show on screen** displays each new scan at full size. Use the arrow keys to revisit earlier pages or pop out a page for a call. | ![Full-size scan and tray](docs/evidence/screenshots/app/T32-laptop-light.png)               |
+| **Present** a PDF from either device. Preview the next slide, time your talk and point from the phone.                            | ![Presenter on the laptop](docs/evidence/screenshots/app/T33-laptop.png)                     |
+| **Draw** on the current slide or a whiteboard with your finger or a stylus, then save the whiteboard as an image.                 | ![Ink drawn from the phone on a slide](docs/evidence/screenshots/app/T35-laptop-slide.png)   |
+| **Sign** a scanned page or any PDF with your finger on the phone, then drag the signature into place.                             | ![Placing a signature on a scanned page](docs/evidence/screenshots/app/T36-laptop-place.png) |
+| **Clipboard** sends text and images in either direction.                                                                          | ![Image clipboard](docs/evidence/screenshots/app/T28-clipboard-laptop.png)                   |
+| **Files** transfers documents and checks each file before saving.                                                                 | ![File transfer controls](docs/evidence/screenshots/t13-laptop-files.png)                    |
 
 ## How it works
 
