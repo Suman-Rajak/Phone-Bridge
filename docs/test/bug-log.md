@@ -173,3 +173,19 @@ Reproduction: on a 1440 × 900 laptop, sign a scanned page and compare the page 
 Cause: both dialogs open inside the scan tray, whose `.scan-inbox img` rule caps every image at 20rem and adds a border. The rule also reached the page picture and the signature image in the dialogs.
 
 Fix: the placer's page image and the signature image now set `max-height: none`, and the signature image drops the border. The sign and ink specs pass. PR: pending.
+
+## T35 · Drawing test compared Undo with a half-drawn stroke
+
+Symptom: on GitHub's CI runner, `e2e/ink.spec.ts` failed at the Undo check. The whiteboard after Undo did not match the image saved before the second stroke. It failed on [run 47886411076](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/47886411076), whose commit changed only documentation, and passed on the run before it. It always passed locally.
+
+Cause: the test saved the "before" image as soon as more than 50 pixels were inked. A stroke arrives in batches, so on a slow machine that image could hold only part of the first stroke. After Undo the laptop correctly shows the whole first stroke, which then differs from the partial image. The slide check later in the same test had the same race.
+
+Fix: both snapshots are now taken once the ink stops changing, from a new `settledInk` helper. The app's Undo was already exact.
+
+## T37 · Rejoin setup delayed the first QR code
+
+Symptom: on CI, the first browser test (`e2e/clipboard.spec.ts`) timed out after 15 seconds waiting for the laptop's QR code, on [run 48049470356](https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/48049470356). That is the first CI run that includes the T37 code. It did not reproduce on the faster local machine.
+
+Cause: before T37 the laptop requested its pairing room at once, so the request overlapped WebRTC start-up. T37 made the room request wait for the rejoin identity setup (an IndexedDB sweep, a Web Lock, a new certificate and a storage round trip). On a cold, slow browser that added to the wait before the QR code could appear.
+
+Fix: a fresh page requests its room straight away again. Only a tab holding a rejoin ticket waits for the identity setup, since it reuses its old room. The pairing, rejoin, clipboard and drawing tests pass.

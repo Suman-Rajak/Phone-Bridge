@@ -91,6 +91,15 @@ export class LocalIdentity {
     readonly saved?: { id: string; release: () => void; identity: Identity },
     readonly ticket?: Ticket,
   ) {}
+  /** Whether this tab holds a rejoin ticket. Synchronous, so a fresh page can request its room before setup finishes. */
+  static mayRejoin(): boolean {
+    try {
+      return sessionStorage.getItem(key) !== null;
+    } catch {
+      // Storage is disabled, so there is no ticket to reuse.
+      return false;
+    }
+  }
   static async prepare(host: boolean): Promise<LocalIdentity | undefined> {
     let owner: { id: string; release: () => void } | undefined;
     try {

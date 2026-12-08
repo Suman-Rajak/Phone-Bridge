@@ -204,7 +204,15 @@ export class PairingSession {
       }
 
       const ice = this.loadIceServers();
-      this.identity = await LocalIdentity.prepare(this.options.role === "host");
+      const host = this.options.role === "host";
+      // A fresh page asks for its room straight away, so the request overlaps
+      // identity setup and WebRTC start-up (both slow on a cold browser) and
+      // the QR code is not delayed. Only a tab holding a rejoin ticket waits.
+      const freshRoom =
+        host && !LocalIdentity.mayRejoin() ? this.createRoom() : undefined;
+      // Handled below; this only stops an early setup error leaving it unhandled.
+      freshRoom?.catch(() => undefined);
+      this.identity = await LocalIdentity.prepare(host);
       if (this.closed) {
         this.identity?.dispose();
         return;
@@ -221,8 +229,9 @@ export class PairingSession {
         this.publish({ phase: "connecting" });
         this.waitForReturn();
       }
+      // A ticket that turned out unusable still needs a new room.
       const roomRequest =
-        this.options.role === "host" && !ticket ? this.createRoom() : undefined;
+        host && !ticket ? (freshRoom ?? this.createRoom()) : undefined;
       roomRequest?.catch(() => undefined);
       this.iceServers = await ice;
       if (this.closed) return;
