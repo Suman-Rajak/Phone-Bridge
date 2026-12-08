@@ -124,6 +124,12 @@ test("a signature drawn on the phone is placed on a scan and on an uploaded PDF,
     // Placing: the phone returns to Scan; the box moves with the keyboard.
     const box = dialog.getByRole("group", { name: /^Signature\./ });
     await expect(box).toBeVisible();
+    // The page fills its frame, so the box sits over the page and not below it.
+    const [frame, pageImage] = await Promise.all([
+      dialog.locator(".signature-placer").boundingBox(),
+      dialog.getByRole("img", { name: "Page to sign" }).boundingBox(),
+    ]);
+    expect(Math.abs(pageImage!.height - frame!.height)).toBeLessThan(2);
     await expect(phone.getByRole("heading", { name: "Scanner" })).toBeVisible();
     await expect(dialog).toContainText("not a certified digital signature");
     const before = percent(await box.evaluate((node) => node.style.left));

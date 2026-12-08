@@ -163,3 +163,13 @@ Fix: the Worker now sends `redirect: "manual"`, so a redirect comes back unfollo
 In the full E2E run, `e2e/ink.spec.ts` found the phone’s whiteboard pad present but hidden. Since T36 the laptop tells the phone when nothing is on screen (`kind: "none"`); if that arrived before the phone opened Draw, the pad was not rendered at first, so its size observer never attached and the pad kept zero width once the whiteboard appeared. It depended on message timing, which is why the test passed alone.
 
 Fix: the size observer re-attaches when the pad appears. The ink and signing specs and the full suite (32 tests) pass. [Fix in 8211c47](https://github.com/Suman-Rajak/Phone-Bridge/commit/8211c4757415ad727c2e43e215f875fb44f6045b)
+
+## T36 · Page squashed in the signing dialogs
+
+Symptom: in **Sign this page** and **Sign a PDF**, the page picture looked squashed and stopped short of its frame, so the signature box seemed to sit below the page. The exported PDF was still right, because placements are stored as fractions of the frame.
+
+Reproduction: on a 1440 × 900 laptop, sign a scanned page and compare the page image with the placement frame. `e2e/sign.spec.ts` now checks that their heights match. Before the fix the image was 19 px short, and more in taller windows.
+
+Cause: both dialogs open inside the scan tray, whose `.scan-inbox img` rule caps every image at 20rem and adds a border. The rule also reached the page picture and the signature image in the dialogs.
+
+Fix: the placer's page image and the signature image now set `max-height: none`, and the signature image drops the border. The sign and ink specs pass. PR: pending.
