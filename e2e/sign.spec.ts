@@ -124,6 +124,12 @@ test("a signature drawn on the phone is placed on a scan and on an uploaded PDF,
     // Placing: the phone returns to Scan; the box moves with the keyboard.
     const box = dialog.getByRole("group", { name: /^Signature\./ });
     await expect(box).toBeVisible();
+    // The page fills its frame, so the box sits over the page and not below it.
+    const [frame, pageImage] = await Promise.all([
+      dialog.locator(".signature-placer").boundingBox(),
+      dialog.getByRole("img", { name: "Page to sign" }).boundingBox(),
+    ]);
+    expect(Math.abs(pageImage!.height - frame!.height)).toBeLessThan(2);
     await expect(phone.getByRole("heading", { name: "Scanner" })).toBeVisible();
     await expect(dialog).toContainText("not a certified digital signature");
     const before = percent(await box.evaluate((node) => node.style.left));
@@ -225,14 +231,17 @@ test("a signature drawn on the phone is placed on a scan and on an uploaded PDF,
         session: Object.entries(sessionStorage),
         databases:
           typeof indexedDB.databases === "function"
-            ? (await indexedDB.databases()).length
-            : 0,
+            ? (await indexedDB.databases()).map((db) => db.name)
+            : [],
       }));
       for (const [key, value] of [...stored.local, ...stored.session]) {
         expect(key).toMatch(/^phonebridge\./);
         expect(value.length).toBeLessThan(200);
       }
-      expect(stored.databases).toBe(0);
+      // Only the laptop's rejoin certificate (T37) may be in IndexedDB.
+      expect(
+        stored.databases.filter((name) => name !== "phonebridge.rejoin"),
+      ).toEqual([]);
     }
   } finally {
     await context.close();

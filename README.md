@@ -1,50 +1,122 @@
-# PhoneBridge
+<h1 align="center">PhoneBridge</h1>
 
-Turn your phone into a scanner, page viewer, PDF clicker, drawing pad and shared clipboard for your laptop.
+<p align="center">
+  <strong>Your phone becomes your laptop’s scanner, slide clicker, laser pointer, drawing pad, signature pad and clipboard.</strong><br>
+  One QR scan. No app, no account, nothing uploaded.
+</p>
 
-**[Try it live](https://phonebridge.dpdns.org/)** · [User guide](docs/user-guide.md) · [Troubleshooting](docs/troubleshooting.md)
+<p align="center">
+  <a href="https://phonebridge.dpdns.org/"><strong>Try it live</strong></a> ·
+  <a href="docs/evidence/screenshots/phonebridge-demo.mp4">Watch the film with sound</a> ·
+  <a href="docs/user-guide.md">User guide</a> ·
+  <a href="docs/troubleshooting.md">Troubleshooting</a>
+</p>
 
-![A tour from the pairing screen through the guided demo, sample slides and full-size scan](docs/evidence/screenshots/demo.gif)
+<p align="center">
+  <img src="docs/evidence/screenshots/demo.webp" width="900" alt="A phone scans the QR code on the laptop, both show the same code, then the tour runs through Scan, Export PDF, Sign, Present, the laser pointer, Draw, and Clipboard and files">
+</p>
 
-## Use it in 30 seconds
+## Get started in 30 seconds
 
-1. Open PhoneBridge on your laptop and leave the tab open.
+1. Open [phonebridge.dpdns.org](https://phonebridge.dpdns.org/) on your laptop and keep the tab open.
 2. Scan the QR code with your phone’s camera and open the link.
-3. Compare the four digits on both screens, then choose a tool on your phone.
+3. Check that both screens show the same four digits, then pick a tool on your phone.
+
+Both devices stay in the browser. Nothing is installed and nothing is stored on a server.
 
 ## Features
 
-| What you can do                                                                                                                   | Preview                                                                                      |
-| --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| **Scan** a page, correct its corners, reorder pages and export a PDF to a target size.                                            | ![Scan tray and PDF size controls](docs/evidence/screenshots/t11-laptop-pdf.png)             |
-| **Show on screen** displays each new scan at full size. Use the arrow keys to revisit earlier pages or pop out a page for a call. | ![Full-size scan and tray](docs/evidence/screenshots/app/T32-laptop-light.png)               |
-| **Present** a PDF from either device. Preview the next slide, time your talk and point from the phone.                            | ![Presenter on the laptop](docs/evidence/screenshots/app/T33-laptop.png)                     |
-| **Draw** on the current slide or a whiteboard with your finger or a stylus, then save the whiteboard as an image.                 | ![Ink drawn from the phone on a slide](docs/evidence/screenshots/app/T35-laptop-slide.png)   |
-| **Sign** a scanned page or any PDF with your finger on the phone, then drag the signature into place.                             | ![Placing a signature on a scanned page](docs/evidence/screenshots/app/T36-laptop-place.png) |
-| **Clipboard** sends text and images in either direction.                                                                          | ![Image clipboard](docs/evidence/screenshots/app/T28-clipboard-laptop.png)                   |
-| **Files** transfers documents and checks each file before saving.                                                                 | ![File transfer controls](docs/evidence/screenshots/t13-laptop-files.png)                    |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/evidence/screenshots/features/scan.jpg" alt="Scanned pages on the laptop with the PDF export panel, and the phone camera finding a page">
+      <h3>Scan and export PDF</h3>
+      Point your phone at paper. PhoneBridge finds the page edges, straightens each page and sends it to your laptop. Fix corners, reorder pages and export a PDF to a target file size.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/evidence/screenshots/features/show-on-screen.jpg" alt="A scanned page shown full size on the laptop while the phone keeps scanning">
+      <h3>Show on screen</h3>
+      Each new scan appears on the laptop at full size, ready to share in a meeting. Use the arrow keys to revisit earlier pages, go fullscreen or pop a page out for a video call.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/evidence/screenshots/features/present.jpg" alt="The laser dot on a laptop slide while the phone, held to point, shows the next slide and a timer">
+      <h3>Present and point</h3>
+      Open a PDF from either device and change slides from your phone, with a preview of the next slide and a timer. Hold the laser button and aim your phone to put a red dot on the slide.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/evidence/screenshots/features/draw.jpg" alt="Red ink drawn on the phone appearing on the laptop slide">
+      <h3>Draw</h3>
+      Circle, underline and sketch on the current slide or a blank whiteboard with your finger or a stylus. Strokes appear on the laptop as you draw, and the whiteboard saves as an image.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/evidence/screenshots/features/sign.jpg" alt="A signature drawn on the phone being placed on a scanned agreement">
+      <h3>Sign</h3>
+      Sign a scanned page or any PDF with your finger on the phone, then drag the signature into place on the laptop. It is a picture of your signature, not a certified digital signature.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/evidence/screenshots/features/clipboard.jpg" alt="Text sent from the phone arriving in the laptop clipboard panel">
+      <h3>Clipboard</h3>
+      Send text and images in either direction. A focused laptop copies what arrives straight to its clipboard.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/evidence/screenshots/features/files.jpg" alt="A file sent from the phone ready to save on the laptop">
+      <h3>Files</h3>
+      Send documents between the devices. Each file is checked after it arrives, before you save it, and large files ask for confirmation first.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Private by design</h3>
+      <ul>
+        <li>The devices connect directly over an encrypted WebRTC link.</li>
+        <li>The matching four-digit code shows you paired with your own laptop.</li>
+        <li>Scans, slides, signatures and clipboard content never touch the server.</li>
+        <li>No accounts, analytics or cloud storage. Pairing rooms expire after 10 minutes.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
 ## How it works
 
-A short-lived room introduces your browsers. Scans, slides and clipboard content stay on your devices. The signaling service neither receives nor stores that content.
+A short-lived signaling room introduces the two browsers. They then exchange everything directly. When a direct connection is impossible, PhoneBridge relays the encrypted traffic through a TURN server, which cannot read it. The signaling service neither receives nor stores your content.
 
-![The pairing service connects the two browsers, which exchange content directly](docs/design/architecture.svg)
+<p align="center">
+  <img src="docs/design/architecture.svg" width="760" alt="The pairing service connects the two browsers, which exchange content directly">
+</p>
+
+The laptop puts its connection fingerprint in the QR code’s URL fragment, which browsers never send to a server. The phone refuses any connection that doesn’t match it. See the [architecture](docs/design/architecture.md), [protocol](docs/design/protocol.md) and [threat model](docs/design/threat-model.md).
 
 ## Results
 
-In three runs on one Windows laptop the QR appeared in **837 ms** and the two tabs connected in **3.65 s** at the median. Page detection scored **0.789064** overlap across nine annotated sample frames, below the 0.90 goal. [Pairing measurements](docs/test/results/pairing-moment.md) · [Detection results](docs/test/results/smartdoc.md)
+| Measure                     | Result                                                    |
+| --------------------------- | --------------------------------------------------------- |
+| QR code ready on the laptop | **837 ms** median over three runs on one Windows laptop   |
+| Phone and laptop connected  | **3.65 s** median over the same runs                      |
+| Page detection overlap      | **0.789** across nine annotated sample frames (goal 0.90) |
 
-## Browser support and limitations
+[Pairing measurements](docs/test/results/pairing-moment.md) · [Detection results](docs/test/results/smartdoc.md)
 
-Try a current Chrome or Edge browser on the laptop. On iPhone, tap **Turn on laser pointer** to allow motion. Clipboard access varies by browser. Use **Copy** or download the file when automatic copying is unavailable. PhoneBridge can relay encrypted traffic when a direct connection fails. If pairing still stalls, put both devices on the same Wi-Fi. [Check this browser](https://phonebridge.dpdns.org/diagnostics)
+## Browser support
+
+- **Laptop:** a current Chrome or Edge works best.
+- **iPhone:** tap **Turn on laser pointer** once to allow motion.
+- **Clipboard:** access varies by browser. When automatic copying is unavailable, use **Copy** or download the file.
+- **Networks:** if pairing stalls, put both devices on the same Wi-Fi.
+
+[Check what your browser supports](https://phonebridge.dpdns.org/diagnostics)
 
 ## Built with Codex
 
-Explore the design decisions, tests, screenshots and commit records in the [Codex Evidence Pack](docs/evidence/EVIDENCE.md).
+PhoneBridge is an entry to a Codex build challenge. The design decisions, tests, screenshots and commit records are collected in the [Codex Evidence Pack](docs/evidence/EVIDENCE.md).
 
 ## Run it yourself
 
-Install Git, Node.js 24 and pnpm 11.25.0. From a terminal, run
+Install Git, Node.js 24 and pnpm 11.25.0, then run:
 
 ```sh
 git clone https://github.com/Suman-Rajak/Phone-Bridge.git
@@ -53,9 +125,9 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the URL Vite prints, normally `http://localhost:5173`. The same command starts the local signaling Worker on port 8787. Open **Open pairing link** in another tab to try both roles. For a physical phone, use the [HTTPS guide](docs/ship/dev-https.md) for both services. The component gallery is at `/ui` in development.
+Open the URL Vite prints, normally `http://localhost:5173`. The same command starts the local signaling Worker on port 8787. Open **Open pairing link** in another tab to try both roles. To use a real phone, follow the [HTTPS guide](docs/ship/dev-https.md) for both services. The component gallery is at `/ui` in development.
 
-Stop the development servers before checking the build.
+Stop the development servers before checking the build:
 
 ```sh
 pnpm lint
@@ -66,12 +138,24 @@ pnpm test:e2e
 pnpm --filter @phonebridge/web build
 ```
 
-For the vision gate, install FFmpeg and tar, then run `pnpm data:smartdoc` and `pnpm bench:vision --check`. [Dataset setup](docs/understand/datasets.md)
+- **Vision gate:** install FFmpeg and tar, then run `pnpm data:smartdoc` and `pnpm bench:vision --check`. See [dataset setup](docs/understand/datasets.md).
+- **Pointer measurements:** append `?debug=1` to the laptop URL, present a PDF and hold the laser. Select **Record pointer trace**, hold still for ten seconds, then run `pnpm bench:rt pointer-trace.json` on the downloaded trace.
+- **Deploy:** create a Cloudflare Pages project, allow its origin on the signaling Worker, and set `VITE_SIGNAL_URL` to the Worker URL before building. Follow the [deployment and rollback runbook](docs/ship/runbook.md).
 
-For pointer measurements, append `?debug=1` to the laptop URL, present a PDF and hold the laser. Select **Record pointer trace** and hold still for ten seconds. Run `pnpm bench:rt pointer-trace.json` on the downloaded trace.
+## Project layout
 
-To deploy, create a Cloudflare Pages project, allow its origin on the signaling Worker, and set `VITE_SIGNAL_URL` to the Worker URL before building. Follow the [deployment and rollback runbook](docs/ship/runbook.md).
+| Path                | What it holds                                                        |
+| ------------------- | -------------------------------------------------------------------- |
+| `apps/web`          | The Vite and React app: the laptop and phone pages, file transfer    |
+| `apps/signal`       | The Cloudflare Worker and Durable Object that relay pairing messages |
+| `packages/protocol` | Typed message schemas, binary framing and the verification code      |
+| `packages/rtc`      | Pairing, the peer connection, its data channels and clock sync       |
+| `packages/vision`   | Page detection, straightening and enhancement in a Web Worker        |
+| `packages/sensors`  | Motion input and smoothing for the laser pointer                     |
+| `packages/ink`      | Stroke smoothing and rendering for drawing and signatures            |
+| `packages/pdf`      | PDF assembly, size targeting and signature stamping                  |
+| `e2e`               | Playwright tests that drive a laptop and a phone together            |
 
 ## Contributing and licence
 
-See [Contributing](CONTRIBUTING.md) for tests and PR conventions. This repository has no declared project licence.
+See [Contributing](CONTRIBUTING.md) for tests and pull request conventions. This repository has no declared project licence.

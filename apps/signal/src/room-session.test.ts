@@ -12,7 +12,7 @@ const candidate = {
 };
 
 function fakeSocket() {
-  let attachment: SignalRole | undefined;
+  let attachment: unknown;
   const messages: unknown[] = [];
   const socket = {
     messages,
@@ -22,7 +22,7 @@ function fakeSocket() {
       socket.readyState = 3;
     }),
     deserializeAttachment: () => attachment,
-    serializeAttachment: (role: SignalRole) => {
+    serializeAttachment: (role: unknown) => {
       attachment = role;
     },
   };
@@ -34,11 +34,15 @@ function setup() {
   const host = fakeSocket();
   const phone = fakeSocket();
   const extra = fakeSocket();
+  let stored: import("./room-session").RoomState;
   const ports = {
     sockets: () => [host, phone, extra],
     matchesRoom: (value: string) => value === token,
     now: () => now,
-    markPaired: vi.fn(async () => {}),
+    scope: token,
+    save: vi.fn(async (state: import("./room-session").RoomState) => {
+      stored = structuredClone(state);
+    }),
     clearRoom: vi.fn(async () => {}),
   };
   const room = new RoomSession(ports);
@@ -49,6 +53,7 @@ function setup() {
     host,
     phone,
     extra,
+    saved: () => stored,
     setTime: (value: number) => {
       now = value;
     },
@@ -60,7 +65,7 @@ test("joins two roles, rejects a second phone, and relays separately in both dir
   await room.receive(phone, join("phone"));
   expect(phone.messages).toEqual([]);
   await room.receive(host, join("host"));
-  expect(ports.markPaired).toHaveBeenCalledTimes(1);
+  expect(ports.save).toHaveBeenCalledTimes(2);
   expect(host.messages).toEqual([{ type: "peer-joined" }]);
   expect(phone.messages).toEqual([{ type: "peer-joined" }]);
 
@@ -105,25 +110,102 @@ test("expires an unpaired room at its deadline and clears its storage once", asy
   expect(ports.clearRoom).toHaveBeenCalledTimes(1);
 });
 
-test("keeps a paired room after the original deadline and ends it on peer close after restoration", async () => {
-  const { room, ports, host, phone, extra, setTime } = setup();
+test("the original deadline survives pairing and hibernation", async () => {
+  const { room, ports, host, phone, setTime, saved } = setup();
   await room.receive(host, join("host"));
-  await room.leave(extra);
-  expect(room.isActive).toBe(true);
   await room.receive(phone, join("phone"));
-
   const restored = new RoomSession(ports);
-  restored.open(null);
-  setTime(600_001);
+  restored.open(saved());
+  setTime(600000);
   await restored.expire();
-  expect(restored.isActive).toBe(true);
-  phone.readyState = 3;
-  await restored.leave(phone);
   expect(restored.isActive).toBe(false);
-  expect(host.messages).toEqual([
-    { type: "peer-joined" },
-    { type: "peer-left" },
+  expect(ports.clearRoom).toHaveBeenCalledOnce();
+});
+const secret = "a".repeat(64);
+const next = "b".repeat(64);
+const resume = (value = secret, role: SignalRole = "host") =>
+  JSON.stringify({
+    type: "resume",
+    room: token,
+    role,
+    secret: value,
+    next,
+    fresh: role === "host",
+  });
+async function pair(time = 10) {
+  const fixture = setup();
+  const { host, phone, extra, room, setTime } = fixture;
+  for (const s of [host, phone, extra]) s.serializeAttachment("recovery");
+  setTime(time);
+  await room.receive(host, join("host"));
+  await room.receive(phone, join("phone"));
+  await room.receive(host, JSON.stringify({ type: "ready", secret }));
+  await room.receive(
+    phone,
+    JSON.stringify({ type: "ready", secret: "c".repeat(64) }),
+  );
+  expect(host.messages.at(-1)).toEqual({ type: "armed" });
+  return fixture;
+}
+test("a reserved role refuses a copied link, wrong role and replay, even after waking", async () => {
+  const { room, ports, host, phone, extra, saved } = await pair();
+  await room.leave(host);
+  expect(JSON.stringify(saved())).not.toContain(secret);
+  const restored = new RoomSession(ports);
+  restored.open(saved());
+  const claim = async (raw: string) => {
+    const intruder = fakeSocket();
+    intruder.serializeAttachment("recovery");
+    await restored.receive(intruder, raw);
+    expect(intruder.messages).toContainEqual({
+      type: "error",
+      code: "room_expired",
+    });
+  };
+  await claim(join("host"));
+  await claim(resume(secret, "phone"));
+  await restored.receive(extra, resume());
+  expect(phone.messages.at(-1)).toEqual({ type: "rejoined", fresh: true });
+  await claim(resume());
+  await restored.leave(host);
+  await restored.receive(extra, JSON.stringify({ type: "verified" }));
+  await restored.receive(phone, JSON.stringify({ type: "verified" }));
+  expect(saved().grace).toBeUndefined();
+  await restored.receive(extra, JSON.stringify({ type: "end" }));
+  expect(restored.isActive).toBe(false);
+});
+test("only one concurrent claimant can consume a credential", async () => {
+  const { room, host, extra, phone } = await pair();
+  const other = fakeSocket();
+  other.serializeAttachment("recovery");
+  await Promise.all([
+    room.receive(extra, resume()),
+    room.receive(other, resume()),
   ]);
-  expect(host.close).toHaveBeenCalledWith(1000);
-  expect(ports.clearRoom).toHaveBeenCalledTimes(1);
+  expect(other.messages).toEqual([{ type: "error", code: "room_expired" }]);
+  await room.leave(host);
+  await room.receive(extra, JSON.stringify(offer));
+  expect(phone.messages.at(-1)).toEqual(offer);
+});
+test.each([
+  [10, 30010],
+  [599900, 600000],
+])("partial returns never extend the deadline from %i", async (time, limit) => {
+  const { room, host, phone, extra, setTime, saved } = await pair(time);
+  await room.leave(host);
+  setTime(limit - 1);
+  await room.leave(phone);
+  await room.receive(extra, resume());
+  expect(saved().grace).toEqual(limit);
+  expect(extra.messages).toContainEqual({ type: "resumed" });
+  setTime(limit);
+  await room.receive(extra, JSON.stringify(offer));
+  expect(room.isActive).toBe(false);
+});
+test("an unarmed pair closes immediately", async () => {
+  const { room, host, phone } = setup();
+  await room.receive(host, join("host"));
+  await room.receive(phone, join("phone"));
+  await room.leave(host);
+  expect(room.isActive).toBe(false);
 });

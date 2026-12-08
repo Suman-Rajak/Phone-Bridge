@@ -1,3 +1,4 @@
+import { LocalIdentity, newSecret } from "./local-identity.ts";
 import {
   parseIceServers,
   keepalivePing,
@@ -107,6 +108,20 @@ const iceFetchMs = 3_000;
 
 /** Own a role's signaling socket, WebRTC connection, and pairing diagnostics. */
 export class PairingSession {
+  private room = "";
+  private identity?: LocalIdentity;
+  private iceServers: RTCIceServer[] = [];
+  private deadline = Infinity;
+  private secret?: string;
+  private pendingSecret?: string;
+  private armed = false;
+  private fresh = false;
+  private offered = false;
+  private verifying = false;
+  private retryTimer?: ReturnType<typeof setTimeout>;
+  private waitTimer?: ReturnType<typeof setTimeout>;
+  private readyTimer?: ReturnType<typeof setTimeout>;
+  private retryDelay = 200;
   private peer: RTCPeerConnection | undefined;
   private socket: WebSocket | undefined;
   private state: PairingSnapshot;
@@ -188,34 +203,38 @@ export class PairingSession {
         }
       }
 
-      // The QR code needs both a room and the local fingerprint. Ask for the
-      // room first so the request is in flight while WebRTC starts up, which
-      // can hold the main thread for a while on a cold browser.
+      const ice = this.loadIceServers();
+      this.identity = await LocalIdentity.prepare(this.options.role === "host");
+      if (this.closed) {
+        this.identity?.dispose();
+        return;
+      }
+      const ticket = this.identity?.ticket;
+      if (ticket) {
+        this.pin = this.identity?.saved?.identity.remote;
+        if (!this.pin) throw new FingerprintError();
+        room = ticket.room;
+        this.secret = ticket.secret;
+        this.armed = true;
+        this.fresh = true;
+        this.deadline = this.identity!.saved!.identity.expires;
+        this.publish({ phase: "connecting" });
+        this.waitForReturn();
+      }
       const roomRequest =
-        this.options.role === "host" ? this.createRoom() : undefined;
-      // Handled below; this only stops an early setup error leaving it unhandled.
+        this.options.role === "host" && !ticket ? this.createRoom() : undefined;
       roomRequest?.catch(() => undefined);
-      const iceServers = await this.loadIceServers();
+      this.iceServers = await ice;
       if (this.closed) return;
-      const peer = new RTCPeerConnection({ iceServers });
-      this.peer = peer;
-      peer.onicecandidate = ({ candidate }) => {
-        if (candidate && this.queuedLocalIce.length < 128) {
-          this.queuedLocalIce.push(candidate.toJSON());
-          this.flushLocalIce();
-        }
-      };
-      peer.ondatachannel = ({ channel }) => this.registerChannel(channel);
-      peer.onconnectionstatechange = () => this.updateConnection();
-      peer.oniceconnectionstatechange = () => this.updateIce();
-      peer.onnegotiationneeded = () => {
-        if (this.hasPeer)
-          void this.makeOffer().catch((error: unknown) =>
-            this.handleFailure(error),
-          );
-      };
-
+      try {
+        this.createPeer();
+      } catch (error) {
+        if (ticket || !this.identity) throw error;
+        this.disableRecovery();
+        this.createPeer();
+      }
       if (this.options.role === "host") {
+        const peer = this.peer!;
         for (const name of channelNames) {
           this.registerChannel(
             peer.createDataChannel(
@@ -231,18 +250,137 @@ export class PairingSession {
         const fingerprint = readDtlsFingerprint(
           peer.localDescription?.sdp ?? "",
         );
-        room = await roomRequest;
-        if (this.closed) return;
-        const pairingUrl = new URL("/p/" + room, this.options.siteOrigin);
-        pairingUrl.hash = "fp=" + fingerprint;
-        this.publish({ url: pairingUrl.href });
+        if (ticket) {
+          if (fingerprint !== this.identity?.saved?.identity.local)
+            throw new FingerprintError();
+        } else {
+          room = await roomRequest;
+          if (this.closed) return;
+          const pairingUrl = new URL("/p/" + room, this.options.siteOrigin);
+          pairingUrl.hash = "fp=" + fingerprint;
+          this.publish({ url: pairingUrl.href });
+        }
       }
-      this.openSignal(roomTokenSchema.parse(room));
+      this.room = roomTokenSchema.parse(room);
+      if (this.identity) {
+        this.deadline = Math.min(this.deadline, Date.now() + 600_000);
+        this.identity.schedule(this.deadline, this.expireRecovery);
+        globalThis.addEventListener?.("pageshow", this.checkExpiry);
+        globalThis.addEventListener?.("focus", this.checkExpiry);
+      }
+      this.openSignal();
     } catch (error) {
       this.handleFailure(error);
     }
   }
 
+  private createPeer() {
+    const config: RTCConfiguration = { iceServers: this.iceServers };
+    if (this.identity) config.certificates = [this.identity.certificate];
+    const peer = new RTCPeerConnection(config);
+    this.peer = peer;
+    peer.onicecandidate = ({ candidate }) => {
+      if (candidate && this.queuedLocalIce.length < 128) {
+        this.queuedLocalIce.push(candidate.toJSON());
+        this.flushLocalIce();
+      }
+    };
+    peer.ondatachannel = ({ channel }) => this.registerChannel(channel);
+    peer.onconnectionstatechange = () => this.updateConnection();
+    peer.oniceconnectionstatechange = () => this.updateIce();
+    peer.onnegotiationneeded = () => {
+      if (this.hasPeer)
+        void this.makeOffer().catch((error: unknown) =>
+          this.handleFailure(error),
+        );
+    };
+  }
+  private readonly checkExpiry = () => {
+    if (Date.now() >= this.deadline) this.expireRecovery();
+  };
+  private readonly expireRecovery = () => {
+    const waiting = !!this.waitTimer;
+    const failure = this.roomEnded();
+    this.disableRecovery();
+    if (waiting && !this.isPeerLinkUp()) this.fail(failure);
+  };
+  /** A laptop whose paired phone never returned says so, not that its link expired. */
+  private roomEnded(): PairingFailure {
+    return this.options.role === "host" && (this.hasPeer || this.armed)
+      ? "disconnected"
+      : "room_missing";
+  }
+  private disableRecovery() {
+    this.identity?.dispose();
+    this.identity = undefined;
+    this.secret = this.pendingSecret = undefined;
+    this.armed = this.offered = false;
+    clearTimeout(this.retryTimer);
+    clearTimeout(this.waitTimer);
+    clearTimeout(this.readyTimer);
+    this.waitTimer = undefined;
+    globalThis.removeEventListener?.("pageshow", this.checkExpiry);
+    globalThis.removeEventListener?.("focus", this.checkExpiry);
+  }
+  private waitForReturn() {
+    this.waitTimer ??= setTimeout(
+      this.expireRecovery,
+      Math.max(0, Math.min(30_000, this.deadline - Date.now())),
+    );
+  }
+  private linkLost() {
+    if (this.closed) return;
+    if (!this.armed || Date.now() >= this.deadline) {
+      this.fail("disconnected");
+      return;
+    }
+    this.waitForReturn();
+    this.publish({ phase: "connecting" });
+  }
+  private resetPhonePeer() {
+    const previous = this.peer!;
+    previous.onconnectionstatechange =
+      previous.oniceconnectionstatechange =
+      previous.onnegotiationneeded =
+      previous.ondatachannel =
+      previous.onicecandidate =
+        null;
+    for (const channel of this.channels.values()) {
+      channel.onopen = channel.onclose = channel.onmessage = null;
+    }
+    previous.close();
+    this.channels.clear();
+    this.queuedRemoteIce = [];
+    this.queuedLocalIce = [];
+    this.descriptionSent = this.ignoreOffer = this.makingOffer = false;
+    this.remoteFingerprint = undefined;
+    this.pendingPings.clear();
+    this.clock = null;
+    clearTimeout(this.restartTimer);
+    this.restartTimer = undefined;
+    this.restartAttempts = 0;
+    this.publish(initialPairing("phone"));
+    this.createPeer();
+  }
+  private async enableRecovery() {
+    const identity = this.identity!;
+    const secret = newSecret();
+    try {
+      await identity.save(
+        this.room,
+        secret,
+        readDtlsFingerprint(this.peer!.localDescription?.sdp ?? ""),
+        this.remoteFingerprint!,
+        this.deadline,
+      );
+      if (this.closed || this.identity !== identity) return;
+      this.secret = secret;
+      this.sendSignal({ type: "ready", secret });
+    } catch {
+      this.disableRecovery();
+      this.updateConnection();
+    }
+  }
   private async createRoom(): Promise<string> {
     const response = await fetch(new URL("/rooms", this.options.signaling), {
       method: "POST",
@@ -255,7 +393,9 @@ export class PairingSession {
 
   close(): void {
     if (this.closed) return;
+    if (this.armed || this.offered) this.sendSignal({ type: "end" });
     this.closed = true;
+    this.disableRecovery();
     this.abort.abort();
     clearInterval(this.statsTimer);
     clearInterval(this.clockTimer);
@@ -375,14 +515,31 @@ export class PairingSession {
     );
   }
 
-  private openSignal(room: string): void {
+  private openSignal(): void {
+    const room = this.room;
     const url = new URL("/rooms/" + room, this.options.signaling);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+    if (this.identity) url.searchParams.set("recovery", "1");
     const socket = new WebSocket(url);
     this.socket = socket;
     socket.onopen = () => {
       if (this.closed) return;
-      this.sendSignal({ type: "join", role: this.options.role, room });
+      if (this.armed && this.secret) {
+        if (Date.now() >= this.deadline) {
+          this.expireRecovery();
+          socket.close();
+          return;
+        }
+        this.pendingSecret = newSecret();
+        this.sendSignal({
+          type: "resume",
+          role: this.options.role,
+          room,
+          secret: this.secret,
+          next: this.pendingSecret,
+          fresh: this.fresh,
+        });
+      } else this.sendSignal({ type: "join", role: this.options.role, room });
       this.keepaliveTimer = setInterval(() => {
         if (socket.readyState === WebSocket.OPEN)
           socket.send(keepalivePing.value);
@@ -403,17 +560,24 @@ export class PairingSession {
     };
     socket.onclose = () => {
       clearInterval(this.keepaliveTimer);
-      // Once paired, the direct link no longer needs signaling: losing the
-      // socket must not end a working session. The data channels and ICE
-      // state decide when the peer is really gone.
-      if (this.isPeerLinkUp()) return;
-      this.fail(this.hasPeer ? "disconnected" : "room_missing");
+      if (this.closed || socket !== this.socket) return;
+      if (this.armed && Date.now() < this.deadline) {
+        this.waitForReturn();
+        this.retryTimer = setTimeout(() => {
+          if (!this.closed && this.armed) this.openSignal();
+        }, this.retryDelay);
+        this.retryDelay = Math.min(this.retryDelay * 2, 3000);
+        return;
+      }
+      if (!this.isPeerLinkUp())
+        this.fail(this.hasPeer ? "disconnected" : "room_missing");
     };
+    // A failed handshake is followed by close. Let that handler own retries.
     socket.onerror = () => {
-      if (this.isPeerLinkUp()) return;
-      this.fail(
-        this.options.role === "phone" ? "room_missing" : "server_unavailable",
-      );
+      if (!this.armed && !this.isPeerLinkUp())
+        this.fail(
+          this.options.role === "phone" ? "room_missing" : "server_unavailable",
+        );
     };
   }
 
@@ -425,6 +589,53 @@ export class PairingSession {
   private async handleSignal(message: SignalServerMessage): Promise<void> {
     if (this.closed || !this.peer) return;
     switch (message.type) {
+      case "recovery":
+        if (this.identity && !this.hasPeer) {
+          this.offered = true;
+          this.deadline = Math.min(
+            this.deadline,
+            Date.now() + message.remaining,
+          );
+          this.identity.schedule(this.deadline, this.expireRecovery);
+        }
+        return;
+      case "armed":
+        if (this.identity && this.secret) {
+          this.armed = true;
+          this.offered = false;
+          clearTimeout(this.readyTimer);
+          this.updateConnection();
+        }
+        return;
+      case "reserved":
+        if (this.armed) this.waitForReturn();
+        return;
+      case "resumed":
+        if (!this.pendingSecret || !this.identity) {
+          this.fail("room_missing");
+          return;
+        }
+        this.secret = this.pendingSecret;
+        this.pendingSecret = undefined;
+        this.identity.rotate(this.room, this.secret);
+        this.retryDelay = 200;
+        return;
+      case "rejoined":
+        if (!this.armed || Date.now() >= this.deadline) {
+          this.fail("room_missing");
+          return;
+        }
+        this.hasPeer = true;
+        this.verifying = true;
+        if (message.fresh) {
+          if (this.options.role === "phone") this.resetPhonePeer();
+          else this.sendLocalDescription();
+        } else if (this.isPeerLinkUp()) this.confirmReturn();
+        else if (this.options.role === "host") this.peer.restartIce?.();
+        return;
+      case "ended":
+        this.fail("room_missing");
+        return;
       case "peer-joined":
         this.hasPeer = true;
         this.publish({ phase: "connecting" });
@@ -436,11 +647,19 @@ export class PairingSession {
         this.fail("disconnected");
         return;
       case "error":
+        if (
+          (message.code === "room_expired" ||
+            message.code === "room_missing") &&
+          this.isPeerLinkUp()
+        ) {
+          this.disableRecovery();
+          return;
+        }
         this.fail(
           message.code === "room_full"
             ? "room_full"
             : message.code === "room_expired" || message.code === "room_missing"
-              ? "room_missing"
+              ? this.roomEnded()
               : "server_unavailable",
         );
         return;
@@ -579,7 +798,7 @@ export class PairingSession {
     }
     channel.onopen = () => this.updateConnection();
     channel.onclose = () => {
-      if (this.state.phase === "connected") this.fail("disconnected");
+      if (this.state.phase === "connected") this.linkLost();
     };
     if (name === "control")
       channel.onmessage = ({ data }) => {
@@ -592,6 +811,14 @@ export class PairingSession {
     this.updateConnection();
   }
 
+  private confirmReturn() {
+    if (!this.verifying) return;
+    this.verifying = false;
+    this.fresh = false;
+    clearTimeout(this.waitTimer);
+    this.waitTimer = undefined;
+    this.sendSignal({ type: "verified" });
+  }
   private updateConnection(): void {
     if (this.closed || !this.peer) return;
     const channels = this.state.diagnostics.channels;
@@ -607,6 +834,17 @@ export class PairingSession {
       !channelNames.every((name) => states[name] === "open")
     )
       return;
+    if (this.offered && !this.armed && this.identity) {
+      if (!this.readyTimer) {
+        this.readyTimer = setTimeout(() => {
+          this.disableRecovery();
+          this.updateConnection();
+        }, 2000);
+        void this.enableRecovery();
+      }
+      return;
+    }
+    this.confirmReturn();
     if (this.state.phase === "connected") return;
     this.publish({ phase: "connected" });
     this.sendControl({

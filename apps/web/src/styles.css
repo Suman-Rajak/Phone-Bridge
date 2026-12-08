@@ -1650,8 +1650,9 @@ a.ui-button:active,
 .signature-placer {
   @apply relative mx-auto touch-none select-none;
 }
+/* The signing dialogs open inside the scan tray, so undo its 20rem image cap: the page must fill its frame. */
 .signature-placer > img {
-  @apply block size-full rounded-control border border-line bg-white object-fill;
+  @apply block size-full max-h-none rounded-control border border-line bg-white object-fill;
 }
 .signature-box {
   @apply absolute cursor-move rounded-sm outline-2 outline-offset-2 outline-accent outline-dashed;
@@ -1661,7 +1662,7 @@ a.ui-button:active,
   @apply outline-solid;
 }
 .signature-box img {
-  @apply pointer-events-none size-full object-contain;
+  @apply pointer-events-none size-full max-h-none rounded-none border-0 object-contain;
 }
 .signature-resize {
   @apply absolute -right-3 -bottom-3 size-6 cursor-nwse-resize rounded-full border-2 border-white bg-accent;

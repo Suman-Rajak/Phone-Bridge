@@ -4,6 +4,8 @@
 
 Open [PhoneBridge](https://phonebridge.dpdns.org/) on the laptop. Keep that tab open. Scan the QR code with your phone’s camera and open the link. Compare the four digits on both screens. If the codes differ, close the phone tab and start a new pairing.
 
+If you reload the laptop tab, the phone reconnects by itself within a few seconds and shows the same four digits, so you don’t need to scan again. This works for 10 minutes after the code first appears, as long as the phone tab stays open. Reloading the phone needs a fresh code.
+
 Open the connection menu to see the code again or choose **Pair a new phone**. A phone tool selection also switches the laptop view. You can switch laptop tools independently. Use the sun or moon button to save a theme on each device.
 
 Open **Advanced** from the connection status to see the selected route. **TURN relay** means the devices exchange encrypted traffic through a relay. If the connection stalls, try the same Wi-Fi and scan a fresh code.
@@ -64,4 +66,4 @@ To share an image, select **Choose image**, paste one with your device’s Paste
 
 ## Finish a session
 
-Save the files and PDFs you want to keep before you reload. Stop the camera and close both tabs. For permission or connection problems, see [Troubleshooting](troubleshooting.md).
+Save the files and PDFs you want to keep before you reload. A reload reconnects the phone but doesn’t bring back scans, files or drawings. Stop the camera and close both tabs. For permission or connection problems, see [Troubleshooting](troubleshooting.md).

@@ -26,9 +26,9 @@ The limit is approximate per Cloudflare location. Non-browser clients can forge 
 
 ## T37 proposal — Rejoin after a laptop refresh
 
-**Awaiting maintainer approval.** Today [the Worker](../../apps/signal/src/index.ts) removes the unpaired-room deadline when both roles join. [RoomSession](../../apps/signal/src/room-session.ts) deletes the room when a member leaves. This proposal changes rule 6 only for a verified pair after an unexpected disconnect. Until approval, the current behavior and protocol stand.
+**Approved by the maintainer on 2026-12-07 and implemented.** [The Worker](../../apps/signal/src/index.ts) keeps one fixed deadline for each room, 10 minutes after creation, and [RoomSession](../../apps/signal/src/room-session.ts) reserves an armed pair after an unexpected disconnect. The laptop keeps its certificate in [LocalIdentity](../../packages/rtc/src/local-identity.ts). This is the only exception to rule 6, and it applies only to a verified pair. [Rejoin tests](../../e2e/pairing-rejoin.spec.ts) cover the behavior below.
 
-**Decision requested.** Allow the original laptop tab to recover its pairing for **30 seconds** after a drop, with a hard stop **10 minutes from room creation**. Keep the original phone page open. A phone reload, a new laptop tab or a browser without safe certificate storage requires a fresh QR. Rejoining restores the connection only. Never persist or replay scans, signatures, files, slides, clipboard data, ink, capture permissions or pending transfers for recovery.
+**Decision.** Allow the original laptop tab to recover its pairing for **30 seconds** after a drop, with a hard stop **10 minutes from room creation**. Keep the original phone page open. A phone reload, a new laptop tab or a browser without safe certificate storage requires a fresh QR. Rejoining restores the connection only. Never persist or replay scans, signatures, files, slides, clipboard data, ink, capture permissions or pending transfers for recovery.
 
 ### Preserve both identities
 
@@ -58,7 +58,7 @@ Delete the laptop record and tab credentials on normal end, replacement, failed 
 - Test a laptop reload with the original phone still open. Require reconnection within ten seconds, unchanged verification digits, all channels open and no new QR scan. Exercise brief loss on either side and simultaneous loss.
 - With a fake clock, test just before and at both deadlines, a late initial pairing, repeated failures, an alarm delayed by hibernation, stale socket closes, concurrent claims and replay. Verify that an expired room cannot be recreated by a join.
 - Refuse a copied link, swapped roles, a different certificate on either side and conflicting media fingerprints before accepting SDP. Check duplicate tabs, storage failure, a replaced pairing and mixed-version fallback. Verify that the old phone sees the expired screen after replacement or timeout.
-- Check storage and diagnostics for retained content or credentials after cleanup. Before shipping, update rule 6, the typed signaling schemas, [protocol](protocol.md) and [security review](../review/security-review.md) with the approved behavior and measured results.
+- Check storage and diagnostics for retained content or credentials after cleanup. Rule 6, the typed signaling schemas, the [protocol](protocol.md) and the [security review](../review/security-review.md#t37-rejoin-after-a-laptop-refresh) describe the approved behavior and the measured results.
 
 ## Residual risk
 

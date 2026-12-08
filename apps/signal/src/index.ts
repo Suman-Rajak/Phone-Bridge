@@ -8,6 +8,7 @@ import {
 } from "@phonebridge/protocol";
 import { DurableObject } from "cloudflare:workers";
 import { RoomSession } from "./room-session.ts";
+import type { RoomState } from "./room-session.ts";
 
 const roomLifetimeMs = 10 * 60 * 1000;
 const roomDeadlineKey = "expiresAt";
@@ -118,9 +119,10 @@ export class Room extends DurableObject<Env> {
       sockets: () => ctx.getWebSockets(),
       matchesRoom: (token) => env.ROOMS.idFromName(token).equals(ctx.id),
       now: () => Date.now(),
-      markPaired: async () => {
-        await ctx.storage.put(roomDeadlineKey, null);
-        await ctx.storage.deleteAlarm();
+      scope: ctx.id.toString(),
+      save: async (state) => {
+        await ctx.storage.put(roomDeadlineKey, state);
+        await ctx.storage.setAlarm(state.grace ?? state.deadline);
       },
       clearRoom: async () => {
         await ctx.storage.deleteAll();
@@ -128,8 +130,12 @@ export class Room extends DurableObject<Env> {
       },
     });
     void ctx.blockConcurrencyWhile(async () => {
-      const deadline = await ctx.storage.get<number | null>(roomDeadlineKey);
-      if (deadline !== undefined) this.session.open(deadline);
+      const deadline = await ctx.storage.get<number | RoomState | null>(
+        roomDeadlineKey,
+      );
+      // Old paired rooms had no deadline or resume credentials.
+      if (deadline === null) await ctx.storage.deleteAll();
+      else if (deadline !== undefined) this.session.open(deadline);
     });
   }
 
@@ -152,6 +158,8 @@ export class Room extends DurableObject<Env> {
 
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
+    if (new URL(request.url).searchParams.get("recovery") === "1")
+      pair[1].serializeAttachment("recovery");
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
 
