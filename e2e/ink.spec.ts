@@ -63,6 +63,21 @@ async function ink(page: Page, selector: string) {
   }, selector);
 }
 
+/**
+ * The ink once it stops changing. A stroke arrives in batches, so on a slow machine an early read can catch it half
+ * drawn; comparing with that partial image after Undo would fail although Undo is exact.
+ */
+async function settledInk(page: Page, selector: string) {
+  let last = await ink(page, selector);
+  for (let i = 0; i < 40; i++) {
+    await page.waitForTimeout(150);
+    const next = await ink(page, selector);
+    if (next.n > 0 && next.hash === last.hash) return next;
+    last = next;
+  }
+  throw new Error("The ink kept changing for 6 seconds.");
+}
+
 /** Drag across the phone's drawing pad with synthetic pointer events. */
 async function draw(phone: Page, from: [number, number], to: [number, number]) {
   const box = (await phone.locator(".draw-surface").boundingBox())!;
@@ -147,7 +162,7 @@ test("phone ink draws on the laptop whiteboard and slides, undoes exactly and sa
     await expect
       .poll(async () => (await ink(laptop, board)).n)
       .toBeGreaterThan(50);
-    const first = await ink(laptop, board);
+    const first = await settledInk(laptop, board);
     expect(first.x).toBeGreaterThan(0.2);
     expect(first.x).toBeLessThan(0.4);
     expect(first.y).toBeGreaterThan(0.22);
@@ -208,7 +223,7 @@ test("phone ink draws on the laptop whiteboard and slides, undoes exactly and sa
     await expect
       .poll(async () => (await ink(laptop, slideInk)).n)
       .toBeGreaterThan(50);
-    const onSlide = await ink(laptop, slideInk);
+    const onSlide = await settledInk(laptop, slideInk);
     if (process.env.PLAYWRIGHT_EVIDENCE_DIR) {
       await laptop.screenshot({
         path: join(process.env.PLAYWRIGHT_EVIDENCE_DIR, "T35-laptop-slide.png"),

@@ -11,7 +11,7 @@ Sources of truth, in order: the current task in `docs/ROADMAP.md`, the rest of `
 3. **No new dependencies without an ADR** in `docs/design/adr/`. Allowed dependencies are listed below.
 4. **Protocol is typed.** Every message is defined as a zod schema in `packages/protocol` and validated on receive. Breaking changes bump the envelope `v` and update `docs/design/protocol.md`.
 5. **Heavy work runs in Web Workers** (OpenCV, PDF building, hashing, OCR). No main-thread task may exceed 50 ms.
-6. **No server-side storage of user content.** The signaling Worker relays SDP and ICE only, never logs payloads, and deletes rooms on close or after 10 minutes.
+6. **No server-side storage of user content.** The signaling Worker relays SDP and ICE only, never logs payloads, and deletes rooms on close or after 10 minutes. The one exception: a verified pair's room is held for up to 30 seconds after an unexpected drop so the laptop can rejoin, never past those 10 minutes (`docs/design/threat-model.md`, T37).
 7. **Feature-detect every browser-specific API** and show a clear fallback message when unsupported.
 8. **Security:** never render received text as HTML (no `dangerouslySetInnerHTML`); sanitize received file names; verify the remote DTLS fingerprint against the QR fragment before accepting the remote description; strip test-only hooks (`window.__pbTestSensor`) from production builds.
 9. **Tests are required:** unit tests for pure logic, E2E tests for user flows. Benchmarks must stay within their CI gates.

@@ -32,6 +32,22 @@ const ice = z.strictObject({
 });
 const peerJoined = z.strictObject({ type: z.literal("peer-joined") });
 const peerLeft = z.strictObject({ type: z.literal("peer-left") });
+const secret = z.string().regex(/^[a-f0-9]{64}$/);
+const ready = z.strictObject({ type: z.literal("ready"), secret });
+const resume = z
+  .strictObject({
+    type: z.literal("resume"),
+    role: signalRoleSchema,
+    room: roomTokenSchema,
+    secret,
+    next: secret,
+    fresh: z.boolean(),
+  })
+  .refine(
+    (value) =>
+      value.secret !== value.next && (!value.fresh || value.role === "host"),
+  );
+const remaining = z.int().min(1).max(600_000);
 const signalErrorCode = z.enum([
   "room_full",
   "room_missing",
@@ -47,11 +63,21 @@ const error = z.strictObject({
 
 export const signalClientSchema = z.discriminatedUnion("type", [
   join,
+  ready,
+  resume,
+  z.strictObject({ type: z.literal("verified") }),
+  z.strictObject({ type: z.literal("end") }),
   sdp,
   ice,
 ]);
 export const signalServerSchema = z.discriminatedUnion("type", [
   peerJoined,
+  z.strictObject({ type: z.literal("recovery"), remaining }),
+  z.strictObject({ type: z.literal("armed") }),
+  z.strictObject({ type: z.literal("reserved") }),
+  z.strictObject({ type: z.literal("ended") }),
+  z.strictObject({ type: z.literal("resumed") }),
+  z.strictObject({ type: z.literal("rejoined"), fresh: z.boolean() }),
   peerLeft,
   sdp,
   ice,

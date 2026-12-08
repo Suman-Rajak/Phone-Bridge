@@ -231,14 +231,17 @@ test("a signature drawn on the phone is placed on a scan and on an uploaded PDF,
         session: Object.entries(sessionStorage),
         databases:
           typeof indexedDB.databases === "function"
-            ? (await indexedDB.databases()).length
-            : 0,
+            ? (await indexedDB.databases()).map((db) => db.name)
+            : [],
       }));
       for (const [key, value] of [...stored.local, ...stored.session]) {
         expect(key).toMatch(/^phonebridge\./);
         expect(value.length).toBeLessThan(200);
       }
-      expect(stored.databases).toBe(0);
+      // Only the laptop's rejoin certificate (T37) may be in IndexedDB.
+      expect(
+        stored.databases.filter((name) => name !== "phonebridge.rejoin"),
+      ).toEqual([]);
     }
   } finally {
     await context.close();

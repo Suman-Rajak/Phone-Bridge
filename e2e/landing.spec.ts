@@ -212,14 +212,16 @@ test("the demo checklist ticks itself off and opens the sample slides", async ({
     await expect(demoMenu).toContainText("3/5");
     expect(await seriousViolations(laptop)).toEqual([]);
 
-    // Pair a new phone: the laptop shows a fresh code and the old phone
-    // explains how to get going again.
+    // Pair a new phone: the laptop shows a fresh code, and the old phone
+    // learns its link has expired (T37 ends the room on purpose).
     await laptop.locator(".device-menu .popover-trigger").click();
     await laptop.getByRole("button", { name: "Pair a new phone" }).click();
     await expect(
       laptop.getByRole("link", { name: "Open pairing link" }),
     ).toBeVisible({ timeout: 15_000 });
-    await expect(phone.getByRole("alert")).toContainText("Connection lost");
+    await expect(phone.getByRole("alert")).toContainText(
+      "Pairing link expired",
+    );
     await expect(
       phone.getByRole("button", { name: "Try this link again" }),
     ).toBeVisible();

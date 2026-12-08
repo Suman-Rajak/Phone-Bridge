@@ -260,3 +260,11 @@ See the [UI specification](ui.md), [Tailwind theme variables](https://tailwindcs
 - Placement is stored as fractions of the page as the reader sees it, from the top left, and refitted whenever the page or signature shape changes. `fitStamp` keeps the box on the page and between 8% and 90% of its width. For existing PDFs, `stampDrawing` maps the box through the page’s crop box and `/Rotate`, and draws the image turned back so it reads upright on pages shown sideways.
 - One signature per tab, kept in memory only (never storage); **Sign again** replaces it on every page. The scan PDF size target subtracts the signature image bytes before budgeting the JPEGs. Signing an existing PDF runs in the PDF worker; protected or damaged PDFs get one plain sentence.
 - The interface states that this is a picture of a signature, not a certified digital signature.
+
+## T37 · Rejoin after a laptop refresh
+
+- Only the laptop can rejoin. It keeps its certificate in IndexedDB, with the phone fingerprint, the expiry and an exclusive Web Lock. The phone keeps its certificate and the QR pin in memory, so a phone reload needs a new QR. This is the approved design's scope and avoids storing anything on the phone.
+- The client asks for recovery with `?recovery=1` on the WebSocket URL. Recovery runs only when both clients send it, so an older client pairs as before. If the Worker hasn't confirmed `armed` within 2 seconds of the channels opening, the session continues without recovery instead of holding up Connected.
+- Lost signaling is retried with backoff from 200 ms, doubling up to 3 seconds, and only while the 30-second grace and the 10-minute deadline both allow it.
+- When the phone never returns, the laptop shows "Connection lost" (as it did before T37) rather than "Pairing link expired", which tells the reader to scan a code on the laptop they are already looking at.
+- A stored room from before T37 has a null deadline and no recovery state. The Worker deletes it when it wakes instead of trying to upgrade it.

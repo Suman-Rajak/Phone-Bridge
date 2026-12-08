@@ -191,3 +191,11 @@ Hold to draw was built and deployed for a trial on 2026-12-07; the maintainer fo
 ## T36 · Signing (2026-12-07)
 
 **Sign** on a scanned page and **Sign a PDF** turn the phone into a signature pad; the signature is then placed by dragging or with the keyboard, exported inside the scan PDF or saved into an existing PDF (sideways pages included). Unit tests (191) and `e2e/sign.spec.ts` pass, including the exported position and that nothing is stored. [T36 evidence](../evidence/sessions/T36.md) Next is T37 (rejoin without a new QR), which needs the maintainer’s security approval first.
+
+## T37 · Rejoin design (2026-12-07, [PR #30](https://github.com/Suman-Rajak/Phone-Bridge/pull/30))
+
+Codex proposed a 30-second grace period within the original ten-minute room lifetime. Both WebRTC identities must match. The [threat model](../design/threat-model.md#t37-proposal--rejoin-after-a-laptop-refresh) explains the storage, cleanup and role checks. The maintainer must approve the exception to rule 6 before implementation. [Design evidence](../evidence/sessions/T37.md)
+
+## T37 · Rejoin after a laptop refresh (2026-12-08)
+
+Built to the approved design. Reloading the laptop tab now reconnects the open phone within 10 seconds, with the same verification code and no new QR, for up to 10 minutes after the code appears. The Worker holds a verified pair's room for 30 seconds after an unexpected drop. The laptop keeps its certificate in IndexedDB behind a Web Lock and checks the saved phone fingerprint before accepting the answer. **Pair a new phone** ends the room and deletes the stored identity. A phone reload, copied link, old secret or new tab still needs a fresh QR. All 215 unit tests pass, plus the four `e2e/pairing-rejoin.spec.ts` cases: two reloads, a changed fingerprint refused, a duplicated tab and a phone reload. Deployed on 2026-12-08 (Worker and site). On the live site, two laptop reloads reconnected in 1.6 and 1.7 seconds with the same code, and **Pair a new phone** expired the old link. Pairing still takes about 2.0 seconds, the same as before T37. Not yet committed. Rejoin timing on physical devices joins H3. Next are T38 (OCR) and T39 (corner refinement).

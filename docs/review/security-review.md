@@ -26,3 +26,23 @@ Codex checked the T26R changes against [0f0629a](https://github.com/Suman-Rajak/
 - **Tool synchronization.** The [protocol](../../packages/protocol/src/messages.ts) restricts `mode.set` to the phone and four named modes. The receiver validates the control channel and sender before the [laptop shell](../../apps/web/src/shell.tsx) maps the mode to a local tool. The message carries no executable text or URL.
 
 All 173 unit tests passed. The production build passed and a search of the resulting JavaScript found neither `__pbTestSensor` nor `__pbTestCamera`. Physical device measurements remain tracked in [H3](../plan/QUESTIONS.md#h3--physical-presenter-and-scanner-measurements-t21).
+
+## T37 rejoin after a laptop refresh
+
+Reviewed on 2026-12-08 against the approved [rejoin design](../design/threat-model.md#t37-proposal--rejoin-after-a-laptop-refresh). This is the only exception to rule 6.
+
+- **Room lifetime.** [RoomSession](../../apps/signal/src/room-session.ts) records one deadline 10 minutes after creation. Pairing, reconnecting and partial returns never move it. The Worker checks expiry before every admission and message, and again when the Durable Object wakes. An alarm clears the room. [Worker tests](../../apps/signal/src/room-session.test.ts) cover the boundary just before and at the deadline, hibernation, and a late first pairing.
+- **Reserved roles.** Recovery is armed only after both clients advertise support, open a pinned connection and send a fresh 256-bit secret. The Worker stores a SHA-256 digest scoped to the room and role, and never the secret itself. After an unexpected drop, both roles are held for 30 seconds from the first loss. A second loss cannot restart that timer. A return must present the current secret, which is replaced in the same step. A copied link, a swapped role, an old secret or a second claimant gets `room_expired` and cannot evict the member. The tests check that the saved state never contains a raw secret.
+- **Identity.** Only the laptop keeps a certificate, in IndexedDB, behind an exclusive [Web Lock](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API). The round-tripped certificate is used for the offer, and its fingerprint must equal the saved one. The phone keeps its certificate and the QR pin in memory only, so a phone reload needs a new QR. On a rejoin the laptop takes the phone pin from its saved record and never from signaling. Both sides check it before `setRemoteDescription`. [LocalIdentity](../../packages/rtc/src/local-identity.ts) · [Pairing session](../../packages/rtc/src/pairing-session.ts)
+- **Cleanup.** **Pair a new phone** and a normal end send `end`, so the Worker clears the room at once. They also delete the IndexedDB record and the tab ticket. Expired records are swept on startup. Recovery restores the connection only. Scans, signatures, files, slides, clipboard data and ink are not saved for it.
+- **Fallback.** A browser without `generateCertificate`, IndexedDB or Web Locks, or one that fails the storage check, pairs as before with no recovery.
+
+[Rejoin browser tests](../../e2e/pairing-rejoin.spec.ts):
+
+- Two laptop reloads each reconnect within 10 seconds and show the same verification code.
+- **Pair a new phone** expires the old link and deletes the stored certificate record.
+- A changed phone fingerprint is refused with "Pairing not secure".
+- A duplicated laptop tab pairs on its own and leaves the original connected and able to rejoin.
+- A phone reload gets the expired screen. The laptop shows "Connection lost" after the 30-second grace.
+
+**Residual risk.** A compromised script on the same origin could use the stored certificate during its 10-minute life. A malicious signaling service can still deny service. Physical-device rejoin timing is not yet measured and joins [H3](../plan/QUESTIONS.md#h3--physical-presenter-and-scanner-measurements-t21).
