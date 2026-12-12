@@ -460,7 +460,7 @@ The maintainer reopened feature work on 2026-12-04 after testing the live site o
 - Verify: `pnpm test -- pdf && pnpm test:e2e -- pdf-export`
 
 #### T39 · Corner refinement toward the 0.90 detection target
-- Stage: Build · Effort: high · Depends: T12 · Status: in-progress (0.959978 on nine SmartDoc frames, awaiting CI)
+- Stage: Build · Effort: high · Depends: T12 · Status: done (PR #33)
 - Build: refine each detected quad in the vision worker: for each side, collect edge points in a narrow band along it, fit a line robustly, and intersect neighbouring lines for sub-pixel corners; keep the refined quad only when its edge support beats the original. Tune on the SmartDoc sample with `pnpm bench:vision` and record the parameters in `docs/design/decisions.md`.
 - Done when: mean IoU rises above 0.789064 without making preview detection measurably slower; if 0.90 is still out of reach after 3 serious attempts, report the best result with options (see Ask). The new baseline lands in a separate PR titled `bench: update baseline` with a written justification (golden rule 10).
 - Verify: `pnpm test -- vision && pnpm bench:vision --check`
