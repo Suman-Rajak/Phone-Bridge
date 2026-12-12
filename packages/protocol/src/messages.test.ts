@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import {
   clipboardMaxBytes,
   decodeMessage,
@@ -317,4 +317,34 @@ test("slide state and previews come from the laptop and use ordered control", ()
       { from: laptop, channel: "control" },
     ).ok,
   ).toBe(false);
+});
+
+test.each([
+  ["rt", 1024],
+  ["control", 6 * clipboardMaxBytes + 1024],
+] as const)(
+  "rejects oversized %s frames before JSON decoding",
+  (channel, limit) => {
+    const parse = vi.spyOn(JSON, "parse");
+    try {
+      const result = decodeMessage(" ".repeat(limit + 1), {
+        from: "phone",
+        channel,
+      });
+      expect(parse).not.toHaveBeenCalled();
+      expect(result).toEqual({ ok: false, code: "invalid_message" });
+    } finally {
+      parse.mockRestore();
+    }
+  },
+);
+test("accepts the full clipboard budget even when every byte needs escaping", () => {
+  const raw = JSON.stringify({
+    ...base,
+    type: "clip.text",
+    text: "\u0000".repeat(clipboardMaxBytes),
+  });
+  expect(decodeMessage(raw, { from: "phone", channel: "control" }).ok).toBe(
+    true,
+  );
 });

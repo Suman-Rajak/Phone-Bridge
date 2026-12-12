@@ -189,3 +189,7 @@ Symptom: on CI, the first browser test (`e2e/clipboard.spec.ts`) timed out after
 Cause: before T37 the laptop requested its pairing room at once, so the request overlapped WebRTC start-up. T37 made the room request wait for the rejoin identity setup (an IndexedDB sweep, a Web Lock, a new certificate and a storage round trip). On a cold, slow browser that added to the wait before the QR code could appear.
 
 Fix: a fresh page requests its room straight away again. Only a tab holding a rejoin ticket waits for the identity setup, since it reuses its old room. The pairing, rejoin, clipboard and drawing tests pass.
+
+## T15 · RTC text frames parsed before checking length
+
+Two Vitest cases in `packages/protocol/src/messages.test.ts` observed JSON parsing on input over the channel limit. The receiver relied on schema checks after decoding. Codex added a length check before parsing. Both cases and a fully escaped one-megabyte clipboard case passed. [Review #31](https://github.com/Suman-Rajak/Phone-Bridge/pull/31)
