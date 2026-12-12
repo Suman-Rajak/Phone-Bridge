@@ -24,4 +24,6 @@ Send the measurements and any failures, excluding QR links and credentials. The 
 
 ## H4 — TURN setup and cross-network check (T22)
 
+**Resolved on 2026-12-12.** The tester confirmed successful pairing over a TURN relay with the phone on mobile data and the laptop on Wi-Fi. [Device results](../test/device-matrix.md#t22--cross-network-pairing)
+
 On 2026-12-06, Wrangler listed both required secret names on the signaling Worker. Once the TURN build is deployed, leave the laptop on Wi-Fi and disable Wi-Fi on the phone. Scan a fresh QR code over mobile data, compare the verification digits and open **Advanced**. Report whether pairing succeeded, which connection type was selected and whether all three channels opened. A direct connection does not prove relay use. Keep secret values private.

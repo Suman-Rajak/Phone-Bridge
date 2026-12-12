@@ -178,7 +178,7 @@ The next Phase 4b task is T35 at high effort. It belongs to Stretch, so the rema
 
 Codex integrated Cloudflare TURN with the chosen origin checks and per-IP limit. All 30 Edge tests and 172 unit tests passed, including startup cancellation and direct pairing after a rejected lookup. [PR #29 and rollout results](https://github.com/Suman-Rajak/Phone-Bridge/pull/29) · [Session evidence](../evidence/sessions/T22.md) · [ADR 0005](../design/adr/0005-turn-relay.md)
 
-Next are the physical pairing check for T22 and T21 timings before T35. [Instructions](QUESTIONS.md#h3--physical-presenter-and-scanner-measurements-t21)
+On 2026-12-12 the tester confirmed cross-network pairing via TURN with all three channels open and 218.0 ms RTT. This completes T22. The laptop-on-hotspot test and T21 timings remain pending. [Device matrix](../test/device-matrix.md)
 
 ## T35 · Drawing tablet (2026-12-07)
 
