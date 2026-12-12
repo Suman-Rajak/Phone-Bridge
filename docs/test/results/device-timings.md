@@ -15,4 +15,6 @@ Codex ran `pnpm bench:rt` on the supplied trace. The [benchmark result](pointer-
 - Median latency was 6.05 ms. The 95th percentile was 7.15 ms, within the 60 ms target.
 - Jitter was 2.41 px RMS, above the 2 px target. Mean position moved from (187.06, 291.31) in the first second to (183.86, 285.87) in the final partial second.
 
-Open follow-up — repeat with the phone supported and the laser active before recording through download. The recorder runs for ten seconds and measures only incoming samples. A full stationary run is needed to investigate the drift before tuning the filter.
+A [shorter recording](pointer-2026-12-13-short.json) on the same size surface contained 310 samples over 5.129 seconds at 60.24 Hz. Jitter was 0.30 px RMS. Median latency was 7.95 ms and p95 was 28.35 ms. Both targets were met during that interval.
+
+Open follow-up — repeat with the phone supported and the laser active before recording through download. The recorder runs for ten seconds and measures only incoming samples. Neither trace spans the full stationary test.
