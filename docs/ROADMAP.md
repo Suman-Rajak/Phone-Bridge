@@ -308,7 +308,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test:e2e -- clipboard`
 
 #### T15 · Security review 1
-- Stage: Review · Effort: xhigh · Depends: T06, T13, T14 · Human: H6 for `@codex review` · Status: blocked (H6)
+- Stage: Review · Effort: xhigh · Depends: T06, T13, T14 · Human: H6 for `@codex review` · Status: blocked (review PR #31, finding fixed in #32, awaiting H6 and maintainer merge)
 - Build: review pairing, fingerprint check, schema validation, file names, rendering of received text, permission prompts; write `docs/review/security-review.md`; fix findings in separate PRs. Do not auto-merge this PR.
 - Done when: every finding is fixed or accepted with a written reason.
 
