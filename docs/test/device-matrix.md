@@ -12,7 +12,9 @@ Run this on a physical phone and laptop with the web app and signaling Worker re
 
 | Network                           | Phone OS and browser | Laptop OS and browser | Time    | Codes match | Three channels open on both | Connection type and RTT | Result  |
 | --------------------------------- | -------------------- | --------------------- | ------- | ----------- | --------------------------- | ----------------------- | ------- |
-| Same Wi-Fi                        | Pending              | Pending               | Pending | Pending     | Pending                     | Pending                 | Pending |
+| Same Wi-Fi                        | Pending              | Pending               | Pending | Pending     | One report, all three open  | TURN relay, 156.0 ms    | Partial |
 | Laptop connected to phone hotspot | Pending              | Pending               | Pending | Pending     | Pending                     | Pending                 | Pending |
+
+On 2026-12-12 the tester confirmed both devices were on the same Wi-Fi. The supplied diagnostics showed `control`, `bulk` and `rt` open. Outgoing bitrate was unavailable. Confirmation from the second device is pending.
 
 For a failure, record the last status or error text and the browser versions. Use **Copy diagnostics** if Advanced is available. Share observations without including the pairing URL, QR code, or network identifiers.
