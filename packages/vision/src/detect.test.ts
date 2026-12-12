@@ -43,7 +43,8 @@ test("uses the largest contour's rectangle for a small region", () => {
   }
   const result = detectDocument(cv, { width: 320, height: 240, data });
   expect(result?.fallback).toBe(true);
-  expect(result?.corners[0].x).toBe(88);
+  // The dilated contour seeds the estimate two pixels outside this edge.
+  expect(Math.abs(result!.corners[0].x - 89.5)).toBeLessThan(1);
 });
 
 test("estimates nothing from a thin strip such as a notebook binding", () => {
@@ -61,4 +62,27 @@ test("returns no page for a blank image and rejects truncated pixels", () => {
   expect(() => detectDocument(cv, { width: 49, height: 32, data })).toThrow(
     "RGBA",
   );
+});
+
+test("prefers a low-contrast page around a sharp inset", () => {
+  const width = 320,
+    height = 180;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const paper = x >= 105 && x < 200 && y >= 37 && y < 136;
+      const inset = x >= 135 && x < 162 && y >= 64 && y < 90;
+      const value = inset ? 35 : paper ? 194 : 160;
+      const p = (y * width + x) * 4;
+      data[p] = data[p + 1] = data[p + 2] = value;
+      data[p + 3] = 255;
+    }
+  const result = detectDocument(cv, { width, height, data });
+  expect(result).not.toBeNull();
+  expect(
+    Math.hypot(result!.corners[0].x - 104.5, result!.corners[0].y - 36.5),
+  ).toBeLessThan(3);
+  expect(
+    Math.hypot(result!.corners[2].x - 199.5, result!.corners[2].y - 135.5),
+  ).toBeLessThan(3);
 });

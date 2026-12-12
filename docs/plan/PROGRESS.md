@@ -203,3 +203,7 @@ Built to the approved design. Reloading the laptop tab now reconnects the open p
 ## T15 · First security review (2026-12-12)
 
 Codex reviewed pairing and peer inputs. The frame-length finding was fixed in a separate PR. GitHub received the independent review request. The maintainer merges the report after reviewing the results. [Report #31](https://github.com/Suman-Rajak/Phone-Bridge/pull/31) · [Fix #32](https://github.com/Suman-Rajak/Phone-Bridge/pull/32) · [Review request](https://github.com/Suman-Rajak/Phone-Bridge/pull/31#issuecomment-7651944198)
+
+## T39 · Corner refinement (2026-12-12)
+
+Codex raised mean IoU on the nine-frame SmartDoc sample from 0.789064 to 0.959978. Median local detection time on 320-pixel inputs fell from 23.659 to 1.731 ms/frame. The baseline update follows in its own PR. [Detector PR #33](https://github.com/Suman-Rajak/Phone-Bridge/pull/33) · [Session evidence](../evidence/sessions/T39.md)
