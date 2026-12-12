@@ -87,6 +87,8 @@ test("scan-detect locks onto a page and releases the camera when changing tools"
       });
       await phone.screenshot({
         path: join(process.env.PLAYWRIGHT_EVIDENCE_DIR, "t08-scan-detect.png"),
+        mask: [phone.getByLabel("Verification code")],
+        maskColor: "#465375",
       });
     }
 
