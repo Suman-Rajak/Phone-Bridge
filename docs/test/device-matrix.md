@@ -10,14 +10,12 @@ Run this on a physical phone and laptop with the web app and signaling Worker re
 4. Open **Advanced** from the Connected status on both devices. Confirm that `control`, `bulk`, and `rt` each show `open`. Record the connection type and RTT when available.
 5. Close the phone tab and reload the laptop page to get a fresh QR for the next row.
 
-| Network                           | Phone OS and browser  | Laptop OS and browser | Time    | Codes match | Three channels open on both | Connection type and RTT | Result  |
-| --------------------------------- | --------------------- | --------------------- | ------- | ----------- | --------------------------- | ----------------------- | ------- |
-| Same Wi-Fi                        | Pending               | Pending               | Pending | Pending     | One report, all three open  | TURN relay, 156.0 ms    | Partial |
-| Laptop connected to phone hotspot | iPhone 16, iOS, Brave | Pending               | ~2 s    | Yes         | One report, all three open  | Through NAT, 5.0 ms     | Partial |
+| Network                           | Phone OS and browser  | Laptop OS and browser | Time       | Codes match | Three channels open on both | Connection type and RTT | Result |
+| --------------------------------- | --------------------- | --------------------- | ---------- | ----------- | --------------------------- | ----------------------- | ------ |
+| Same Wi-Fi                        | iPhone 16, iOS, Brave | Windows 11, Brave     | Unreported | Yes         | Yes                         | TURN relay, 156.0 ms    | Passed |
+| Laptop connected to phone hotspot | iPhone 16, iOS, Brave | Windows 11, Brave     | ~2 s       | Yes         | Yes                         | Through NAT, 5.0 ms     | Passed |
 
-On 2026-12-12 the tester confirmed both devices were on the same Wi-Fi. The supplied diagnostics showed `control`, `bulk` and `rt` open. Outgoing bitrate was unavailable. Confirmation from the second device is pending.
-
-On 2026-12-13 the tester confirmed that the laptop paired through the iPhone 16 hotspot in about two seconds and the verification codes matched. The supplied diagnostics showed `control`, `bulk` and `rt` open. Outgoing bitrate was unavailable.
+On 2026-12-13 the tester confirmed matching verification codes and open `control`, `bulk` and `rt` channels on both devices for both runs. Outgoing bitrate was unavailable. The tester provided no iOS or Brave version numbers.
 
 ## T22 · Cross-network pairing
 

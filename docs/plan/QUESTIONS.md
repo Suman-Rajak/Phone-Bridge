@@ -2,7 +2,7 @@
 
 ## H2 and H3 — Real-device pairing (T07)
 
-Both networks connected. For same Wi-Fi, confirm the pairing time and whether the codes matched. For both runs, confirm whether all three channels opened on both devices and supply the OS and browser versions. The hotspot run used Brave on an iPhone 16. [Device matrix](../test/device-matrix.md)
+**Resolved for T07 on 2026-12-13.** The tester confirmed matching codes and all three channels open on both devices over same Wi-Fi and phone hotspot. [Device matrix](../test/device-matrix.md)
 
 ## H5 — SmartDoc sample access (T03 benchmark)
 

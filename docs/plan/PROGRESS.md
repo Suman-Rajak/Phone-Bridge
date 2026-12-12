@@ -36,7 +36,7 @@ Delivered QR pairing, the pinned DTLS fingerprint, all three data channels, cloc
 
 ## T07 · Real-device pairing
 
-The [device test matrix](../test/device-matrix.md) is ready for the Wi-Fi and phone-hotspot checks. T07 remains blocked on [H2 and H3 results](QUESTIONS.md#h2-and-h3--real-device-pairing-t07).
+Both [physical pairing checks](../test/device-matrix.md) passed on Brave with an iPhone 16 and Windows 11. On 2026-12-13 the tester confirmed matching codes and all three channels open on both devices. The hotspot paired in about two seconds. T21 measurements and the broader T29 browser matrix remain open.
 
 ## T08 · Phone scanner preview
 
@@ -178,7 +178,7 @@ The next Phase 4b task is T35 at high effort. It belongs to Stretch, so the rema
 
 Codex integrated Cloudflare TURN with the chosen origin checks and per-IP limit. All 30 Edge tests and 172 unit tests passed, including startup cancellation and direct pairing after a rejected lookup. [PR #29 and rollout results](https://github.com/Suman-Rajak/Phone-Bridge/pull/29) · [Session evidence](../evidence/sessions/T22.md) · [ADR 0005](../design/adr/0005-turn-relay.md)
 
-On 2026-12-12 the tester confirmed cross-network pairing via TURN with all three channels open and 218.0 ms RTT. This completes T22. The laptop-on-hotspot test and T21 timings remain pending. [Device matrix](../test/device-matrix.md)
+On 2026-12-12 the tester confirmed cross-network pairing via TURN with all three channels open and 218.0 ms RTT. This completes T22. [Device matrix](../test/device-matrix.md)
 
 ## T35 · Drawing tablet (2026-12-07)
 

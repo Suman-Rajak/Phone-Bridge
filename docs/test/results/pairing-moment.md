@@ -25,4 +25,4 @@ The numbers are written to `out/pairing-timings.json`.
 
 ## Same Wi-Fi, real devices
 
-Pending the H2 and H3 device runs (T07, T21). Record the phone and laptop models, browsers, and both timings here.
+Brave on an iPhone 16 and a Windows 11 laptop passed the [same-Wi-Fi pairing check](../device-matrix.md). QR display time and same-Wi-Fi pairing time remain unmeasured. The approximately two-second pairing time applies to the phone hotspot.
