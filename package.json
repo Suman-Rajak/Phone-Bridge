@@ -19,6 +19,7 @@
     "bench:vision": "node bench/vision/run.ts",
     "bench:rt": "node bench/rt/run.ts",
     "evidence": "node scripts/evidence.ts",
+    "evidence:screenshots": "node scripts/capture-evidence.ts",
     "assets:demo": "node scripts/make-demo-assets.ts"
   },
   "devDependencies": {

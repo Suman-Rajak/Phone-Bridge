@@ -382,7 +382,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Done when: every workflow has a green run; the Evidence Pack is generated from real history.
 
 #### T27E · Automated evidence screenshots
-- Stage: Automate · Effort: medium · Depends: T27, every Phase 4b task done or skipped · Status: todo
+- Stage: Automate · Effort: medium · Depends: T27, every Phase 4b task done or skipped · Status: done (PR #39, H8 tracked in T31)
 - Build: `scripts/capture-evidence.ts` (Playwright) saving to `docs/evidence/screenshots/`: **app/** every mode (pairing + QR, doctor, scanner overlay and tray, PDF export, Show on screen, presenter with laser, clipboard/files, `/diagnostics`, `/built-with-codex`; fake camera and test sensor where needed); **github/** this repo's public pages (commit history, PR list, ≥ 3 PRs with `@codex review` comments, Actions runs, the scheduled workflow's history, README); **codex/** try to capture the Codex interface (model/effort picker, cloud tasks, skills, scheduled-task settings) if this environment can take screenshots, otherwise raise checkpoint H8; plus `docs/evidence/screenshots/README.md` indexing every image with a caption and date. Add a weekly Actions job that refreshes `app/` and `github/`.
 - Done when: ≥ 15 screenshots across `app/` and `github/`; index complete; EVIDENCE.md links to it.
 - Verify: `pnpm evidence:screenshots`
@@ -471,12 +471,12 @@ The maintainer reopened feature work on 2026-12-04 after testing the live site o
 - Build: production deploy of Pages + Worker; `docs/ship/runbook.md` (deploy and rollback); custom domain `phonebridge.dpdns.org` on the Pages project (DNS on Cloudflare), with its origin added to the Worker's `ALLOWED_ORIGINS`; live URL in README; the human runs the full device matrix in `docs/test/device-matrix.md`: Android Chrome + Windows Chrome on same Wi-Fi; Android + Windows Edge with laptop on phone hotspot; phone on mobile data + laptop on Wi-Fi (TURN); an iPhone on Safari if available.
 
 #### T30 · Documentation set
-- Stage: Document · Effort: low · Depends: T29 · Status: in-progress (guides and setup verified, waiting on T27R and H3)
+- Stage: Document · Effort: low · Depends: T29 · Status: in-progress (guides and setup verified, waiting on the H3 browser matrix)
 - Build: README written like a product page first and a developer guide second, in this order: (1) name, one-line pitch, prominent **Try it live** link, demo GIF; (2) "Use it in 30 seconds": three plain steps for normal users; (3) Features: each mode with a screenshot; (4) How it works: architecture diagram and a privacy line (nothing uploaded or stored); (5) Results: headline numbers with a link to the live `/results` page; (6) Browser support and limitations; (7) Built with Codex: link to the Evidence Pack; (8) "Run it yourself": **clear setup instructions** from a fresh clone (prerequisites, install, run locally, HTTPS on phone, tests, deploy); (9) Contributing and licence. Keep developer detail out of sections 1–7; `docs/user-guide.md` per mode; `docs/troubleshooting.md`; `CONTRIBUTING.md`; JSDoc on every exported function in `packages/*`; `docs/design/*` matching the final code.
 - Done when: following the README in a fresh directory works exactly as written; every doc link resolves.
 
 #### T31 · Evidence Pack and submission check
-- Stage: Document · Effort: low · Depends: T30, T27E, T27R · Human: H7, H8 (only if Codex could not capture its own interface) · Status: in-progress (audit published, waiting on T27E, T27R, H7 and H8)
+- Stage: Document · Effort: low · Depends: T30, T27E, T27R · Human: H7, H8 (only if Codex could not capture its own interface) · Status: in-progress (audit published, waiting on T30, H7 and H8)
 - Build: re-run screenshots against the live URL; check every task has `docs/evidence/sessions/T<NN>.md`; regenerate and finish `docs/evidence/EVIDENCE.md`; verify every item in 2.7 with a link to its proof; scan the repo and history for secrets, personal data and confidential code; confirm the repo is public (ask the human to change it if not).
 - Done when: every 2.7 item is ticked with a link.
 

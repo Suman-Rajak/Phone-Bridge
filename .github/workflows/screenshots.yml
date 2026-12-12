@@ -1,0 +1,62 @@
+name: Weekly evidence screenshots
+on:
+  schedule:
+    - cron: "30 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: evidence-screenshots
+jobs:
+  capture:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm evidence:screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            docs/evidence/screenshots/app/
+            docs/evidence/screenshots/github/
+            docs/evidence/screenshots/README.md
+          if-no-files-found: error
+  publish:
+    needs: capture
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: screenshots
+          path: docs/evidence/screenshots
+      - name: Publish the complete capture set
+        run: |
+          git add docs/evidence/screenshots/app docs/evidence/screenshots/github docs/evidence/screenshots/README.md
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -F - <<'MESSAGE'
+          docs(evidence): refresh weekly screenshots
+
+          Codex-Stage: Automate
+          Codex-Surface: none
+          Codex-Model: none
+          Codex-Effort: low
+          Codex-Why: Scheduled Playwright capture of the app and public repository.
+          Codex-Capabilities: github-actions
+          MESSAGE
+          git push origin HEAD:refs/heads/${{ github.event.repository.default_branch }}

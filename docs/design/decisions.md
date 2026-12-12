@@ -280,3 +280,7 @@ Mean IoU reached 0.959978. The lower quadrilateral area cutoff lets the fast con
 ## T27R · Results snapshots
 
 Generate the browser data and results.json together in Vite. A missing input or invalid metric stops generation. Retain dated test counts and measured values until the next recorded run. Label tester estimates as approximate and distinguish local browser transfers from Wi-Fi measurements.
+
+## T27E · Repeatable captures
+
+Reuse the existing Playwright flows so each screenshot is backed by the same assertions as CI. Stage the files outside the repository and check every expected capture and historical caption before publishing. Run GitHub in a fresh signed-out context. Keep historical images and Codex interface evidence outside the weekly replacement set. Give only the separate publish job permission to write to the repository.

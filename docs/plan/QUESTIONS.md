@@ -1,5 +1,9 @@
 # Questions
 
+## H8 — Codex interface screenshots (T27E)
+
+The Windows capture helper could not initialize on 2026-12-13, including after a restart. The [model and effort screenshot](../evidence/screenshots/codex/T31-model.png) is indexed. Please supply cropped screenshots of the PhoneBridge cloud tasks, skills and scheduled-task settings if available. Exclude unrelated chats, account details and secrets.
+
 ## H2 and H3 — Real-device pairing (T07)
 
 **Resolved for T07 on 2026-12-13.** The tester confirmed matching codes and all three channels open on both devices over same Wi-Fi and phone hotspot. [Device matrix](../test/device-matrix.md)

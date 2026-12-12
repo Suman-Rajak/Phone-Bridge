@@ -97,9 +97,9 @@ The laptop puts its connection fingerprint in the QR code’s URL fragment, whic
 | --------------------------- | --------------------------------------------------------- |
 | QR code ready on the laptop | **837 ms** median over three runs on one Windows laptop   |
 | Phone and laptop connected  | **3.65 s** median over the same runs                      |
-| Page detection overlap      | **0.789** across nine annotated sample frames (goal 0.90) |
+| Page detection overlap      | **0.960** across nine annotated sample frames (goal 0.90) |
 
-[Pairing measurements](docs/test/results/pairing-moment.md) · [Detection results](docs/test/results/smartdoc.md)
+[View measured results and test methods](https://phonebridge.dpdns.org/results) · [Pairing measurements](docs/test/results/pairing-moment.md) · [Detection results](docs/evidence/sessions/T39.md)
 
 ## Browser support
 
@@ -109,8 +109,6 @@ The laptop puts its connection fingerprint in the QR code’s URL fragment, whic
 - **Networks:** if pairing stalls, put both devices on the same Wi-Fi.
 
 [Check what your browser supports](https://phonebridge.dpdns.org/diagnostics)
-
-[View measured results and test methods](https://phonebridge.dpdns.org/results)
 
 ## Built with Codex
 
