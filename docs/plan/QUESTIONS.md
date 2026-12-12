@@ -2,7 +2,7 @@
 
 ## H2 and H3 — Real-device pairing (T07)
 
-Run the two pairing checks on a physical phone and laptop, then paste back the result for each network. Include the OS and browser versions, the connection time, whether the verification codes matched, and whether all three channels opened on both devices. [HTTPS setup](../ship/dev-https.md#enable-pairing-from-the-https-page) · [Device matrix](../test/device-matrix.md)
+**Resolved for T07 on 2026-12-13.** The tester confirmed matching codes and all three channels open on both devices over same Wi-Fi and phone hotspot. [Device matrix](../test/device-matrix.md)
 
 ## H5 — SmartDoc sample access (T03 benchmark)
 
@@ -23,5 +23,7 @@ Use a build that includes Show on screen and Open slides from this phone. Pair a
 Send the measurements and any failures, excluding QR links and credentials. The targets are 2 px RMS, 60 ms p95, 3 seconds for the page and 5 seconds for the deck.
 
 ## H4 — TURN setup and cross-network check (T22)
+
+**Resolved on 2026-12-12.** The tester confirmed successful pairing over a TURN relay with the phone on mobile data and the laptop on Wi-Fi. [Device results](../test/device-matrix.md#t22--cross-network-pairing)
 
 On 2026-12-06, Wrangler listed both required secret names on the signaling Worker. Once the TURN build is deployed, leave the laptop on Wi-Fi and disable Wi-Fi on the phone. Scan a fresh QR code over mobile data, compare the verification digits and open **Advanced**. Report whether pairing succeeded, which connection type was selected and whether all three channels opened. A direct connection does not prove relay use. Keep secret values private.

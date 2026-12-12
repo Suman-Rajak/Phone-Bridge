@@ -10,9 +10,15 @@ Run this on a physical phone and laptop with the web app and signaling Worker re
 4. Open **Advanced** from the Connected status on both devices. Confirm that `control`, `bulk`, and `rt` each show `open`. Record the connection type and RTT when available.
 5. Close the phone tab and reload the laptop page to get a fresh QR for the next row.
 
-| Network                           | Phone OS and browser | Laptop OS and browser | Time    | Codes match | Three channels open on both | Connection type and RTT | Result  |
-| --------------------------------- | -------------------- | --------------------- | ------- | ----------- | --------------------------- | ----------------------- | ------- |
-| Same Wi-Fi                        | Pending              | Pending               | Pending | Pending     | Pending                     | Pending                 | Pending |
-| Laptop connected to phone hotspot | Pending              | Pending               | Pending | Pending     | Pending                     | Pending                 | Pending |
+| Network                           | Phone OS and browser  | Laptop OS and browser | Time       | Codes match | Three channels open on both | Connection type and RTT | Result |
+| --------------------------------- | --------------------- | --------------------- | ---------- | ----------- | --------------------------- | ----------------------- | ------ |
+| Same Wi-Fi                        | iPhone 16, iOS, Brave | Windows 11, Brave     | Unreported | Yes         | Yes                         | TURN relay, 156.0 ms    | Passed |
+| Laptop connected to phone hotspot | iPhone 16, iOS, Brave | Windows 11, Brave     | ~2 s       | Yes         | Yes                         | Through NAT, 5.0 ms     | Passed |
+
+On 2026-12-13 the tester confirmed matching verification codes and open `control`, `bulk` and `rt` channels on both devices for both runs. Outgoing bitrate was unavailable. The tester provided no iOS or Brave version numbers.
+
+## T22 · Cross-network pairing
+
+**Passed on 2026-12-12.** The tester confirmed the phone used mobile data while the laptop stayed on Wi-Fi. The supplied diagnostics showed a TURN relay with 218.0 ms RTT and `control`, `bulk` and `rt` open. Outgoing bitrate was unavailable. Device versions, pairing time and code comparison remain unreported.
 
 For a failure, record the last status or error text and the browser versions. Use **Copy diagnostics** if Advanced is available. Share observations without including the pairing URL, QR code, or network identifiers.

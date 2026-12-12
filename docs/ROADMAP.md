@@ -256,7 +256,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test && pnpm test:e2e -- pairing`
 
 #### T07 · Real-device pairing check
-- Stage: Test · Effort: low · Depends: T06 · Human: H2, H3 · Status: blocked (H2, H3)
+- Stage: Test · Effort: low · Depends: T06 · Human: H2, H3 · Status: done (both physical pairing checks passed 2026-12-13)
 - Build: test steps for the human in `docs/test/device-matrix.md` (same Wi-Fi; laptop on phone hotspot); after results come back, fix failures with the bug-fix flow and record results.
 - Done when: both rows pass.
 
@@ -346,7 +346,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Build: the human runs `bench/rt` and times Show on screen (T32) and slides sent from the phone (T33); commit results with device names to `docs/test/results/`; any missed target becomes a bug-fix task.
 
 #### T22 · TURN and cross-network pairing
-- Stage: Build · Effort: high · Depends: T06 · Human: H4 · Status: blocked (H4, PR #29, pending physical mobile-data pairing)
+- Stage: Build · Effort: high · Depends: T06 · Human: H4 · Status: done (PR #29, physical pairing confirmed 2026-12-12)
 - Build: ADR-0005 provider choice (check current free tiers, e.g. Cloudflare Realtime TURN, Metered); the Worker issues short-lived TURN credentials from Wrangler secrets; connection doctor shows `relay`.
 - Done when: unit tests for credential issuing; the human confirms phone-on-mobile-data pairs with laptop-on-Wi-Fi.
 
