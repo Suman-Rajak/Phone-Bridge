@@ -209,3 +209,7 @@ Codex raised mean IoU on the nine-frame SmartDoc sample from 0.789064 to 0.95997
 ## T27R · Public results (2026-12-13)
 
 Codex published the measurement sources and built the results route. The physical estimates are separate from loopback runs. Lighthouse performance scored 86 and phone-to-laptop loopback throughput was 1.8 MB/s. Next is T27E. [PR #38](https://github.com/Suman-Rajak/Phone-Bridge/pull/38)
+
+## T27E · Automated evidence screenshots (2026-12-13)
+
+Codex ran 17 Playwright tests and captured 16 app views and eight public GitHub pages. The weekly job refreshes the indexed images on Mondays at 06:30 UTC. The remaining Codex interface screenshots need H8. [Index](../evidence/screenshots/README.md) · [PR #39](https://github.com/Suman-Rajak/Phone-Bridge/pull/39)

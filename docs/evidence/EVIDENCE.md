@@ -1,6 +1,6 @@
 # PhoneBridge Codex evidence
 
-[Public results and measurement sources](sessions/T27R.md)
+[Public results and measurement sources](sessions/T27R.md) · [Weekly evidence captures](sessions/T27E.md)
 
 [Corner refinement](sessions/T39.md) · [Drawing tablet](sessions/T35.md) · [Signing](sessions/T36.md) · [TURN verification](sessions/T22.md) · [Speaker view](sessions/T34.md) · [Slides from the phone](sessions/T33.md) · [Show on screen](sessions/T32.md) · [Submission check](sessions/T31.md) · [Screenshot index](screenshots/README.md) · [Production site](https://phonebridge.dpdns.org/)
 
