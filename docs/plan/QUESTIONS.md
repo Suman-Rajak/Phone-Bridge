@@ -14,6 +14,8 @@ Enable the Codex GitHub integration’s code review for `Suman-Rajak/Phone-Bridg
 
 ## H3 — Physical presenter and scanner measurements (T21)
 
+**Resolved for T21 on 2026-12-13.** The tester supplied three pointer traces and approximate timings for Show on screen and an 11 MB slide deck. [Device results](../test/results/device-timings.md)
+
 Use a build that includes Show on screen and Open slides from this phone. Pair a physical phone and laptop on the same Wi-Fi. Record each device model, OS and browser version. Use a non-sensitive PDF and test pages.
 
 1. Open the laptop site with `?debug=1`, pair the phone, open slides and hold the laser still. Choose **Record pointer trace** on the laptop and keep holding for ten seconds. Run `pnpm bench:rt <trace.json>` with the downloaded path. Report the RMS jitter and p50 and p95 latency.
