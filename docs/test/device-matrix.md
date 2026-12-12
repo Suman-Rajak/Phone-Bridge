@@ -17,4 +17,6 @@ Run this on a physical phone and laptop with the web app and signaling Worker re
 
 On 2026-12-12 the tester confirmed both devices were on the same Wi-Fi. The supplied diagnostics showed `control`, `bulk` and `rt` open. Outgoing bitrate was unavailable. Confirmation from the second device is pending.
 
+A second report on 2026-12-12 showed a TURN relay with 218.0 ms RTT and `control`, `bulk` and `rt` open. Outgoing bitrate was unavailable. The tester still needs to confirm whether the phone used mobile data while the laptop stayed on Wi-Fi.
+
 For a failure, record the last status or error text and the browser versions. Use **Copy diagnostics** if Advanced is available. Share observations without including the pairing URL, QR code, or network identifiers.
