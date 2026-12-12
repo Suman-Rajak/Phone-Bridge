@@ -268,3 +268,11 @@ See the [UI specification](ui.md), [Tailwind theme variables](https://tailwindcs
 - Lost signaling is retried with backoff from 200 ms, doubling up to 3 seconds, and only while the 30-second grace and the 10-minute deadline both allow it.
 - When the phone never returns, the laptop shows "Connection lost" (as it did before T37) rather than "Pairing link expired", which tells the reader to scan a code on the laptop they are already looking at.
 - A stored room from before T37 has a null deadline and no recovery state. The Worker deletes it when it wakes instead of trying to upgrade it.
+
+## T39 · Corner refinement
+
+Codex tuned on the official nine-frame SmartDoc preview sample. A five-pixel search band raised mean IoU to 0.851406. Widening the band and permitting quadrilateral candidates covering 7.5% of the image reached 0.871855. Lowering the paper-mask area threshold selected background clutter and reduced the score to 0.848529, so the mask retains its original thresholds.
+
+The final detector retries Canny at 0.20 and 0.42 times median intensity when a nonempty contour list tops out below 4.5% of the working image and median intensity exceeds 20. The retry recovered the page around a sharp illustration. Each side uses 24 evenly spaced samples in its middle 84%, with a half-band of 16% of the shortest side clamped to 2–14 pixels. At least half the samples must support a line within 1.5 pixels. A strength cap limits the influence of a single high-contrast mark. The least-squares fit must improve the original weighted support score by more than 12. Guarded intersections preserve winding and cap corner displacement.
+
+Mean IoU reached 0.959978. The lower quadrilateral area cutoff lets the fast contour path handle more sample frames before the paper-mask fallback. [Measurements and tests](../evidence/sessions/T39.md)

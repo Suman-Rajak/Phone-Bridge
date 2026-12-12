@@ -1,4 +1,5 @@
 import type { OpenCvRuntime } from "./opencv.ts";
+import { refineCorners } from "./refine-corners.ts";
 import { detectPaperQuad } from "./paper-mask.ts";
 import type {
   Corners,
@@ -96,30 +97,42 @@ export function detectDocument(
     cv.cvtColor(scale < 1 ? scaled : rgba, gray, cv.COLOR_RGBA2GRAY);
     cv.GaussianBlur(gray, gray, new cv.Size(5, 5), 0);
     const median = medianIntensity(gray.data);
-    cv.Canny(gray, edges, 0.67 * median, 1.33 * median);
-    cv.dilate(edges, edges, kernel);
-    cv.findContours(
-      edges,
-      contours,
-      hierarchy,
-      cv.RETR_EXTERNAL,
-      cv.CHAIN_APPROX_SIMPLE,
-    );
+    function rankedContours(low: number, high: number) {
+      cv.Canny(gray, edges, low, high);
+      cv.dilate(edges, edges, kernel);
+      cv.findContours(
+        edges,
+        contours,
+        hierarchy,
+        cv.RETR_EXTERNAL,
+        cv.CHAIN_APPROX_SIMPLE,
+      );
 
-    const ranked: { index: number; area: number }[] = [];
-    for (let index = 0; index < contours.size(); index++) {
-      const contour = contours.get(index);
-      try {
-        ranked.push({ index, area: cv.contourArea(contour) });
-      } finally {
-        contour.delete();
+      const ranked: { index: number; area: number }[] = [];
+      for (let index = 0; index < contours.size(); index++) {
+        const contour = contours.get(index);
+        try {
+          ranked.push({ index, area: cv.contourArea(contour) });
+        } finally {
+          contour.delete();
+        }
       }
+      ranked.sort((a, b) => b.area - a.area);
+      return ranked;
     }
-    ranked.sort((a, b) => b.area - a.area);
+    let ranked = rankedContours(0.67 * median, 1.33 * median);
+    // A sharp illustration can survive Canny while its lower-contrast page
+    // border disappears. Look for a larger contour before fitting that inset.
+    if (
+      ranked.length > 0 &&
+      ranked[0].area < 0.045 * scaledWidth * scaledHeight &&
+      median > 20
+    )
+      ranked = rankedContours(0.2 * median, 0.42 * median);
     if (ranked.length === 0) return null;
 
     let best: { points: Corners; score: number } | undefined;
-    const minimumArea = 0.2 * scaledWidth * scaledHeight;
+    const minimumArea = 0.075 * scaledWidth * scaledHeight;
     for (const { index } of ranked.slice(0, 5)) {
       const contour = contours.get(index);
       try {
@@ -192,7 +205,12 @@ export function detectDocument(
 
     return {
       corners: orderCorners(
-        points.map(({ x, y }) => ({
+        refineCorners(
+          gray.data,
+          scaledWidth,
+          scaledHeight,
+          orderCorners(points),
+        ).map(({ x, y }) => ({
           x: (x * width) / scaledWidth,
           y: (y * height) / scaledHeight,
         })),
