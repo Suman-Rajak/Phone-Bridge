@@ -10,6 +10,8 @@ Historical screenshots document earlier designs. Their dates identify the last G
 
 | View                                                                  | Capture or Git date |
 | --------------------------------------------------------------------- | ------------------- |
+| [Results on a laptop](app/results-laptop.png)                         | 2026-12-13          |
+| [Results on a phone](app/results-phone.png)                           | 2026-12-13          |
 | [T01 repo foundation](app/T01-repo-foundation.png)                    | 2026-11-25          |
 | [T01D gallery laptop light](app/T01D-gallery-laptop-light.png)        | 2026-11-25          |
 | [T01D gallery phone dark](app/T01D-gallery-phone-dark.png)            | 2026-11-25          |

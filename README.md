@@ -110,6 +110,8 @@ The laptop puts its connection fingerprint in the QR code’s URL fragment, whic
 
 [Check what your browser supports](https://phonebridge.dpdns.org/diagnostics)
 
+[View measured results and test methods](https://phonebridge.dpdns.org/results)
+
 ## Built with Codex
 
 PhoneBridge is an entry to a Codex build challenge. The design decisions, tests, screenshots and commit records are collected in the [Codex Evidence Pack](docs/evidence/EVIDENCE.md).
