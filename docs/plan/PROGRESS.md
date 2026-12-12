@@ -90,7 +90,9 @@ The laptop presents a PDF with fit-to-screen, full screen and keyboard control; 
 
 Images travel as verified `clip-image` transfers. A focused laptop writes them to the clipboard as PNG, an unfocused one offers **Copy image**, and either device can download them. The E2E converted a phone JPEG to a 64 × 48 PNG on the laptop clipboard, downloaded a laptop image on the phone byte for byte, and rejected an SVG. [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17).
 
-Next: T21 needs real-device measurements (H3), T22 needs a TURN provider and credentials (H4), and T24 waits until every Must and Should task is done.
+## T21 · Physical measurements (2026-12-13)
+
+The iPhone 16 and Windows 11 laptop running Brave recorded 0.123 px RMS jitter and 18.30 ms p95 latency in the ten-second run. The tester estimated about 3 seconds each for Show on screen and the first slide of an 11 MB deck. The scanner estimate sits at the target boundary. The wider T29 browser matrix remains open. [Results](../test/results/device-timings.md) · [PR #36](https://github.com/Suman-Rajak/Phone-Bridge/pull/36)
 
 ## Roadmap update · 2026-11-29
 

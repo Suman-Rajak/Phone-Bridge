@@ -342,7 +342,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test -- sensors`
 
 #### T21 · Real-device measurements
-- Stage: Test · Effort: low · Depends: T17, T20 · Human: H3 · Status: blocked (H3)
+- Stage: Test · Effort: low · Depends: T17, T20 · Human: H3 · Status: done (PR #36)
 - Build: the human runs `bench/rt` and times Show on screen (T32) and slides sent from the phone (T33); commit results with device names to `docs/test/results/`; any missed target becomes a bug-fix task.
 
 #### T22 · TURN and cross-network pairing
