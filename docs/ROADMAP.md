@@ -388,7 +388,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm evidence:screenshots`
 
 #### T27R · Public results page
-- Stage: Document · Effort: medium · Depends: T27, T21, every Phase 4b task done or skipped · Status: todo
+- Stage: Document · Effort: medium · Depends: T27, T21, every Phase 4b task done or skipped · Status: done (PR #38)
 - Build: a `/results` route linked from the landing page and README that shows the real measured numbers from `docs/test/results/` and `bench/` (generated into a JSON file at build time, never typed by hand): corner-detection IoU, scan arrival time, transfer speed, Show on screen time, slides-from-phone time, pointer jitter and latency, Lighthouse scores, test count and pass rate, each with the date measured, device used, and a link to the raw result file. Include a small "how we measured" note per metric. Show targets next to actual values honestly, including any that were missed.
 - Done when: the page renders from generated JSON; a test fails the build if any number on the page has no source file; screenshots captured in T27E include it.
 

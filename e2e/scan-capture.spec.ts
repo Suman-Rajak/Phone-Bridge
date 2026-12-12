@@ -76,8 +76,16 @@ test("scan-capture delivers automatic and manual scans and rejects a mismatched 
     await autoCapture.click();
     const first = await received.getAttribute("src");
     const shutter = phone.getByRole("button", { name: "Capture page" });
+    const started = performance.now();
     await shutter.click();
     await expect(received).not.toHaveAttribute("src", first ?? "");
+    if (process.env.PLAYWRIGHT_EVIDENCE_DIR) {
+      const { writeFile } = await import("node:fs/promises");
+      await writeFile(
+        join(process.env.PLAYWRIGHT_EVIDENCE_DIR, "arrival.json"),
+        JSON.stringify({ arrivalMs: Math.round(performance.now() - started) }),
+      );
+    }
     await expect(phone.getByText("Scan sent to laptop")).toBeVisible();
 
     await laptop.getByRole("button", { name: "Edit corners" }).click();

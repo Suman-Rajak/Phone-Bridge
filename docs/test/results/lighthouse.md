@@ -11,9 +11,11 @@ Lighthouse is not an allowed dependency, so it is run by hand in Chrome DevTools
 3. Open DevTools, then **Lighthouse**. Select **Navigation**, device **Mobile**, and the Performance, Accessibility and Best Practices categories. Select **Analyze page load**.
 4. Record the scores below with the date, Chrome version and machine. Save the report (⋮ > Save as JSON) next to this file.
 
-| Date    | Chrome  | Machine | Performance | Accessibility | Best Practices |
-| ------- | ------- | ------- | ----------- | ------------- | -------------- |
-| Pending | Pending | Pending | Pending     | Pending       | Pending        |
+| Date       | Chrome        | Machine                              | Performance | Accessibility | Best Practices |
+| ---------- | ------------- | ------------------------------------ | ----------- | ------------- | -------------- |
+| 2026-12-13 | 159.0.8154.58 | Windows 11, headless Chrome DevTools | 86          | 100           | 100            |
+
+Codex ran the built-in Lighthouse panel against the live landing page. The [category scores](lighthouse.json) show performance below the target. This single lab run predates the Results link.
 
 ## Lab check in the E2E suite (2026-11-29)
 
