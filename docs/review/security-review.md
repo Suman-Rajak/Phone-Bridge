@@ -1,6 +1,6 @@
 # Security review of pairing and the post-T14 features
 
-Codex reviewed the feature branch through `a9445af` on 2026-11-29 for T28. The review follows the [threat model](../design/threat-model.md). T15's independent GitHub review and the physical-device checks are still open.
+Codex reviewed the feature branch through `a9445af` on 2026-11-29 for T28. The review follows the [threat model](../design/threat-model.md). At the time of the T28 review, the [T15 review](#t15--pairing-incoming-data-and-browser-permissions) and physical-device checks were pending.
 
 ## Finding — clipboard image dimensions
 
