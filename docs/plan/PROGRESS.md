@@ -217,3 +217,7 @@ Codex ran 17 Playwright tests and captured 16 app views and eight public GitHub 
 ## T30 · Documentation verification (2026-12-13)
 
 Codex verified the public clone, paired local browser contexts and updated setup, results, privacy, recovery and automation guidance. The remaining H3 combinations are listed in the [browser matrix](../test/device-matrix.md#t29--browser-coverage). Next is the T31 evidence refresh. [PR #40](https://github.com/Suman-Rajak/Phone-Bridge/pull/40)
+
+## T31 · Submission audit (2026-12-13)
+
+Codex refreshed the 63-commit ledger through the T30 merge, checked 45 roadmap records, captured five live views and scanned 1,041 text blobs and 194 commit messages. A fresh clone passed 224 unit tests and 38 browser tests. Human checkpoints remain for the browser matrix, security review, video, desktop screenshots and ownership confirmation. [Checklist](../evidence/sessions/T31.md) · [PR #41](https://github.com/Suman-Rajak/Phone-Bridge/pull/41)

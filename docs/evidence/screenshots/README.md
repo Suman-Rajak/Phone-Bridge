@@ -1,5 +1,7 @@
 # PhoneBridge screenshots
 
+The December 13 live check used two Edge contexts at 1440 × 900 and 390 × 844. The phone advanced the sample deck to slide 2. The live QR and verification digits are masked.
+
 The weekly refresh captures the local app with synthetic inputs and public GitHub pages in a signed-out browser. Its QR code expires when the local test server stops. The review images document requests for feedback.
 
 Codex captured the T31 screens from [production](https://phonebridge.dpdns.org/) on 2026-12-04 in Edge at 1440 × 900 and 390 × 844. Pairing QR codes are blurred and verification digits are masked. The presenter captures show the two browser contexts after the phone advanced the sample deck. The T32 screenshots and walkthrough GIF use the local app in Edge with a synthetic camera. The recording shows pairing, the laptop page display, phone capture and sample slides.
@@ -12,6 +14,11 @@ Historical screenshots document earlier designs. Their dates identify the last G
 
 | View                                                                  | Capture or Git date |
 | --------------------------------------------------------------------- | ------------------- |
+| [Production home](app/T31-live-home.png)                              | 2026-12-13          |
+| [Production sample deck](app/T31-live-slides.png)                     | 2026-12-13          |
+| [Production speaker controls](app/T31-live-speaker.png)               | 2026-12-13          |
+| [Production measurements](app/T31-live-results.png)                   | 2026-12-13          |
+| [Production browser diagnostics](app/T31-live-diagnostics.png)        | 2026-12-13          |
 | [Pairing with an expired local QR code](app/pairing.png)              | 2026-12-13          |
 | [Connection details and channel state](app/doctor.png)                | 2026-12-13          |
 | [Phone detecting the synthetic page](app/overlay.png)                 | 2026-12-13          |
