@@ -221,3 +221,7 @@ Codex verified the public clone, paired local browser contexts and updated setup
 ## T31 · Submission audit (2026-12-13)
 
 Codex refreshed the 63-commit ledger through the T30 merge, checked 45 roadmap records, captured five live views and scanned 1,041 text blobs and 194 commit messages. A fresh clone passed 224 unit tests and 38 browser tests. Human checkpoints remain for the browser matrix, security review, video, desktop screenshots and ownership confirmation. [Checklist](../evidence/sessions/T31.md) · [PR #41](https://github.com/Suman-Rajak/Phone-Bridge/pull/41)
+
+## T31 · Submission video (2026-12-13)
+
+Codex produced a [three-minute narrated demo](../evidence/screenshots/phonebridge-3min.mp4) with captions and verified all 4,320 frames decoded. The maintainer confirmed project ownership, dates and historical media review. The [remaining checkpoints](../evidence/sessions/T31.md#remaining-checkpoints) cover physical browsers, GitHub review and desktop captures. [PR #42](https://github.com/Suman-Rajak/Phone-Bridge/pull/42)

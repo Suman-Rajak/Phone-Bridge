@@ -1,5 +1,7 @@
 # PhoneBridge screenshots
 
+The [three-minute demo](phonebridge-3min.mp4) combines the [48-second tour](phonebridge-demo.mp4) with selected browser captures, synthesized English narration and optional English captions. [Production notes and sources](../sessions/T31.md#h7--three-minute-demo) · 2026-12-13
+
 The December 13 live check used two Edge contexts at 1440 × 900 and 390 × 844. The phone advanced the sample deck to slide 2. The live QR and verification digits are masked.
 
 The weekly refresh captures the local app with synthetic inputs and public GitHub pages in a signed-out browser. Its QR code expires when the local test server stops. The review images document requests for feedback.
