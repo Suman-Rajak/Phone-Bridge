@@ -6,7 +6,7 @@ The [model and effort screenshot](../evidence/screenshots/codex/T31-model.png) i
 
 ## H7 — Submission video and final review (T31)
 
-Please record the three-minute demo. The existing feature film lasts 48 seconds. Confirm that the code was created for this project within the challenge dates and that the historical screenshots and videos are safe to publish. [Submission checklist](../evidence/sessions/T31.md)
+**Resolved on 2026-12-13.** The maintainer confirmed project ownership, challenge dates and historical media review. Codex produced the [three-minute demo](../evidence/screenshots/phonebridge-3min.mp4). [Submission checklist](../evidence/sessions/T31.md)
 
 ## H2 and H3 — Real-device pairing (T07)
 

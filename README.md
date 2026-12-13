@@ -7,7 +7,8 @@
 
 <p align="center">
   <a href="https://phonebridge.dpdns.org/"><strong>Try it live</strong></a> ·
-  <a href="docs/evidence/screenshots/phonebridge-demo.mp4">Watch the film with sound</a> ·
+  <a href="https://raw.githubusercontent.com/Suman-Rajak/Phone-Bridge/main/docs/evidence/screenshots/phonebridge-3min.mp4">Watch the narrated demo (3 min)</a> ·
+  <a href="docs/evidence/screenshots/phonebridge-demo.mp4">Quick tour (48 sec)</a> ·
   <a href="docs/user-guide.md">User guide</a> ·
   <a href="docs/troubleshooting.md">Troubleshooting</a>
 </p>
