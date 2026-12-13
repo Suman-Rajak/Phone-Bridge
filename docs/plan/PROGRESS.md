@@ -202,7 +202,7 @@ Built to the approved design. Reloading the laptop tab now reconnects the open p
 
 ## T15 · First security review (2026-12-12)
 
-Codex reviewed pairing and peer inputs. The frame-length finding was fixed in a separate PR. GitHub received the independent review request. The maintainer merges the report after reviewing the results. [Report #31](https://github.com/Suman-Rajak/Phone-Bridge/pull/31) · [Fix #32](https://github.com/Suman-Rajak/Phone-Bridge/pull/32) · [Review request](https://github.com/Suman-Rajak/Phone-Bridge/pull/31#issuecomment-7651944198)
+Codex reviewed pairing and peer inputs. The frame-length finding was fixed in a separate PR. On 2026-12-14 the [Codex connector](https://github.com/Suman-Rajak/Phone-Bridge/pull/31#issuecomment-7677922984) requested documentation of the effort exception. Codex recorded the instruction in the [T15 session](../evidence/sessions/T15.md). The maintainer merges the report after reviewing the results. [Report #31](https://github.com/Suman-Rajak/Phone-Bridge/pull/31) · [Fix #32](https://github.com/Suman-Rajak/Phone-Bridge/pull/32) · [Review request](https://github.com/Suman-Rajak/Phone-Bridge/pull/31#issuecomment-7651944198)
 
 ## T39 · Corner refinement (2026-12-12)
 
