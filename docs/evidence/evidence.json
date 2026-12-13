@@ -1,5 +1,5 @@
 {
-  "head": "790d87827cc570d1efa14f7a7577c66c9a0a2e4e",
+  "head": "033dced0a779cae77eba198dd4bea6f360a749f8",
   "commits": [
     {
       "sha": "18f545c8865cae1812b376d9d1a6040223a13cf5",
@@ -946,6 +946,54 @@
         "Codex-Why": "Verify the fresh installation and align published guidance with tested features.",
         "Codex-Capabilities": "exec, github-actions"
       }
+    },
+    {
+      "sha": "b22d0292a76b3e40e6cddd74eab9b8079f921d27",
+      "parents": [
+        "790d87827cc570d1efa14f7a7577c66c9a0a2e4e"
+      ],
+      "date": "2026-12-13",
+      "subject": "T31: Refresh the submission audit and live evidence (#41)",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.3 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Verify roadmap coverage, production captures and commit attribution.",
+        "Codex-Capabilities": "image-input, exec, github-actions"
+      }
+    },
+    {
+      "sha": "aaa3a3ee8978d3fb8fdbf0b32deebcaa6f048bb8",
+      "parents": [
+        "b22d0292a76b3e40e6cddd74eab9b8079f921d27"
+      ],
+      "date": "2026-12-13",
+      "subject": "T31: Publish the narrated three-minute demo and record maintainer confirmation (#42)",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.3 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Verify narration against physical test records and inspect all twelve chapters.",
+        "Codex-Capabilities": "image-input, exec, github-actions"
+      }
+    },
+    {
+      "sha": "033dced0a779cae77eba198dd4bea6f360a749f8",
+      "parents": [
+        "aaa3a3ee8978d3fb8fdbf0b32deebcaa6f048bb8"
+      ],
+      "date": "2026-12-14",
+      "subject": "T15: Review pairing, received data and browser permissions (#31)",
+      "trailers": {
+        "Codex-Stage": "Review",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.3 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Check historical wording against the completed H6 review.",
+        "Codex-Capabilities": "review, exec, github-actions"
+      }
     }
   ],
   "stages": [
@@ -1036,7 +1084,8 @@
         "docs/review/security-review.md"
       ],
       "shas": [
-        "7048129b193ead441c475fe3301fff2dbbc862ca"
+        "7048129b193ead441c475fe3301fff2dbbc862ca",
+        "033dced0a779cae77eba198dd4bea6f360a749f8"
       ]
     },
     {
@@ -1053,7 +1102,9 @@
         "e5876f41faaa0cdc443b1a5ef679fb9ba1ac168a",
         "18e15449313b500fc3ebf977a441dcd1314c0409",
         "231c6ec15c249b8c7a1eb49ee91f729fb0414f40",
-        "790d87827cc570d1efa14f7a7577c66c9a0a2e4e"
+        "790d87827cc570d1efa14f7a7577c66c9a0a2e4e",
+        "b22d0292a76b3e40e6cddd74eab9b8079f921d27",
+        "aaa3a3ee8978d3fb8fdbf0b32deebcaa6f048bb8"
       ]
     },
     {
@@ -1083,6 +1134,11 @@
       ]
     }
   ],
-  "verifiedReviews": [],
+  "verifiedReviews": [
+    {
+      "number": 31,
+      "url": "https://github.com/Suman-Rajak/Phone-Bridge/pull/31"
+    }
+  ],
   "reviewsCheckedAt": "2026-12-13"
 }
