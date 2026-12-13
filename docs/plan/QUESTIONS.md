@@ -2,7 +2,11 @@
 
 ## H8 — Codex interface screenshots (T27E)
 
-The Windows capture helper could not initialize on 2026-12-13, including after a restart. The [model and effort screenshot](../evidence/screenshots/codex/T31-model.png) is indexed. Please supply cropped screenshots of the PhoneBridge cloud tasks, skills and scheduled-task settings if available. Exclude unrelated chats, account details and secrets.
+The [model and effort screenshot](../evidence/screenshots/codex/T31-model.png) is indexed. Desktop capture was unavailable during the submission audit. Please supply cropped screenshots of the PhoneBridge skills and scheduled-task settings, plus cloud tasks if used. Exclude unrelated chats, account details and secrets.
+
+## H7 — Submission video and final review (T31)
+
+Please record the three-minute demo. The existing feature film lasts 48 seconds. Confirm that the code was created for this project within the challenge dates and that the historical screenshots and videos are safe to publish. [Submission checklist](../evidence/sessions/T31.md)
 
 ## H2 and H3 — Real-device pairing (T07)
 
@@ -14,7 +18,7 @@ Resolved on 2026-11-29. The official Zenodo API delivered the checksum-verified 
 
 ## H6 — Codex GitHub code review (T15)
 
-Enable the Codex GitHub integration’s code review for `Suman-Rajak/Phone-Bridge`, then confirm in the workspace that the repository is enabled. Codex can then request `@codex review` on the T15 review PR. The security review PR requires a human merge. [Repository](https://github.com/Suman-Rajak/Phone-Bridge) · [Human checkpoints](../ROADMAP.md#part-4--human-checkpoints-only-the-human-can-do-these)
+GitHub received the [T15 review request](https://github.com/Suman-Rajak/Phone-Bridge/pull/31#issuecomment-7651944198). Confirm that code review is enabled for the repository and request review again if needed. The security report requires a maintainer merge. [Repository](https://github.com/Suman-Rajak/Phone-Bridge) · [Human checkpoints](../ROADMAP.md#part-4--human-checkpoints-only-the-human-can-do-these)
 
 ## H3 — Physical presenter and scanner measurements (T21)
 
