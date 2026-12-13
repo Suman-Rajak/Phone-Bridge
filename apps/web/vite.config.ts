@@ -2,9 +2,30 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
+import { resolve } from "node:path";
+import { buildResults } from "../../scripts/results.ts";
 
 export default defineConfig(({ command, isPreview }) => {
-  const config = { plugins: [react(), tailwindcss()] };
+  const results = JSON.stringify(
+    buildResults(resolve(import.meta.dirname, "../..")),
+  );
+  const config = {
+    define: { __PB_RESULTS__: results },
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        name: "phonebridge-results",
+        generateBundle() {
+          this.emitFile({
+            type: "asset",
+            fileName: "results.json",
+            source: results,
+          });
+        },
+      } satisfies import("vite").Plugin,
+    ],
+  };
   if (command !== "serve" || isPreview) return config;
 
   // Dependency discovery during browser tests must not reload another test's page.

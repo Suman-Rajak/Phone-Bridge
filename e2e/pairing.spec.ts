@@ -18,6 +18,14 @@ test("pairing opens all three channels and rejects a second phone", async ({
   browser,
 }) => {
   const url = await pairingUrl(laptop);
+  const evidence = process.env.PLAYWRIGHT_EVIDENCE_DIR;
+  if (evidence) {
+    await laptop.setViewportSize({ width: 1440, height: 900 });
+    await laptop.screenshot({
+      path: join(evidence, "pairing.png"),
+      animations: "disabled",
+    });
+  }
   const phoneContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -46,7 +54,6 @@ test("pairing opens all three channels and rejects a second phone", async ({
       await sas.innerText(),
     );
 
-    const evidence = process.env.PLAYWRIGHT_EVIDENCE_DIR;
     if (evidence) {
       await laptop.screenshot({
         path: join(evidence, "t06-laptop-paired.png"),
@@ -62,6 +69,12 @@ test("pairing opens all three channels and rejects a second phone", async ({
       await expect(
         drawer.getByRole("button", { name: "Copy diagnostics" }),
       ).toBeEnabled();
+      if (evidence && device === laptop)
+        await laptop.screenshot({
+          path: join(evidence, "doctor.png"),
+          animations: "disabled",
+          mask: [laptop.getByLabel("Verification code")],
+        });
     }
 
     const extra = await extraContext.newPage();

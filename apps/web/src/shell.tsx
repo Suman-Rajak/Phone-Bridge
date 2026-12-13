@@ -213,6 +213,7 @@ function LaptopHome({
               Try the demo
             </button>
             <a href="/built-with-codex">Built with Codex</a>
+            <a href="/results">Results</a>
             <a href="/diagnostics">Browser check</a>
           </nav>
         }
@@ -257,6 +258,12 @@ function LaptopHome({
         </section>
       </main>
       <footer className="home-footer">
+        <a
+          className="inline-flex min-h-touch items-center pr-3 underline md:hidden"
+          href="/results"
+        >
+          Results
+        </a>
         <p>
           <ShieldCheck aria-hidden="true" />
           Your phone and laptop connect directly. Nothing is uploaded or stored.

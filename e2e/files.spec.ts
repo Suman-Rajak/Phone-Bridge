@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { mkdir, open, stat } from "node:fs/promises";
+import { mkdir, open, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 const megabytes = 100;
@@ -196,6 +196,10 @@ test("files transfer 100 MB both ways, confirm large files, and cancel on both d
     }
     const evidence = process.env.PLAYWRIGHT_EVIDENCE_DIR;
     if (evidence) {
+      await writeFile(
+        join(evidence, "transfer.json"),
+        JSON.stringify({ megabytes, laptopToPhone, phoneToLaptop }),
+      );
       await laptop.screenshot({ path: join(evidence, "t13-laptop-files.png") });
       await phone.screenshot({ path: join(evidence, "t13-phone-files.png") });
     }

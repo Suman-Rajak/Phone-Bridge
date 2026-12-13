@@ -1,0 +1,12 @@
+{
+  "samples": 595,
+  "durationMs": 9983,
+  "rateHz": 59.49876795479165,
+  "jitterRmsPx": 0.12303619517400673,
+  "latencyP50Ms": 16.500000001862645,
+  "latencyP95Ms": 18.300000002607703,
+  "surface": {
+    "width": 377,
+    "height": 581
+  }
+}

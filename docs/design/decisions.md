@@ -62,7 +62,7 @@ See the [UI specification](ui.md), [Tailwind theme variables](https://tailwindcs
 
 ## T10 · Page rectification and tray
 
-- Refine the corners at 1000 px in the laptop’s vision worker. When the phone reported a quadrilateral, apply refinement only if every corner stays within 3% of the image diagonal. Use the full frame when neither source provides a reliable quadrilateral. [OpenCV geometric transformations](https://docs.opencv.org/5.0/js_tutorials/js_imgproc/js_geometric_transformations/js_geometric_transformations.html)
+- Refine the corners at 1000 px in the laptop’s vision worker. When the phone reported a quadrilateral, apply refinement only if every corner stays within 3% of the image diagonal. Use the full frame when neither source provides a reliable quadrilateral. [OpenCV geometric transformations](https://github.com/opencv/opencv/blob/4.x/doc/js_tutorials/js_imgproc/js_geometric_transformations/js_geometric_transformations.markdown)
 - Keep each original JPEG for corner edits. Process one page at a time in the worker and encode a separate thumbnail. Original preserves colour after straightening, and each of the other modes uses the corrected background.
 - Offer keyboard reordering alongside drag and drop. Retaking requests a replacement by page ID, and the old page stays available until the replacement passes verification. [Scan transfer contract](protocol.md#scan-transfer)
 - Keep verified pages and the editor in the laptop tab when the phone disconnects. End the pending transfer and release its buffers while allowing local edits to continue.
@@ -276,3 +276,11 @@ Codex tuned on the official nine-frame SmartDoc preview sample. A five-pixel sea
 The final detector retries Canny at 0.20 and 0.42 times median intensity when a nonempty contour list tops out below 4.5% of the working image and median intensity exceeds 20. The retry recovered the page around a sharp illustration. Each side uses 24 evenly spaced samples in its middle 84%, with a half-band of 16% of the shortest side clamped to 2–14 pixels. At least half the samples must support a line within 1.5 pixels. A strength cap limits the influence of a single high-contrast mark. The least-squares fit must improve the original weighted support score by more than 12. Guarded intersections preserve winding and cap corner displacement.
 
 Mean IoU reached 0.959978. The lower quadrilateral area cutoff lets the fast contour path handle more sample frames before the paper-mask fallback. [Measurements and tests](../evidence/sessions/T39.md)
+
+## T27R · Results snapshots
+
+Generate the browser data and results.json together in Vite. A missing input or invalid metric stops generation. Retain dated test counts and measured values until the next recorded run. Label tester estimates as approximate and distinguish local browser transfers from Wi-Fi measurements.
+
+## T27E · Repeatable captures
+
+Reuse the existing Playwright flows so each screenshot is backed by the same assertions as CI. Stage the files outside the repository and check every expected capture and historical caption before publishing. Run GitHub in a fresh signed-out context. Keep historical images and Codex interface evidence outside the weekly replacement set. Give only the separate publish job permission to write to the repository.

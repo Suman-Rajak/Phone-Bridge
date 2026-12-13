@@ -11,10 +11,21 @@ const artifacts: Record<string, string[]> = {
   Plan: ["docs/ROADMAP.md", "docs/design", "docs/plan"],
   Build: ["apps", "packages"],
   Test: ["e2e", "bench", "docs/test"],
-  Review: ["docs/design/threat-model.md"],
-  Document: ["README.md", "docs/evidence/sessions"],
-  Ship: ["docs/ship"],
-  Automate: [".github/workflows", ".agents/skills", "scripts/evidence.ts"],
+  Review: ["docs/design/threat-model.md", "docs/review/security-review.md"],
+  Document: [
+    "README.md",
+    "docs/user-guide.md",
+    "docs/troubleshooting.md",
+    "CONTRIBUTING.md",
+    "docs/evidence/sessions",
+  ],
+  Ship: ["docs/ship/runbook.md", "docs/test/device-matrix.md"],
+  Automate: [
+    ".github/workflows",
+    ".agents/skills",
+    "scripts/evidence.ts",
+    "scripts/capture-evidence.ts",
+  ],
 };
 
 export function buildReport<T extends Entry>(
@@ -41,6 +52,22 @@ export function renderMarkdown(report: ReturnType<typeof buildReport>) {
     "",
   ];
   lines.push(
+    "[Live results](https://phonebridge.dpdns.org/results) · [Measurement sources](sessions/T27R.md) · [Weekly captures](sessions/T27E.md) · [Production screenshots](sessions/T31.md#hosted-verification)",
+    "",
+    "## Capabilities",
+    "",
+    "- Codex app and image input — [scanner preview](sessions/T08.md) and [live verification](sessions/T31.md#hosted-verification).",
+    "- Repository skills and CLI app-server discovery — [skill checks](sessions/T04S.md) and [vision tuning](sessions/T39.md).",
+    "- Scheduled task and GitHub Actions — [automation guide](../automate/automations.md), [measurement history](screenshots/github/nightly.png) and [workflow runs](screenshots/github/actions.png).",
+    "- GitHub review requests — [PR #18](" +
+      repoUrl +
+      "/pull/18#issuecomment-7463060640), [PR #31](" +
+      repoUrl +
+      "/pull/31#issuecomment-7651944198) and [PR #38](" +
+      repoUrl +
+      "/pull/38#issuecomment-7658708583). See [submitted reviews](#github-reviews) for connector responses.",
+    "- The records do not establish IDE, cloud task or standalone `codex exec` use. The ledger preserves the original capability labels.",
+    "",
     "See the [December 4 model and effort correction](sessions/T31.md#model-and-effort-correction) when reading the original commit trailers.",
     "",
     "The [pre-squash evidence snapshot](https://github.com/Suman-Rajak/Phone-Bridge/blob/1941c2b/docs/evidence/EVIDENCE.md) preserves the individual task commits. The [T26R session](sessions/T26R.md) links the redesign to its tests, screenshots and PR.",

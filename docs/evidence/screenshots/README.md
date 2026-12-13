@@ -1,5 +1,11 @@
 # PhoneBridge screenshots
 
+The [three-minute demo](phonebridge-3min.mp4) combines the [48-second tour](phonebridge-demo.mp4) with selected browser captures, synthesized English narration and optional English captions. [Production notes and sources](../sessions/T31.md#h7--three-minute-demo) · 2026-12-13
+
+The December 13 live check used two Edge contexts at 1440 × 900 and 390 × 844. The phone advanced the sample deck to slide 2. The live QR and verification digits are masked.
+
+The weekly refresh captures the local app with synthetic inputs and public GitHub pages in a signed-out browser. Its QR code expires when the local test server stops. The review images document requests for feedback.
+
 Codex captured the T31 screens from [production](https://phonebridge.dpdns.org/) on 2026-12-04 in Edge at 1440 × 900 and 390 × 844. Pairing QR codes are blurred and verification digits are masked. The presenter captures show the two browser contexts after the phone advanced the sample deck. The T32 screenshots and walkthrough GIF use the local app in Edge with a synthetic camera. The recording shows pairing, the laptop page display, phone capture and sample slides.
 
 The feature images and the demo film from 2026-12-08 come from the local app in Chrome at 1440 × 900 and 390 × 844, with a synthetic camera and the sample slide deck. They use the development server, whose test hook aims the laser without a gyroscope. The laptop and phone frames are drawn around the real screenshots. The QR code belongs to an expired local room.
@@ -10,6 +16,38 @@ Historical screenshots document earlier designs. Their dates identify the last G
 
 | View                                                                  | Capture or Git date |
 | --------------------------------------------------------------------- | ------------------- |
+| [Production home](app/T31-live-home.png)                              | 2026-12-13          |
+| [Production sample deck](app/T31-live-slides.png)                     | 2026-12-13          |
+| [Production speaker controls](app/T31-live-speaker.png)               | 2026-12-13          |
+| [Production measurements](app/T31-live-results.png)                   | 2026-12-13          |
+| [Production browser diagnostics](app/T31-live-diagnostics.png)        | 2026-12-13          |
+| [Pairing with an expired local QR code](app/pairing.png)              | 2026-12-13          |
+| [Connection details and channel state](app/doctor.png)                | 2026-12-13          |
+| [Phone detecting the synthetic page](app/overlay.png)                 | 2026-12-13          |
+| [Page tray and editing tools](app/tray.png)                           | 2026-12-13          |
+| [PDF export and final size](app/pdf.png)                              | 2026-12-13          |
+| [Show on screen](app/show.png)                                        | 2026-12-13          |
+| [Slide with a sensor-driven laser](app/laser.png)                     | 2026-12-13          |
+| [Phone speaker view](app/speaker.png)                                 | 2026-12-13          |
+| [Received text and copy controls](app/clipboard.png)                  | 2026-12-13          |
+| [Verified file transfers](app/files.png)                              | 2026-12-13          |
+| [Browser capability checks](app/diagnostics.png)                      | 2026-12-13          |
+| [Built with Codex](app/codex.png)                                     | 2026-12-13          |
+| [Drawing on the whiteboard](app/ink.png)                              | 2026-12-13          |
+| [Placing a signature on a page](app/sign.png)                         | 2026-12-13          |
+| [Results on a laptop](app/results-laptop.png)                         | 2026-12-13          |
+| [Results on a phone](app/results-phone.png)                           | 2026-12-13          |
+| [Commit history](github/commits.png)                                  | 2026-12-13          |
+| [Pull requests](github/pulls.png)                                     | 2026-12-13          |
+| [GitHub Actions runs](github/actions.png)                             | 2026-12-13          |
+| [Nightly measurement history](github/nightly.png)                     | 2026-12-13          |
+| [Repository README](github/readme.png)                                | 2026-12-13          |
+| [Security review request on PR #18](github/review-18.png)             | 2026-12-13          |
+| [Pairing review request on PR #31](github/review-31.png)              | 2026-12-13          |
+| [Results review request on PR #38](github/review-38.png)              | 2026-12-13          |
+| [Ink on a slide](app/T35-laptop-slide.png)                            | 2026-12-07          |
+| [Phone drawing controls](app/T35-phone-draw.png)                      | 2026-12-07          |
+| [Signature placement](app/T36-laptop-place.png)                       | 2026-12-07          |
 | [T01 repo foundation](app/T01-repo-foundation.png)                    | 2026-11-25          |
 | [T01D gallery laptop light](app/T01D-gallery-laptop-light.png)        | 2026-11-25          |
 | [T01D gallery phone dark](app/T01D-gallery-phone-dark.png)            | 2026-11-25          |

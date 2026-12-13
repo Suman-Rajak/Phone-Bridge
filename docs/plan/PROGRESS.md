@@ -36,7 +36,7 @@ Delivered QR pairing, the pinned DTLS fingerprint, all three data channels, cloc
 
 ## T07 · Real-device pairing
 
-The [device test matrix](../test/device-matrix.md) is ready for the Wi-Fi and phone-hotspot checks. T07 remains blocked on [H2 and H3 results](QUESTIONS.md#h2-and-h3--real-device-pairing-t07).
+Both [physical pairing checks](../test/device-matrix.md) passed on Brave with an iPhone 16 and Windows 11. On 2026-12-13 the tester confirmed matching codes and all three channels open on both devices. The hotspot paired in about two seconds. T21 measurements and the broader T29 browser matrix remain open.
 
 ## T08 · Phone scanner preview
 
@@ -90,7 +90,9 @@ The laptop presents a PDF with fit-to-screen, full screen and keyboard control; 
 
 Images travel as verified `clip-image` transfers. A focused laptop writes them to the clipboard as PNG, an unfocused one offers **Copy image**, and either device can download them. The E2E converted a phone JPEG to a 64 × 48 PNG on the laptop clipboard, downloaded a laptop image on the phone byte for byte, and rejected an SVG. [PR #17](https://github.com/Suman-Rajak/Phone-Bridge/pull/17).
 
-Next: T21 needs real-device measurements (H3), T22 needs a TURN provider and credentials (H4), and T24 waits until every Must and Should task is done.
+## T21 · Physical measurements (2026-12-13)
+
+The iPhone 16 and Windows 11 laptop running Brave recorded 0.123 px RMS jitter and 18.30 ms p95 latency in the ten-second run. The tester estimated about 3 seconds each for Show on screen and the first slide of an 11 MB deck. The scanner estimate sits at the target boundary. The wider T29 browser matrix remains open. [Results](../test/results/device-timings.md) · [PR #36](https://github.com/Suman-Rajak/Phone-Bridge/pull/36)
 
 ## Roadmap update · 2026-11-29
 
@@ -178,7 +180,7 @@ The next Phase 4b task is T35 at high effort. It belongs to Stretch, so the rema
 
 Codex integrated Cloudflare TURN with the chosen origin checks and per-IP limit. All 30 Edge tests and 172 unit tests passed, including startup cancellation and direct pairing after a rejected lookup. [PR #29 and rollout results](https://github.com/Suman-Rajak/Phone-Bridge/pull/29) · [Session evidence](../evidence/sessions/T22.md) · [ADR 0005](../design/adr/0005-turn-relay.md)
 
-Next are the physical pairing check for T22 and T21 timings before T35. [Instructions](QUESTIONS.md#h3--physical-presenter-and-scanner-measurements-t21)
+On 2026-12-12 the tester confirmed cross-network pairing via TURN with all three channels open and 218.0 ms RTT. This completes T22. [Device matrix](../test/device-matrix.md)
 
 ## T35 · Drawing tablet (2026-12-07)
 
@@ -207,3 +209,23 @@ Codex reviewed pairing and peer inputs. The frame-length finding was fixed in a 
 ## T39 · Corner refinement (2026-12-12)
 
 Codex raised mean IoU on the nine-frame SmartDoc sample from 0.789064 to 0.959978. Median local detection time on 320-pixel inputs fell from 23.659 to 1.731 ms/frame. The baseline update follows in its own PR. [Detector PR #33](https://github.com/Suman-Rajak/Phone-Bridge/pull/33) · [Session evidence](../evidence/sessions/T39.md)
+
+## T27R · Public results (2026-12-13)
+
+Codex published the measurement sources and built the results route. The physical estimates are separate from loopback runs. Lighthouse performance scored 86 and phone-to-laptop loopback throughput was 1.8 MB/s. Next is T27E. [PR #38](https://github.com/Suman-Rajak/Phone-Bridge/pull/38)
+
+## T27E · Automated evidence screenshots (2026-12-13)
+
+Codex ran 17 Playwright tests and captured 16 app views and eight public GitHub pages. The weekly job refreshes the indexed images on Mondays at 06:30 UTC. The remaining Codex interface screenshots need H8. [Index](../evidence/screenshots/README.md) · [PR #39](https://github.com/Suman-Rajak/Phone-Bridge/pull/39)
+
+## T30 · Documentation verification (2026-12-13)
+
+Codex verified the public clone, paired local browser contexts and updated setup, results, privacy, recovery and automation guidance. The remaining H3 combinations are listed in the [browser matrix](../test/device-matrix.md#t29--browser-coverage). Next is the T31 evidence refresh. [PR #40](https://github.com/Suman-Rajak/Phone-Bridge/pull/40)
+
+## T31 · Submission audit (2026-12-13)
+
+Codex refreshed the 63-commit ledger through the T30 merge, checked 45 roadmap records, captured five live views and scanned 1,041 text blobs and 194 commit messages. A fresh clone passed 224 unit tests and 38 browser tests. Human checkpoints remain for the browser matrix, security review, video, desktop screenshots and ownership confirmation. [Checklist](../evidence/sessions/T31.md) · [PR #41](https://github.com/Suman-Rajak/Phone-Bridge/pull/41)
+
+## T31 · Submission video (2026-12-13)
+
+Codex produced a [three-minute narrated demo](../evidence/screenshots/phonebridge-3min.mp4) with captions and verified all 4,320 frames decoded. The maintainer confirmed project ownership, dates and historical media review. The [remaining checkpoints](../evidence/sessions/T31.md#remaining-checkpoints) cover physical browsers, GitHub review and desktop captures. [PR #42](https://github.com/Suman-Rajak/Phone-Bridge/pull/42)

@@ -1,5 +1,7 @@
 # Troubleshooting PhoneBridge
 
+Before refreshing either device, save your work. If the laptop tab reloads, keep the phone tab open and allow up to ten seconds to reconnect. If the original QR code is over ten minutes old, choose **Pair a new phone**. A recovered connection starts with an empty workspace.
+
 | Symptom                           | What to try                                                                                                                                                                             |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The laptop page cannot be reached | Open [the live site](https://phonebridge.dpdns.org/). A localhost address works only on the computer running the app.                                                                   |

@@ -22,7 +22,7 @@ PhoneBridge turns any phone into a laptop's **scanner that can show each page fu
 | --- | --- |
 | Must | QR pairing + WebRTC; Scanner (detect, auto-capture, rectify, enhance); multi-page PDF with exact size target; file drop both ways; text clipboard both ways; Show on screen (each captured page shown full-screen on the laptop; replaced the live Document Camera in T32); connection doctor |
 | Should | Presenter (PDF slides opened on the laptop or sent from the phone, phone clicker with speaker view, gyroscope laser); TURN relay for cross-network pairing; image clipboard |
-| Stretch | Drawing tablet; signing a page from the phone; rejoining without a new QR; OCR text layer; corner refinement; curved-page dewarping, air drawing and a Hindi interface (not planned) |
+| Stretch | Drawing tablet; signing a page from the phone; rejoining without a new QR; corner refinement; curved-page dewarping, air drawing and a Hindi interface (not planned) |
 
 **Non-goals (never build):** native apps, extensions or desktop helpers; controlling other desktop apps (presenter works only inside the PhoneBridge tab); virtual webcam drivers; accounts, login, cloud storage or analytics; any AI/LLM feature; Bluetooth, USB or phone screen mirroring.
 
@@ -135,7 +135,7 @@ Codex-Escalated-From: medium
 
 TypeScript strict · pnpm workspaces · Vite + React (no router library: `App.tsx` switches on `location.pathname`: `/` = laptop, `/p/:token` = phone, `/diagnostics`, `/built-with-codex`) · Tailwind CSS v4 via `@tailwindcss/vite` (no config file) · zod · Cloudflare Worker + Durable Object for signaling (Wrangler) · Cloudflare Pages hosting · native WebRTC (no wrapper) · OpenCV.js in a Web Worker · Scanner page display from rectified JPEGs · `pdf-lib`, `pdfjs-dist` · `qrcode` · Vitest · Playwright.
 
-Allowed dependencies: `react`, `react-dom`, `vite`, `@vitejs/plugin-react`, `typescript`, `tailwindcss`, `@tailwindcss/vite`, `zod`, `qrcode`, `pdf-lib`, `pdfjs-dist`, OpenCV.js (per ADR-0002), `vitest`, `@playwright/test`, `wrangler`, `eslint`, `prettier`, `lucide-react` (icons), `@axe-core/playwright` (accessibility tests), official type packages. Stretch only, with an ADR: `tesseract.js`, `ml-levenberg-marquardt`. Anything else: ask.
+Allowed dependencies: `react`, `react-dom`, `vite`, `@vitejs/plugin-react`, `typescript`, `tailwindcss`, `@tailwindcss/vite`, `zod`, `qrcode`, `pdf-lib`, `pdfjs-dist`, OpenCV.js (per ADR-0002), `vitest`, `@playwright/test`, `wrangler`, `eslint`, `prettier`, `lucide-react` (icons), `@axe-core/playwright` (accessibility tests), official type packages. Stretch only, with an ADR: `ml-levenberg-marquardt`. Anything else: ask.
 
 **Repo layout:**
 
@@ -256,7 +256,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test && pnpm test:e2e -- pairing`
 
 #### T07 · Real-device pairing check
-- Stage: Test · Effort: low · Depends: T06 · Human: H2, H3 · Status: blocked (H2, H3)
+- Stage: Test · Effort: low · Depends: T06 · Human: H2, H3 · Status: done (both physical pairing checks passed 2026-12-13)
 - Build: test steps for the human in `docs/test/device-matrix.md` (same Wi-Fi; laptop on phone hotspot); after results come back, fix failures with the bug-fix flow and record results.
 - Done when: both rows pass.
 
@@ -342,11 +342,11 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test -- sensors`
 
 #### T21 · Real-device measurements
-- Stage: Test · Effort: low · Depends: T17, T20 · Human: H3 · Status: blocked (H3)
+- Stage: Test · Effort: low · Depends: T17, T20 · Human: H3 · Status: done (PR #36)
 - Build: the human runs `bench/rt` and times Show on screen (T32) and slides sent from the phone (T33); commit results with device names to `docs/test/results/`; any missed target becomes a bug-fix task.
 
 #### T22 · TURN and cross-network pairing
-- Stage: Build · Effort: high · Depends: T06 · Human: H4 · Status: blocked (H4, PR #29, pending physical mobile-data pairing)
+- Stage: Build · Effort: high · Depends: T06 · Human: H4 · Status: done (PR #29, physical pairing confirmed 2026-12-12)
 - Build: ADR-0005 provider choice (check current free tiers, e.g. Cloudflare Realtime TURN, Metered); the Worker issues short-lived TURN credentials from Wrangler secrets; connection doctor shows `relay`.
 - Done when: unit tests for credential issuing; the human confirms phone-on-mobile-data pairs with laptop-on-Wi-Fi.
 
@@ -361,10 +361,9 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Build: laptop sends `surface.info`; phone full-screen canvas at that aspect; Pointer Events with `getCoalescedEvents()`, batches every 16 ms into `ink.points`; laptop renders Catmull-Rom → cubic Bézier, width = baseWidth × clamp(1.4 − speed ÷ 2.0, 0.5, 1.4) (speed in normalized units/s, *tune*), × pressure for pen; colours, undo, clear; over the current slide or a blank whiteboard.
 - Done when: golden stroke images from recorded points; undo restores the previous image exactly.
 
-#### T25 · Dewarping or OCR (Stretch, ask the human which)
-- Stage: Build · Effort: xhigh · Depends: T10 · Only if T24 is done or skipped and before T26 · Status: OCR reopened as T38 (2026-12-04); dewarping not planned
+#### T25 · Dewarping (Stretch)
+- Stage: Build · Effort: xhigh · Depends: T10 · Only if T24 is done or skipped and before T26 · Status: skipped (dewarping not planned)
 - Dewarping: a "Book page" toggle porting the `page_dewarp` method (Matt Zucker; check its licence): detect text lines, sample points, fit a cubic-sheet page model + pose by Levenberg–Marquardt, remap. Done when MS-SSIM improves over planar rectification on a DocUNet subset.
-- OCR: Tesseract.js (English + Hindi) in a worker; draw recognised words into the PDF as fully transparent text at their boxes. Done when Ctrl+F in Chrome's PDF viewer finds a known word.
 
 #### T26 · Judge flow and landing page (feature freeze after this task)
 - Stage: Build · Effort: medium · Depends: T11, T14, T17 · Status: done (PR #17)
@@ -383,13 +382,13 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Done when: every workflow has a green run; the Evidence Pack is generated from real history.
 
 #### T27E · Automated evidence screenshots
-- Stage: Automate · Effort: medium · Depends: T27, every Phase 4b task done or skipped · Status: todo
+- Stage: Automate · Effort: medium · Depends: T27, every Phase 4b task done or skipped · Status: done (PR #39, H8 tracked in T31)
 - Build: `scripts/capture-evidence.ts` (Playwright) saving to `docs/evidence/screenshots/`: **app/** every mode (pairing + QR, doctor, scanner overlay and tray, PDF export, Show on screen, presenter with laser, clipboard/files, `/diagnostics`, `/built-with-codex`; fake camera and test sensor where needed); **github/** this repo's public pages (commit history, PR list, ≥ 3 PRs with `@codex review` comments, Actions runs, the scheduled workflow's history, README); **codex/** try to capture the Codex interface (model/effort picker, cloud tasks, skills, scheduled-task settings) if this environment can take screenshots, otherwise raise checkpoint H8; plus `docs/evidence/screenshots/README.md` indexing every image with a caption and date. Add a weekly Actions job that refreshes `app/` and `github/`.
 - Done when: ≥ 15 screenshots across `app/` and `github/`; index complete; EVIDENCE.md links to it.
 - Verify: `pnpm evidence:screenshots`
 
 #### T27R · Public results page
-- Stage: Document · Effort: medium · Depends: T27, T21, every Phase 4b task done or skipped · Status: todo
+- Stage: Document · Effort: medium · Depends: T27, T21, every Phase 4b task done or skipped · Status: done (PR #38)
 - Build: a `/results` route linked from the landing page and README that shows the real measured numbers from `docs/test/results/` and `bench/` (generated into a JSON file at build time, never typed by hand): corner-detection IoU, scan arrival time, transfer speed, Show on screen time, slides-from-phone time, pointer jitter and latency, Lighthouse scores, test count and pass rate, each with the date measured, device used, and a link to the raw result file. Include a small "how we measured" note per metric. Show targets next to actual values honestly, including any that were missed.
 - Done when: the page renders from generated JSON; a test fails the build if any number on the page has no source file; screenshots captured in T27E include it.
 
@@ -453,12 +452,6 @@ The maintainer reopened feature work on 2026-12-04 after testing the live site o
 - Done when: E2E: reloading the laptop reconnects the phone within 10 s without a new QR and shows the same code; after 10 minutes or Pair a new phone the old link shows the expired screen; a peer with a different fingerprint is still refused; the threat model and `docs/review/security-review.md` cover the change.
 - Verify: `pnpm test -- rtc signal && pnpm test:e2e -- pairing`
 
-#### T38 · Searchable text in scanned PDFs (OCR; reopens T25's OCR option)
-- Stage: Build · Effort: high · Depends: T11 · Status: todo
-- Build: ADR-0007 adds `tesseract.js` (already allowed as Stretch after an ADR): licence, bundle and language-data size, and why it fits the non-goals (a classic on-device text recogniser; no cloud service, no generated content). Hindi needs a Unicode font embedded in the PDF, which in `pdf-lib` requires `@pdf-lib/fontkit`, a further dependency for the same ADR; if that is not approved, ship English only. A **Searchable text** option in Save as PDF runs recognition in a worker with progress and Cancel; recognised words are drawn into the PDF as invisible text at their boxes, so Ctrl+F and copy work. The worker, core and language files are served from the PhoneBridge site (never a third-party CDN) and downloaded only when the option is first used. The size target still holds.
-- Done when: Chrome's PDF viewer finds a known word on the printable sample page with Ctrl+F; unit tests place word boxes correctly; recognition time per page is recorded in `docs/test/results/`; with the option off, export behaves exactly as before.
-- Verify: `pnpm test -- pdf && pnpm test:e2e -- pdf-export`
-
 #### T39 · Corner refinement toward the 0.90 detection target
 - Stage: Build · Effort: high · Depends: T12 · Status: done (PR #33)
 - Build: refine each detected quad in the vision worker: for each side, collect edge points in a narrow band along it, fit a line robustly, and intersect neighbouring lines for sub-pixel corners; keep the refined quad only when its edge support beats the original. Tune on the SmartDoc sample with `pnpm bench:vision` and record the parameters in `docs/design/decisions.md`.
@@ -466,7 +459,7 @@ The maintainer reopened feature work on 2026-12-04 after testing the live site o
 - Verify: `pnpm test -- vision && pnpm bench:vision --check`
 
 #### T40 · Hindi interface
-- Stage: Build · Effort: medium · Depends: T32–T39 and T41 done or skipped, so the text is final · Human: H9 · Status: skipped (maintainer decision, 2026-12-07: not needed)
+- Stage: Build · Effort: medium · Depends: T32–T37, T39 and T41 done or skipped, so the text is final · Human: H9 · Status: skipped (maintainer decision, 2026-12-07: not needed)
 - Build: move every visible string into a typed message catalogue in `apps/web/src/i18n/` (no library); English and Hindi; the language follows `navigator.language` and can be switched from the header, remembered per device like the theme; `<html lang>` updates; Devanagari falls back to system fonts (Nirmala UI on Windows, Noto Sans Devanagari on Android); check both viewports for longer strings. Protocol error codes stay in English; only what people read is translated.
 - Done when: a unit test fails if any key is missing in either language; E2E switches to Hindi and sees the Hindi heading with `lang="hi"`; axe finds no serious or critical violations in Hindi; the H9 review is applied.
 - Verify: `pnpm test && pnpm test:e2e -- landing`
@@ -478,12 +471,12 @@ The maintainer reopened feature work on 2026-12-04 after testing the live site o
 - Build: production deploy of Pages + Worker; `docs/ship/runbook.md` (deploy and rollback); custom domain `phonebridge.dpdns.org` on the Pages project (DNS on Cloudflare), with its origin added to the Worker's `ALLOWED_ORIGINS`; live URL in README; the human runs the full device matrix in `docs/test/device-matrix.md`: Android Chrome + Windows Chrome on same Wi-Fi; Android + Windows Edge with laptop on phone hotspot; phone on mobile data + laptop on Wi-Fi (TURN); an iPhone on Safari if available.
 
 #### T30 · Documentation set
-- Stage: Document · Effort: low · Depends: T29 · Status: in-progress (guides and setup verified, waiting on T27R and H3)
+- Stage: Document · Effort: low · Depends: T29 · Status: in-progress (documentation and setup verified in PR #40, T29 browser coverage pending)
 - Build: README written like a product page first and a developer guide second, in this order: (1) name, one-line pitch, prominent **Try it live** link, demo GIF; (2) "Use it in 30 seconds": three plain steps for normal users; (3) Features: each mode with a screenshot; (4) How it works: architecture diagram and a privacy line (nothing uploaded or stored); (5) Results: headline numbers with a link to the live `/results` page; (6) Browser support and limitations; (7) Built with Codex: link to the Evidence Pack; (8) "Run it yourself": **clear setup instructions** from a fresh clone (prerequisites, install, run locally, HTTPS on phone, tests, deploy); (9) Contributing and licence. Keep developer detail out of sections 1–7; `docs/user-guide.md` per mode; `docs/troubleshooting.md`; `CONTRIBUTING.md`; JSDoc on every exported function in `packages/*`; `docs/design/*` matching the final code.
 - Done when: following the README in a fresh directory works exactly as written; every doc link resolves.
 
 #### T31 · Evidence Pack and submission check
-- Stage: Document · Effort: low · Depends: T30, T27E, T27R · Human: H7, H8 (only if Codex could not capture its own interface) · Status: in-progress (audit published, waiting on T27E, T27R, H7 and H8)
+- Stage: Document · Effort: low · Depends: T30, T27E, T27R · Human: H7, H8 (only if Codex could not capture its own interface) · Status: in-progress (audit PR #41, H7 and maintainer confirmation complete, H6 enabled, waiting on T30, the T15 merge and H8)
 - Build: re-run screenshots against the live URL; check every task has `docs/evidence/sessions/T<NN>.md`; regenerate and finish `docs/evidence/EVIDENCE.md`; verify every item in 2.7 with a link to its proof; scan the repo and history for secrets, personal data and confidential code; confirm the repo is public (ask the human to change it if not).
 - Done when: every 2.7 item is ticked with a link.
 
