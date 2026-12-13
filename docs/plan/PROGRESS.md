@@ -64,7 +64,7 @@ Delivered file pickers, laptop drag and drop, confirmation, progress, verified s
 
 Delivered two-way text sharing in [PR #15](https://github.com/Suman-Rajak/Phone-Bridge/pull/15). The browser test round-tripped Hindi, emoji, and literal markup over WebRTC. It verified automatic copy when focused, an explicit Copy action when unfocused, and manual selection on permission denial. All 114 unit tests and sixteen browser tests passed locally. See the [session evidence](../evidence/sessions/T14.md).
 
-T15 is blocked on [H6](QUESTIONS.md#h6--codex-github-code-review-t15).
+T15 subsequently cleared [H6](QUESTIONS.md#h6--codex-github-code-review-t15).
 
 ## T16 · Live document camera
 
@@ -204,7 +204,7 @@ Built to the approved design. Reloading the laptop tab now reconnects the open p
 
 ## T15 · First security review (2026-12-12)
 
-Codex reviewed pairing and peer inputs. The frame-length finding was fixed in a separate PR. On 2026-12-14 the [Codex connector](https://github.com/Suman-Rajak/Phone-Bridge/pull/31#issuecomment-7677922984) requested documentation of the effort exception. Codex recorded the instruction in the [T15 session](../evidence/sessions/T15.md). The maintainer merges the report after reviewing the results. [Report #31](https://github.com/Suman-Rajak/Phone-Bridge/pull/31) · [Fix #32](https://github.com/Suman-Rajak/Phone-Bridge/pull/32) · [Review request](https://github.com/Suman-Rajak/Phone-Bridge/pull/31#issuecomment-7651944198)
+Codex reviewed pairing and peer inputs. The frame-length finding was fixed in a separate PR. On 2026-12-14 the [Codex connector](https://github.com/Suman-Rajak/Phone-Bridge/pull/31#issuecomment-7677922984) requested documentation of the effort exception. Codex recorded the instruction in the [T15 session](../evidence/sessions/T15.md). The maintainer merged the report on 2026-12-14. [Report #31](https://github.com/Suman-Rajak/Phone-Bridge/pull/31) · [Fix #32](https://github.com/Suman-Rajak/Phone-Bridge/pull/32) · [Review request](https://github.com/Suman-Rajak/Phone-Bridge/pull/31#issuecomment-7651944198)
 
 ## T39 · Corner refinement (2026-12-12)
 
@@ -228,4 +228,10 @@ Codex refreshed the 63-commit ledger through the T30 merge, checked 45 roadmap r
 
 ## T31 · Submission video (2026-12-13)
 
-Codex produced a [three-minute narrated demo](../evidence/screenshots/phonebridge-3min.mp4) with captions and verified all 4,320 frames decoded. The maintainer confirmed project ownership, dates and historical media review. The [remaining checkpoints](../evidence/sessions/T31.md#remaining-checkpoints) cover physical browsers, GitHub review and desktop captures. [PR #42](https://github.com/Suman-Rajak/Phone-Bridge/pull/42)
+Codex produced a [three-minute narrated demo](../evidence/screenshots/phonebridge-3min.mp4) with captions and verified all 4,320 frames decoded. The maintainer confirmed project ownership, dates and historical media review. The [remaining checkpoints](../evidence/sessions/T31.md#remaining-checkpoints) cover physical browsers and desktop captures. [PR #42](https://github.com/Suman-Rajak/Phone-Bridge/pull/42)
+
+## T15 and T31 · Merge verification (2026-12-14)
+
+The maintainer merged [PR #31](https://github.com/Suman-Rajak/Phone-Bridge/pull/31) as [033dced](https://github.com/Suman-Rajak/Phone-Bridge/commit/033dced0a779cae77eba198dd4bea6f360a749f8). Codex verified three connector reviews and four resolved threads, then regenerated the [Evidence Pack](../evidence/EVIDENCE.md) through the merge. The ledger covers 66 commits, 57 with stage attribution, across all eight stages. [T15 attribution](../evidence/sessions/T15.md#review-and-merge-evidence) · [Evidence refresh PR #43](https://github.com/Suman-Rajak/Phone-Bridge/pull/43)
+
+Next are the [T29 physical runs](../test/device-matrix.md#t29--browser-coverage) needed for T30 and the [H8 interface captures](QUESTIONS.md#h8--codex-interface-screenshots-t27e) for T31.
