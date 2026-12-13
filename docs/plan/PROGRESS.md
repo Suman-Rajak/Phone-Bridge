@@ -213,3 +213,7 @@ Codex published the measurement sources and built the results route. The physica
 ## T27E · Automated evidence screenshots (2026-12-13)
 
 Codex ran 17 Playwright tests and captured 16 app views and eight public GitHub pages. The weekly job refreshes the indexed images on Mondays at 06:30 UTC. The remaining Codex interface screenshots need H8. [Index](../evidence/screenshots/README.md) · [PR #39](https://github.com/Suman-Rajak/Phone-Bridge/pull/39)
+
+## T30 · Documentation verification (2026-12-13)
+
+Codex verified the public clone, paired local browser contexts and updated setup, results, privacy, recovery and automation guidance. The remaining H3 combinations are listed in the [browser matrix](../test/device-matrix.md#t29--browser-coverage). Next is the T31 evidence refresh. [PR #40](https://github.com/Suman-Rajak/Phone-Bridge/pull/40)
