@@ -308,7 +308,7 @@ docs/   understand/ plan/ design/(adr/) test/(results/) review/ ship/ automate/ 
 - Verify: `pnpm test:e2e -- clipboard`
 
 #### T15 · Security review 1
-- Stage: Review · Effort: xhigh · Depends: T06, T13, T14 · Human: H6 for `@codex review` · Status: blocked (H6)
+- Stage: Review · Effort: xhigh · Depends: T06, T13, T14 · Human: H6 for `@codex review` · Status: blocked (review PR #31, finding fixed in #32, H6 enabled, awaiting maintainer merge)
 - Build: review pairing, fingerprint check, schema validation, file names, rendering of received text, permission prompts; write `docs/review/security-review.md`; fix findings in separate PRs. Do not auto-merge this PR.
 - Done when: every finding is fixed or accepted with a written reason.
 
@@ -476,7 +476,7 @@ The maintainer reopened feature work on 2026-12-04 after testing the live site o
 - Done when: following the README in a fresh directory works exactly as written; every doc link resolves.
 
 #### T31 · Evidence Pack and submission check
-- Stage: Document · Effort: low · Depends: T30, T27E, T27R · Human: H7, H8 (only if Codex could not capture its own interface) · Status: in-progress (audit PR #41, H7 and maintainer confirmation complete, waiting on T30, H6 and H8)
+- Stage: Document · Effort: low · Depends: T30, T27E, T27R · Human: H7, H8 (only if Codex could not capture its own interface) · Status: in-progress (audit PR #41, H7 and maintainer confirmation complete, H6 enabled, waiting on T30, the T15 merge and H8)
 - Build: re-run screenshots against the live URL; check every task has `docs/evidence/sessions/T<NN>.md`; regenerate and finish `docs/evidence/EVIDENCE.md`; verify every item in 2.7 with a link to its proof; scan the repo and history for secrets, personal data and confidential code; confirm the repo is public (ask the human to change it if not).
 - Done when: every 2.7 item is ticked with a link.
 

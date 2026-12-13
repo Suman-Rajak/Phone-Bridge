@@ -18,7 +18,7 @@ Resolved on 2026-11-29. The official Zenodo API delivered the checksum-verified 
 
 ## H6 — Codex GitHub code review (T15)
 
-GitHub received the [T15 review request](https://github.com/Suman-Rajak/Phone-Bridge/pull/31#issuecomment-7651944198). Confirm that code review is enabled for the repository and request review again if needed. The security report requires a maintainer merge. [Repository](https://github.com/Suman-Rajak/Phone-Bridge) · [Human checkpoints](../ROADMAP.md#part-4--human-checkpoints-only-the-human-can-do-these)
+**Enabled on 2026-12-14.** The connector [reviewed T15](https://github.com/Suman-Rajak/Phone-Bridge/pull/31#pullrequestreview-6321504775). Codex documented the effort exception in the [session record](../evidence/sessions/T15.md). The security report requires a maintainer merge. [Repository](https://github.com/Suman-Rajak/Phone-Bridge) · [Human checkpoints](../ROADMAP.md#part-4--human-checkpoints-only-the-human-can-do-these)
 
 ## H3 — Physical presenter and scanner measurements (T21)
 
