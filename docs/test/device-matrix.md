@@ -25,10 +25,12 @@ For a failure, record the last status or error text and the browser versions. Us
 
 ## T29 · Browser coverage
 
-The Brave runs above cover both pairing networks and the mobile-data relay. The following physical checks remain open. Use the pairing steps above and record browser versions, device models, time to connect, matching codes and the Advanced readings on each side.
+The Brave runs above cover both pairing networks and the mobile-data relay. For the two remaining Android runs, use the pairing steps above and record browser versions, device models, time to connect, matching codes and the Advanced readings on each side.
 
-| Phone                       | Laptop         | Network                 | Status  |
-| --------------------------- | -------------- | ----------------------- | ------- |
-| Android Chrome              | Windows Chrome | Same Wi-Fi              | Pending |
-| Android Chrome              | Windows Edge   | Laptop on phone hotspot | Pending |
-| iPhone Safari, if available | Windows        | Same Wi-Fi              | Pending |
+| Phone                         | Laptop            | Network                 | Status  |
+| ----------------------------- | ----------------- | ----------------------- | ------- |
+| Android Chrome                | Windows Chrome    | Same Wi-Fi              | Pending |
+| Android Chrome                | Windows Edge      | Laptop on phone hotspot | Pending |
+| iPhone 16, iOS 27.2.1, Safari | Windows 11, Brave | Same Wi-Fi              | Passed  |
+
+**Safari pairing · 2026-12-14.** The tester reported a connection in about 2 seconds, matching verification codes and all three channels (`control`, `bulk`, `rt`) open on both devices. The single diagnostics sample showed same Wi-Fi, 25.0 ms RTT and unavailable outgoing bitrate. The tester supplied the iOS version but did not specify the browser versions or which device provided the RTT.
