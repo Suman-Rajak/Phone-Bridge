@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Your phone becomes your laptop’s scanner, slide clicker, laser pointer, drawing pad, signature pad and clipboard.</strong><br>
-  One QR scan. No app, no account, nothing uploaded.
+  One QR scan. No app, no account, no cloud storage.
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 2. Scan the QR code with your phone’s camera and open the link.
 3. Check that both screens show the same four digits, then pick a tool on your phone.
 
-Both devices stay in the browser. Nothing is installed and nothing is stored on a server.
+Keep both tabs open. Your scans, slides and clipboard stay on your devices. Save anything you need before refreshing.
 
 ## Features
 
@@ -72,9 +72,9 @@ Both devices stay in the browser. Nothing is installed and nothing is stored on 
     <td width="50%" valign="top">
       <h3>Private by design</h3>
       <ul>
-        <li>The devices connect directly over an encrypted WebRTC link.</li>
+        <li>The devices use an encrypted WebRTC link, directly or through a relay.</li>
         <li>The matching four-digit code shows you paired with your own laptop.</li>
-        <li>Scans, slides, signatures and clipboard content never touch the server.</li>
+        <li>The relay forwards encrypted traffic and cannot read your content.</li>
         <li>No accounts, analytics or cloud storage. Pairing rooms expire after 10 minutes.</li>
       </ul>
     </td>
@@ -83,7 +83,7 @@ Both devices stay in the browser. Nothing is installed and nothing is stored on 
 
 ## How it works
 
-A short-lived signaling room introduces the two browsers. They then exchange everything directly. When a direct connection is impossible, PhoneBridge relays the encrypted traffic through a TURN server, which cannot read it. The signaling service neither receives nor stores your content.
+A short-lived signaling room introduces the two browsers. They try a direct connection first. If the network requires a relay, the browsers still encrypt your content end to end. The signaling service only handles connection setup and recovery.
 
 <p align="center">
   <img src="docs/design/architecture.svg" width="760" alt="The pairing service connects the two browsers, which exchange content directly">
@@ -98,6 +98,11 @@ The laptop puts its connection fingerprint in the QR code’s URL fragment, whic
 | QR code ready on the laptop | **837 ms** median over three runs on one Windows laptop   |
 | Phone and laptop connected  | **3.65 s** median over the same runs                      |
 | Page detection overlap      | **0.960** across nine annotated sample frames (goal 0.90) |
+| Show on screen              | **About 3 s** from paper in view to the laptop display    |
+| Slides from phone           | **About 3 s** to open an 11 MB PDF                        |
+| Laser pointer               | **0.123 px** RMS jitter and **18.30 ms** p95 latency      |
+
+The last three rows use Brave on an iPhone 16 and a Windows 11 laptop. [Physical measurements](docs/test/results/device-timings.md)
 
 [View measured results and test methods](https://phonebridge.dpdns.org/results) · [Pairing measurements](docs/test/results/pairing-moment.md) · [Detection results](docs/evidence/sessions/T39.md)
 
@@ -106,7 +111,8 @@ The laptop puts its connection fingerprint in the QR code’s URL fragment, whic
 - **Laptop:** a current Chrome or Edge works best.
 - **iPhone:** tap **Turn on laser pointer** once to allow motion.
 - **Clipboard:** access varies by browser. When automatic copying is unavailable, use **Copy** or download the file.
-- **Networks:** if pairing stalls, put both devices on the same Wi-Fi.
+- **Networks:** even on the same Wi-Fi, some networks need a relay. Open the connection status and select **Advanced** to see the route.
+- **Reloading:** the original laptop tab can reconnect for up to 10 minutes after the QR code appears. Refreshing the phone requires a new code. [Tested combinations](docs/test/device-matrix.md)
 
 [Check what your browser supports](https://phonebridge.dpdns.org/diagnostics)
 
@@ -141,6 +147,7 @@ pnpm --filter @phonebridge/web build
 - **Vision gate:** install FFmpeg and tar, then run `pnpm data:smartdoc` and `pnpm bench:vision --check`. See [dataset setup](docs/understand/datasets.md).
 - **Pointer measurements:** append `?debug=1` to the laptop URL, present a PDF and hold the laser. Select **Record pointer trace**, hold still for ten seconds, then run `pnpm bench:rt pointer-trace.json` on the downloaded trace.
 - **Deploy:** create a Cloudflare Pages project, allow its origin on the signaling Worker, and set `VITE_SIGNAL_URL` to the Worker URL before building. Follow the [deployment and rollback runbook](docs/ship/runbook.md).
+- **Evidence:** run `pnpm evidence:screenshots` with Chromium installed and public GitHub access. The [automation guide](docs/automate/automations.md) covers screenshot and ledger refreshes.
 
 ## Project layout
 

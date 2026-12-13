@@ -22,3 +22,13 @@ On 2026-12-13 the tester confirmed matching verification codes and open `control
 **Passed on 2026-12-12.** The tester confirmed the phone used mobile data while the laptop stayed on Wi-Fi. The supplied diagnostics showed a TURN relay with 218.0 ms RTT and `control`, `bulk` and `rt` open. Outgoing bitrate was unavailable. Device versions, pairing time and code comparison remain unreported.
 
 For a failure, record the last status or error text and the browser versions. Use **Copy diagnostics** if Advanced is available. Share observations without including the pairing URL, QR code, or network identifiers.
+
+## T29 · Browser coverage
+
+The Brave runs above cover both pairing networks and the mobile-data relay. The following physical checks remain open. Use the pairing steps above and record browser versions, device models, time to connect, matching codes and the Advanced readings on each side.
+
+| Phone                       | Laptop         | Network                 | Status  |
+| --------------------------- | -------------- | ----------------------- | ------- |
+| Android Chrome              | Windows Chrome | Same Wi-Fi              | Pending |
+| Android Chrome              | Windows Edge   | Laptop on phone hotspot | Pending |
+| iPhone Safari, if available | Windows        | Same Wi-Fi              | Pending |

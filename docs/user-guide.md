@@ -12,6 +12,8 @@ Open **Advanced** from the connection status to see the selected route. **TURN r
 
 Select **Try the demo** for printable paper and a sample slide deck. After pairing, the checklist marks off each activity as you try it.
 
+Open [Results](https://phonebridge.dpdns.org/results) for measured times and accuracy. Each **Source** link shows the original test record. The [browser check](https://phonebridge.dpdns.org/diagnostics) shows which features your current device supports.
+
 ## Scan pages and export a PDF
 
 On a paired phone, choose **Scan** and **Start camera**. A green outline marks a detected page. An amber outline means the detector is estimating the boundary. Leave Scan or choose **Stop camera** to release the camera.

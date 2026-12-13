@@ -62,7 +62,7 @@ See the [UI specification](ui.md), [Tailwind theme variables](https://tailwindcs
 
 ## T10 · Page rectification and tray
 
-- Refine the corners at 1000 px in the laptop’s vision worker. When the phone reported a quadrilateral, apply refinement only if every corner stays within 3% of the image diagonal. Use the full frame when neither source provides a reliable quadrilateral. [OpenCV geometric transformations](https://docs.opencv.org/5.0/js_tutorials/js_imgproc/js_geometric_transformations/js_geometric_transformations.html)
+- Refine the corners at 1000 px in the laptop’s vision worker. When the phone reported a quadrilateral, apply refinement only if every corner stays within 3% of the image diagonal. Use the full frame when neither source provides a reliable quadrilateral. [OpenCV geometric transformations](https://github.com/opencv/opencv/blob/4.x/doc/js_tutorials/js_imgproc/js_geometric_transformations/js_geometric_transformations.markdown)
 - Keep each original JPEG for corner edits. Process one page at a time in the worker and encode a separate thumbnail. Original preserves colour after straightening, and each of the other modes uses the corrected background.
 - Offer keyboard reordering alongside drag and drop. Retaking requests a replacement by page ID, and the old page stays available until the replacement passes verification. [Scan transfer contract](protocol.md#scan-transfer)
 - Keep verified pages and the editor in the laptop tab when the phone disconnects. End the pending transfer and release its buffers while allowing local edits to continue.
