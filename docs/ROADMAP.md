@@ -467,7 +467,7 @@ The maintainer reopened feature work on 2026-12-04 after testing the live site o
 ### Phase 5 — Ship and document
 
 #### T29 · Production deploy and device matrix
-- Stage: Ship · Effort: medium · Depends: T26, T27 · Human: H1, H3 · Status: in-progress (live, Safari and mobile-data relay passed, two Android Chrome runs pending)
+- Stage: Ship · Effort: medium · Depends: T26, T27 · Human: H1, H3 · Status: in-progress (live, Safari, mobile-data relay and Android Chrome on Wi-Fi passed, only Android hotspot with Windows Edge pending)
 - Build: production deploy of Pages + Worker; `docs/ship/runbook.md` (deploy and rollback); custom domain `phonebridge.dpdns.org` on the Pages project (DNS on Cloudflare), with its origin added to the Worker's `ALLOWED_ORIGINS`; live URL in README; the human runs the full device matrix in `docs/test/device-matrix.md`: Android Chrome + Windows Chrome on same Wi-Fi; Android + Windows Edge with laptop on phone hotspot; phone on mobile data + laptop on Wi-Fi (TURN); an iPhone on Safari if available.
 
 #### T30 · Documentation set
