@@ -235,3 +235,7 @@ Codex produced a [three-minute narrated demo](../evidence/screenshots/phonebridg
 The maintainer merged [PR #31](https://github.com/Suman-Rajak/Phone-Bridge/pull/31) as [033dced](https://github.com/Suman-Rajak/Phone-Bridge/commit/033dced0a779cae77eba198dd4bea6f360a749f8). Codex verified three connector reviews and four resolved threads, then regenerated the [Evidence Pack](../evidence/EVIDENCE.md) through the merge. The ledger covers 66 commits, 57 with stage attribution, across all eight stages. [T15 attribution](../evidence/sessions/T15.md#review-and-merge-evidence) · [Evidence refresh PR #43](https://github.com/Suman-Rajak/Phone-Bridge/pull/43)
 
 Next are the [T29 physical runs](../test/device-matrix.md#t29--browser-coverage) needed for T30 and the [H8 interface captures](QUESTIONS.md#h8--codex-interface-screenshots-t27e) for T31.
+
+## T29 · Safari pairing (2026-12-14)
+
+The [Safari run](../test/device-matrix.md#t29--browser-coverage) passed on the same Wi-Fi with Windows 11 Brave. Pairing took about 2 seconds and the reported RTT was 25.0 ms. Only the two Android Chrome runs remain for H3. [PR #44](https://github.com/Suman-Rajak/Phone-Bridge/pull/44)
