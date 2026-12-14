@@ -1,5 +1,5 @@
 {
-  "head": "033dced0a779cae77eba198dd4bea6f360a749f8",
+  "head": "641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e",
   "commits": [
     {
       "sha": "18f545c8865cae1812b376d9d1a6040223a13cf5",
@@ -994,6 +994,54 @@
         "Codex-Why": "Check historical wording against the completed H6 review.",
         "Codex-Capabilities": "review, exec, github-actions"
       }
+    },
+    {
+      "sha": "fb15dd837170cb8db4f00ecc0365e46ebef6571d",
+      "parents": [
+        "033dced0a779cae77eba198dd4bea6f360a749f8"
+      ],
+      "date": "2026-12-14",
+      "subject": "T31: Record the T15 merge and refresh the Evidence Pack (#43)",
+      "trailers": {
+        "Codex-Stage": "Document",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.3 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Reconcile the merged audit, original model records and GitHub review history.",
+        "Codex-Capabilities": "exec, github-actions, review"
+      }
+    },
+    {
+      "sha": "196552a4bc14f46c23c813cb2e6ffe393c8d0a7e",
+      "parents": [
+        "fb15dd837170cb8db4f00ecc0365e46ebef6571d"
+      ],
+      "date": "2026-12-14",
+      "subject": "T29: Record the physical Safari pairing pass and remaining Android checks (#44)",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.3 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Reconcile the reported device observations with the outstanding H3 coverage.",
+        "Codex-Capabilities": "exec, github-actions"
+      }
+    },
+    {
+      "sha": "641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e",
+      "parents": [
+        "196552a4bc14f46c23c813cb2e6ffe393c8d0a7e"
+      ],
+      "date": "2026-12-14",
+      "subject": "T29: Record Android Chrome pairing with Windows Chrome on Wi-Fi (#45)",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.3 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Preserve the distinct per-device connection readings and reconcile H3 coverage.",
+        "Codex-Capabilities": "exec, github-actions"
+      }
     }
   ],
   "stages": [
@@ -1074,7 +1122,9 @@
         "a22afb5ae51f6a0185932860c3641324dd282f88",
         "ae91e0645d3b6bbffae7cdf18d6411be6513f81b",
         "74cc2b281ca56526519911ab855828d3365ebeae",
-        "fea1944f7cae91504eab200cd20c0db62a7abb9e"
+        "fea1944f7cae91504eab200cd20c0db62a7abb9e",
+        "196552a4bc14f46c23c813cb2e6ffe393c8d0a7e",
+        "641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e"
       ]
     },
     {
@@ -1104,7 +1154,8 @@
         "231c6ec15c249b8c7a1eb49ee91f729fb0414f40",
         "790d87827cc570d1efa14f7a7577c66c9a0a2e4e",
         "b22d0292a76b3e40e6cddd74eab9b8079f921d27",
-        "aaa3a3ee8978d3fb8fdbf0b32deebcaa6f048bb8"
+        "aaa3a3ee8978d3fb8fdbf0b32deebcaa6f048bb8",
+        "fb15dd837170cb8db4f00ecc0365e46ebef6571d"
       ]
     },
     {
@@ -1140,5 +1191,5 @@
       "url": "https://github.com/Suman-Rajak/Phone-Bridge/pull/31"
     }
   ],
-  "reviewsCheckedAt": "2026-12-13"
+  "reviewsCheckedAt": "2026-12-14"
 }

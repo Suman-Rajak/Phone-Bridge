@@ -2,7 +2,7 @@
 
 [Submission check](sessions/T31.md) · [Screenshot index](screenshots/README.md) · [Production site](https://phonebridge.dpdns.org/)
 
-This snapshot covers 66 commits reachable from [033dced](https://github.com/Suman-Rajak/Phone-Bridge/commit/033dced0a779cae77eba198dd4bea6f360a749f8). Commit trailers supply the model, effort, reason, surface and capabilities below. [Full ledger](evidence.json) · [Session notes](sessions/) · [Screenshots](screenshots/) · [Original source comparison](audit-2026-11-29.md)
+This snapshot covers 69 commits reachable from [641b6b1](https://github.com/Suman-Rajak/Phone-Bridge/commit/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e). Commit trailers supply the model, effort, reason, surface and capabilities below. [Full ledger](evidence.json) · [Session notes](sessions/) · [Screenshots](screenshots/) · [Original source comparison](audit-2026-11-29.md)
 
 [Live results](https://phonebridge.dpdns.org/results) · [Measurement sources](sessions/T27R.md) · [Weekly captures](sessions/T27E.md) · [Production screenshots](sessions/T31.md#hosted-verification)
 
@@ -20,14 +20,14 @@ The [pre-squash evidence snapshot](https://github.com/Suman-Rajak/Phone-Bridge/b
 
 ## Understand
 
-[docs/understand](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/docs/understand) · [docs/test/results/smartdoc.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/docs/test/results/smartdoc.md)
+[docs/understand](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/docs/understand) · [docs/test/results/smartdoc.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/docs/test/results/smartdoc.md)
 
 - [44dd07e](https://github.com/Suman-Rajak/Phone-Bridge/commit/44dd07e05e629b421c2aed354a22270a0b5f11ca) T02: Capability diagnostics and HTTPS development guide (#3) — gpt-6.2-sol, medium (app). Verify browser support and implement focused diagnostics with clear tests. Capabilities — image-input, github-actions, exec. [PR #3](https://github.com/Suman-Rajak/Phone-Bridge/pull/3).
 - [dbba033](https://github.com/Suman-Rajak/Phone-Bridge/commit/dbba033d0957bdb3c4d3cee211aaacfde0a034a3) T03: Vision research and document detection (#4) — gpt-6.2-sol, medium (app). User approved medium for the OpenCV research and implementation. Capabilities — exec, github-actions. [PR #4](https://github.com/Suman-Rajak/Phone-Bridge/pull/4).
 
 ## Plan
 
-[docs/ROADMAP.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/docs/ROADMAP.md) · [docs/design](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/docs/design) · [docs/plan](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/docs/plan)
+[docs/ROADMAP.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/docs/ROADMAP.md) · [docs/design](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/docs/design) · [docs/plan](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/docs/plan)
 
 - [3e4eb44](https://github.com/Suman-Rajak/Phone-Bridge/commit/3e4eb44ab5f5825da3b01d033ab51677ccec34c8) T04: Plan, design, and protocol package (#5) — gpt-6.2-sol, medium (app). Continued the requested roadmap run at the configured effort. Capabilities — exec, github-actions. [PR #5](https://github.com/Suman-Rajak/Phone-Bridge/pull/5).
 - [4b2a5f3](https://github.com/Suman-Rajak/Phone-Bridge/commit/4b2a5f3120eb67fa4db63934d32d8d3638d293c8) docs(security): propose bounded pairing recovery for T37 approval — GPT-6.2 Astra, high (app). Assess identity continuity, replay and deletion deadlines before seeking approval for T37. Capabilities — exec.
@@ -36,7 +36,7 @@ The [pre-squash evidence snapshot](https://github.com/Suman-Rajak/Phone-Bridge/b
 
 ## Build
 
-[apps](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/apps) · [packages](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/packages)
+[apps](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/apps) · [packages](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/packages)
 
 - [c5cda42](https://github.com/Suman-Rajak/Phone-Bridge/commit/c5cda42842b113bc106822e6b0481db6d077970a) build(repo): establish the PhoneBridge workspace — gpt-6.2-sol, medium (app). Workspace foundation and acceptance checks from a clear specification. Capabilities — github-actions, exec.
 - [11b189c](https://github.com/Suman-Rajak/Phone-Bridge/commit/11b189ca994edf555ce4543d470e51d033491278) T01D: Design system and app shell (#2) — gpt-6.2-sol, medium (app). Build and verify shared layouts and accessible browser controls. Capabilities — image-input, github-actions, exec. [PR #2](https://github.com/Suman-Rajak/Phone-Bridge/pull/2).
@@ -61,7 +61,7 @@ The [pre-squash evidence snapshot](https://github.com/Suman-Rajak/Phone-Bridge/b
 
 ## Test
 
-[e2e](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/e2e) · [bench](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/bench) · [docs/test](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/docs/test)
+[e2e](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/e2e) · [bench](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/bench) · [docs/test](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/docs/test)
 
 - [d986e52](https://github.com/Suman-Rajak/Phone-Bridge/commit/d986e527c809e2133f7ff65665af47c3fc394e01) T07: Prepare real-device pairing checks (#9) — GPT-6.2 Sol, medium (app). Prepare the physical-device test matrix at the configured effort for the continuous roadmap run. Capabilities — exec, github-actions. [PR #9](https://github.com/Suman-Rajak/Phone-Bridge/pull/9).
 - [9e1d5d4](https://github.com/Suman-Rajak/Phone-Bridge/commit/9e1d5d428a001fc443edd9baa916829287cb4890) bench(nightly): record SmartDoc measurement for 2026-12-01 — none, low (none). Scheduled Actions recorded the detector output. Capabilities — github-actions.
@@ -79,17 +79,19 @@ The [pre-squash evidence snapshot](https://github.com/Suman-Rajak/Phone-Bridge/b
 - [ae91e06](https://github.com/Suman-Rajak/Phone-Bridge/commit/ae91e0645d3b6bbffae7cdf18d6411be6513f81b) T07: Record physical pairing and T22 mobile-data verification (#35) — GPT-6.3 Astra, high (app). Verify the reported physical pairing results against both roadmap criteria. Capabilities — exec, github-actions. [PR #35](https://github.com/Suman-Rajak/Phone-Bridge/pull/35).
 - [74cc2b2](https://github.com/Suman-Rajak/Phone-Bridge/commit/74cc2b281ca56526519911ab855828d3365ebeae) T21: Record physical scanner, slide and pointer measurements (#36) — GPT-6.3 Astra, high (app). Verify the full pointer recording alongside both shorter samples and physical timings. Capabilities — exec, github-actions. [PR #36](https://github.com/Suman-Rajak/Phone-Bridge/pull/36).
 - [fea1944](https://github.com/Suman-Rajak/Phone-Bridge/commit/fea1944f7cae91504eab200cd20c0db62a7abb9e) bench(nightly): record SmartDoc measurement for 2026-12-13 — none, low (none). Scheduled Actions recorded the detector output. Capabilities — github-actions.
+- [196552a](https://github.com/Suman-Rajak/Phone-Bridge/commit/196552a4bc14f46c23c813cb2e6ffe393c8d0a7e) T29: Record the physical Safari pairing pass and remaining Android checks (#44) — GPT-6.3 Astra, high (app). Reconcile the reported device observations with the outstanding H3 coverage. Capabilities — exec, github-actions. [PR #44](https://github.com/Suman-Rajak/Phone-Bridge/pull/44).
+- [641b6b1](https://github.com/Suman-Rajak/Phone-Bridge/commit/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e) T29: Record Android Chrome pairing with Windows Chrome on Wi-Fi (#45) — GPT-6.3 Astra, high (app). Preserve the distinct per-device connection readings and reconcile H3 coverage. Capabilities — exec, github-actions. [PR #45](https://github.com/Suman-Rajak/Phone-Bridge/pull/45).
 
 ## Review
 
-[docs/design/threat-model.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/docs/design/threat-model.md) · [docs/review/security-review.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/docs/review/security-review.md)
+[docs/design/threat-model.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/docs/design/threat-model.md) · [docs/review/security-review.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/docs/review/security-review.md)
 
 - [7048129](https://github.com/Suman-Rajak/Phone-Bridge/commit/7048129b193ead441c475fe3301fff2dbbc862ca) T28: Review pairing, redesign and post-freeze controls (#18) — GPT-6.2 Astra, high (app). Reconcile the security review with the redesign, verify session boundaries and preserve the maintainer-approved image limit. Capabilities — exec, github-actions. [PR #18](https://github.com/Suman-Rajak/Phone-Bridge/pull/18).
 - [033dced](https://github.com/Suman-Rajak/Phone-Bridge/commit/033dced0a779cae77eba198dd4bea6f360a749f8) T15: Review pairing, received data and browser permissions (#31) — GPT-6.3 Astra, high (app). Check historical wording against the completed H6 review. Capabilities — review, exec, github-actions. [PR #31](https://github.com/Suman-Rajak/Phone-Bridge/pull/31).
 
 ## Document
 
-[README.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/README.md) · [docs/user-guide.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/docs/user-guide.md) · [docs/troubleshooting.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/docs/troubleshooting.md) · [CONTRIBUTING.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/CONTRIBUTING.md) · [docs/evidence/sessions](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/docs/evidence/sessions)
+[README.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/README.md) · [docs/user-guide.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/docs/user-guide.md) · [docs/troubleshooting.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/docs/troubleshooting.md) · [CONTRIBUTING.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/CONTRIBUTING.md) · [docs/evidence/sessions](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/docs/evidence/sessions)
 
 - [1f2a6fa](https://github.com/Suman-Rajak/Phone-Bridge/commit/1f2a6fa219851e71990a8d7882f12ffae206341d) T30: Document the live tools and clean developer setup (#24) — GPT-6.2 Astra, medium (app). Verify clean setup, the user guides and browser flows against the redesigned tools. Capabilities — exec, github-actions, image-input. [PR #24](https://github.com/Suman-Rajak/Phone-Bridge/pull/24).
 - [e5876f4](https://github.com/Suman-Rajak/Phone-Bridge/commit/e5876f41faaa0cdc443b1a5ef679fb9ba1ac168a) T31: Publish live evidence and audit the submission checklist (#25) — GPT-6.2 Astra, medium (app). Verify the evidence pack, live pairing screenshots and remaining submission checkpoints. Capabilities — exec, github-actions, image-input. [PR #25](https://github.com/Suman-Rajak/Phone-Bridge/pull/25).
@@ -98,17 +100,18 @@ The [pre-squash evidence snapshot](https://github.com/Suman-Rajak/Phone-Bridge/b
 - [790d878](https://github.com/Suman-Rajak/Phone-Bridge/commit/790d87827cc570d1efa14f7a7577c66c9a0a2e4e) T30: Verify setup, refresh device guidance and repair documentation links (#40) — GPT-6.3 Astra, high (app). Verify the fresh installation and align published guidance with tested features. Capabilities — exec, github-actions. [PR #40](https://github.com/Suman-Rajak/Phone-Bridge/pull/40).
 - [b22d029](https://github.com/Suman-Rajak/Phone-Bridge/commit/b22d0292a76b3e40e6cddd74eab9b8079f921d27) T31: Refresh the submission audit and live evidence (#41) — GPT-6.3 Astra, high (app). Verify roadmap coverage, production captures and commit attribution. Capabilities — image-input, exec, github-actions. [PR #41](https://github.com/Suman-Rajak/Phone-Bridge/pull/41).
 - [aaa3a3e](https://github.com/Suman-Rajak/Phone-Bridge/commit/aaa3a3ee8978d3fb8fdbf0b32deebcaa6f048bb8) T31: Publish the narrated three-minute demo and record maintainer confirmation (#42) — GPT-6.3 Astra, high (app). Verify narration against physical test records and inspect all twelve chapters. Capabilities — image-input, exec, github-actions. [PR #42](https://github.com/Suman-Rajak/Phone-Bridge/pull/42).
+- [fb15dd8](https://github.com/Suman-Rajak/Phone-Bridge/commit/fb15dd837170cb8db4f00ecc0365e46ebef6571d) T31: Record the T15 merge and refresh the Evidence Pack (#43) — GPT-6.3 Astra, high (app). Reconcile the merged audit, original model records and GitHub review history. Capabilities — exec, github-actions, review. [PR #43](https://github.com/Suman-Rajak/Phone-Bridge/pull/43).
 
 ## Ship
 
-[docs/ship/runbook.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/docs/ship/runbook.md) · [docs/test/device-matrix.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/docs/test/device-matrix.md)
+[docs/ship/runbook.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/docs/ship/runbook.md) · [docs/test/device-matrix.md](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/docs/test/device-matrix.md)
 
 - [0f0629a](https://github.com/Suman-Rajak/Phone-Bridge/commit/0f0629abf3f8560352bcf18a4b71fd43790a6f97) fix(turn): use manual redirects for Cloudflare Worker credential requests — GPT-6.2 Astra, high (app). Verify the TURN credential request and redirect regression before publishing the fix. Capabilities — exec.
 - [8211c47](https://github.com/Suman-Rajak/Phone-Bridge/commit/8211c4757415ad727c2e43e215f875fb44f6045b) feat(ink): draw on slides and whiteboards and sign scans and PDFs (T35, T36) — GPT-6.2 Astra, high (app). Verify shared drawing surfaces, signature placement and PDF export before publishing T35 and T36. Capabilities — exec.
 
 ## Automate
 
-[.github/workflows](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/.github/workflows) · [.agents/skills](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/.agents/skills) · [scripts/evidence.ts](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/scripts/evidence.ts) · [scripts/capture-evidence.ts](https://github.com/Suman-Rajak/Phone-Bridge/tree/033dced0a779cae77eba198dd4bea6f360a749f8/scripts/capture-evidence.ts)
+[.github/workflows](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/.github/workflows) · [.agents/skills](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/.agents/skills) · [scripts/evidence.ts](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/scripts/evidence.ts) · [scripts/capture-evidence.ts](https://github.com/Suman-Rajak/Phone-Bridge/tree/641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e/scripts/capture-evidence.ts)
 
 - [22349e3](https://github.com/Suman-Rajak/Phone-Bridge/commit/22349e35074a73dbfaaf6516c70319440cb22173) T04S: Repository Codex skills (#6) — gpt-6.2-sol, medium (app). Author focused workflows and verify them with repository fixtures. Capabilities — skill:skill-creator, skill:add-protocol-message, skill:vision-bench, skill:bug-fix, exec. [PR #6](https://github.com/Suman-Rajak/Phone-Bridge/pull/6).
 - [ee4e462](https://github.com/Suman-Rajak/Phone-Bridge/commit/ee4e46236134db0b497c5d4b5b8427c5c473145c) T12: Gate CI on the official SmartDoc benchmark (#20) — GPT-6.2 Astra, high (app). Verified the regression threshold with a temporary hosted failure and a passing revert. Capabilities — github-actions, skill:vision-bench. [PR #20](https://github.com/Suman-Rajak/Phone-Bridge/pull/20).
@@ -119,6 +122,6 @@ The [pre-squash evidence snapshot](https://github.com/Suman-Rajak/Phone-Bridge/b
 
 - [PR #31](https://github.com/Suman-Rajak/Phone-Bridge/pull/31)
 
-GitHub reviews last checked on 2026-12-13.
+GitHub reviews last checked on 2026-12-14.
 
-Rebuild with `pnpm evidence --write 033dced0a779cae77eba198dd4bea6f360a749f8`. Add `--github` to refresh submitted reviews.
+Rebuild with `pnpm evidence --write 641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e`. Add `--github` to refresh submitted reviews.
