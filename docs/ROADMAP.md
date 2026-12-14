@@ -467,16 +467,16 @@ The maintainer reopened feature work on 2026-12-04 after testing the live site o
 ### Phase 5 — Ship and document
 
 #### T29 · Production deploy and device matrix
-- Stage: Ship · Effort: medium · Depends: T26, T27 · Human: H1, H3 · Status: in-progress (live, Safari, mobile-data relay and Android Chrome on Wi-Fi passed, only Android hotspot with Windows Edge pending)
+- Stage: Ship · Effort: medium · Depends: T26, T27 · Human: H1, H3 · Status: done (PR #46, production live and physical pairing matrix complete)
 - Build: production deploy of Pages + Worker; `docs/ship/runbook.md` (deploy and rollback); custom domain `phonebridge.dpdns.org` on the Pages project (DNS on Cloudflare), with its origin added to the Worker's `ALLOWED_ORIGINS`; live URL in README; the human runs the full device matrix in `docs/test/device-matrix.md`: Android Chrome + Windows Chrome on same Wi-Fi; Android + Windows Edge with laptop on phone hotspot; phone on mobile data + laptop on Wi-Fi (TURN); an iPhone on Safari if available.
 
 #### T30 · Documentation set
-- Stage: Document · Effort: low · Depends: T29 · Status: in-progress (documentation and setup verified in PR #40, T29 browser coverage pending)
+- Stage: Document · Effort: low · Depends: T29 · Status: done (PR #40, browser coverage completed in PR #46)
 - Build: README written like a product page first and a developer guide second, in this order: (1) name, one-line pitch, prominent **Try it live** link, demo GIF; (2) "Use it in 30 seconds": three plain steps for normal users; (3) Features: each mode with a screenshot; (4) How it works: architecture diagram and a privacy line (nothing uploaded or stored); (5) Results: headline numbers with a link to the live `/results` page; (6) Browser support and limitations; (7) Built with Codex: link to the Evidence Pack; (8) "Run it yourself": **clear setup instructions** from a fresh clone (prerequisites, install, run locally, HTTPS on phone, tests, deploy); (9) Contributing and licence. Keep developer detail out of sections 1–7; `docs/user-guide.md` per mode; `docs/troubleshooting.md`; `CONTRIBUTING.md`; JSDoc on every exported function in `packages/*`; `docs/design/*` matching the final code.
 - Done when: following the README in a fresh directory works exactly as written; every doc link resolves.
 
 #### T31 · Evidence Pack and submission check
-- Stage: Document · Effort: low · Depends: T30, T27E, T27R · Human: H7, H8 (only if Codex could not capture its own interface) · Status: in-progress (audit PR #41, H7 and maintainer confirmation complete, H6 and T15 complete, waiting on T30 and H8)
+- Stage: Document · Effort: low · Depends: T30, T27E, T27R · Human: H7, H8 (only if Codex could not capture its own interface) · Status: in-progress (audit PR #41, waiting on H8 interface captures)
 - Build: re-run screenshots against the live URL; check every task has `docs/evidence/sessions/T<NN>.md`; regenerate and finish `docs/evidence/EVIDENCE.md`; verify every item in 2.7 with a link to its proof; scan the repo and history for secrets, personal data and confidential code; confirm the repo is public (ask the human to change it if not).
 - Done when: every 2.7 item is ticked with a link.
 

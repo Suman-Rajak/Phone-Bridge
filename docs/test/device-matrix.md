@@ -25,13 +25,13 @@ For a failure, record the last status or error text and the browser versions. Us
 
 ## T29 · Browser coverage
 
-The Brave runs above cover both pairing networks and the mobile-data relay. For the remaining hotspot run, connect the laptop to the Android phone’s hotspot and open a fresh session in Edge. Record browser versions, device models, time to connect, matching codes and the Advanced readings on each side.
+All required physical pairing runs passed by 2026-12-14. The Brave runs above include the mobile-data relay. The table covers the additional browser combinations tested for T29.
 
-| Phone                         | Laptop            | Network                 | Status  |
-| ----------------------------- | ----------------- | ----------------------- | ------- |
-| Redmi 15C, Android 15, Chrome | Windows Chrome    | Same Wi-Fi              | Passed  |
-| Android Chrome                | Windows Edge      | Laptop on phone hotspot | Pending |
-| iPhone 16, iOS 27.2.1, Safari | Windows 11, Brave | Same Wi-Fi              | Passed  |
+| Phone                         | Laptop            | Network                 | Status |
+| ----------------------------- | ----------------- | ----------------------- | ------ |
+| Redmi 15C, Android 15, Chrome | Windows Chrome    | Same Wi-Fi              | Passed |
+| Redmi 15C, Android 15, Chrome | Windows Edge      | Laptop on phone hotspot | Passed |
+| iPhone 16, iOS 27.2.1, Safari | Windows 11, Brave | Same Wi-Fi              | Passed |
 
 **Chrome pairing · 2026-12-14.** The tester confirmed both devices were on the same Wi-Fi. Pairing took about 1–2 seconds and the verification codes matched. Both devices reported `control`, `bulk` and `rt` open. Outgoing bitrate was unavailable on both devices. Chrome versions were not supplied.
 
@@ -39,5 +39,12 @@ The Brave runs above cover both pairing networks and the mobile-data relay. For 
 | -------------- | ------------------------ | -------- |
 | Windows laptop | Same Wi-Fi               | 42.0 ms  |
 | Redmi 15C      | Through NAT              | 185.0 ms |
+
+**Edge hotspot pairing · 2026-12-14.** The tester connected the Windows laptop to the Redmi 15C hotspot and paired Edge with Android Chrome in about 2–3 seconds. The verification codes matched. Both devices reported `control`, `bulk` and `rt` open. Outgoing bitrate was unavailable on both devices. Browser versions were not supplied.
+
+| Device         | Reported connection type | RTT      |
+| -------------- | ------------------------ | -------- |
+| Windows laptop | Through NAT              | 45.0 ms  |
+| Redmi 15C      | Through NAT              | 170.0 ms |
 
 **Safari pairing · 2026-12-14.** The tester reported a connection in about 2 seconds, matching verification codes and all three channels (`control`, `bulk`, `rt`) open on both devices. The single diagnostics sample showed same Wi-Fi, 25.0 ms RTT and unavailable outgoing bitrate. The tester supplied the iOS version but did not specify the browser versions or which device provided the RTT.

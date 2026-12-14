@@ -243,3 +243,9 @@ The [Safari run](../test/device-matrix.md#t29--browser-coverage) passed on the s
 ## T29 · Android Chrome on Wi-Fi (2026-12-14)
 
 The [Redmi 15C and Windows Chrome run](../test/device-matrix.md#t29--browser-coverage) passed in about 1–2 seconds. The laptop reported 42.0 ms RTT and the phone reported 185.0 ms RTT. The last H3 check pairs Android Chrome with Windows Edge over the phone’s hotspot. [PR #45](https://github.com/Suman-Rajak/Phone-Bridge/pull/45)
+
+## T29 and T30 · Browser coverage complete (2026-12-14)
+
+The tester paired Chrome on a Redmi 15C with Windows Edge over the phone’s hotspot in about 2–3 seconds. Both reported through NAT, with RTT of 45.0 ms on the laptop and 170.0 ms on the phone. Matching codes and three open channels on each device completed [H3](../test/device-matrix.md#t29--browser-coverage). This closes T29 and the remaining dependency for [T30](../evidence/sessions/T30.md). [PR #46](https://github.com/Suman-Rajak/Phone-Bridge/pull/46)
+
+Codex refreshed the [Evidence Pack](../evidence/EVIDENCE.md) through PR #45. The next step for T31 is [H8](QUESTIONS.md#h8--codex-interface-screenshots-t27e).

@@ -8,6 +8,10 @@ The [model and effort screenshot](../evidence/screenshots/codex/T31-model.png) i
 
 **Resolved on 2026-12-13.** The maintainer confirmed project ownership, challenge dates and historical media review. Codex produced the [three-minute demo](../evidence/screenshots/phonebridge-3min.mp4). [Submission checklist](../evidence/sessions/T31.md)
 
+## H3 — Physical browser coverage (T29)
+
+**Resolved on 2026-12-14.** The tester confirmed matching verification codes and all channels open on the Android hotspot run with Windows Edge. This completed the [device matrix](../test/device-matrix.md#t29--browser-coverage).
+
 ## H2 and H3 — Real-device pairing (T07)
 
 **Resolved for T07 on 2026-12-13.** The tester confirmed matching codes and all three channels open on both devices over same Wi-Fi and phone hotspot. [Device matrix](../test/device-matrix.md)
