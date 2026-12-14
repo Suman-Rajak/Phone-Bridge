@@ -228,7 +228,7 @@ Codex refreshed the 63-commit ledger through the T30 merge, checked 45 roadmap r
 
 ## T31 · Submission video (2026-12-13)
 
-Codex produced a [three-minute narrated demo](../evidence/screenshots/phonebridge-3min.mp4) with captions and verified all 4,320 frames decoded. The maintainer confirmed project ownership, dates and historical media review. The [remaining checkpoints](../evidence/sessions/T31.md#remaining-checkpoints) cover physical browsers and desktop captures. [PR #42](https://github.com/Suman-Rajak/Phone-Bridge/pull/42)
+Codex produced a [three-minute narrated demo](../evidence/screenshots/phonebridge-3min.mp4) with captions and verified all 4,320 frames decoded. The maintainer confirmed project ownership, dates and historical media review. The [submission checkpoints](../evidence/sessions/T31.md#submission-checkpoints) cover physical browsers and desktop captures. [PR #42](https://github.com/Suman-Rajak/Phone-Bridge/pull/42)
 
 ## T15 and T31 · Merge verification (2026-12-14)
 
@@ -249,3 +249,7 @@ The [Redmi 15C and Windows Chrome run](../test/device-matrix.md#t29--browser-cov
 The tester paired Chrome on a Redmi 15C with Windows Edge over the phone’s hotspot in about 2–3 seconds. Both reported through NAT, with RTT of 45.0 ms on the laptop and 170.0 ms on the phone. Matching codes and three open channels on each device completed [H3](../test/device-matrix.md#t29--browser-coverage). This closes T29 and the remaining dependency for [T30](../evidence/sessions/T30.md). [PR #46](https://github.com/Suman-Rajak/Phone-Bridge/pull/46)
 
 Codex refreshed the [Evidence Pack](../evidence/EVIDENCE.md) through PR #45. The next step for T31 is [H8](QUESTIONS.md#h8--codex-interface-screenshots-t27e).
+
+## T31 · Interface evidence complete (2026-12-14)
+
+Codex indexed the maintainer’s [skills](../evidence/screenshots/codex/T31-skills.png) and [scheduled review](../evidence/screenshots/codex/T31-scheduled.png) captures, verified both copies and refreshed the [Evidence Pack](../evidence/EVIDENCE.md) through PR #46. The schedule was paused at capture time. The maintainer skipped cloud task evidence. This closes [H8 and T31](../evidence/sessions/T31.md#submission-checkpoints). [PR #47](https://github.com/Suman-Rajak/Phone-Bridge/pull/47)

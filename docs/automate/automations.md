@@ -4,7 +4,7 @@
 
 The SmartDoc PR gate and nightly measurement use the same setup and checksum-verified archive. The nightly job runs at 19:15 UTC. Each completed measurement on the default branch produces a JSON file under `docs/test/results/` with the source revision, workflow URL, device, frame count, score, baseline and pass flag. A download failure yields no measurement. PRs exercise measurement and artifact creation with read-only repository access. [Nightly workflow](../../.github/workflows/nightly.yml) · [Gate](../../.github/workflows/vision.yml)
 
-The Codex app scheduled task **PhoneBridge nightly benchmark review** runs daily at 02:45 Asia/Kolkata in this project. It compares the latest measured score to the baseline, checks dependency updates with `pnpm outdated --recursive`, and opens or updates a regression issue when the measured drop exceeds 0.02. The app task ID is `phonebridge-nightly-benchmark-review`. Its configuration is local to the maintainer's Codex app. The GitHub workflow provides the public measurement history.
+The Codex app task **PhoneBridge nightly benchmark review** is scheduled for 02:45 Asia/Kolkata daily. The [December 14 screenshot](../evidence/screenshots/codex/T31-scheduled.png) shows previous runs and a paused schedule. When active, the task compares the latest measured score to the baseline, checks dependency updates with `pnpm outdated --recursive`, and opens or updates a regression issue when the measured drop exceeds 0.02. The app task ID is `phonebridge-nightly-benchmark-review`. Its configuration is local to the maintainer's Codex app. The separate GitHub workflow provides the public measurement history.
 
 ## Evidence and browser checks
 

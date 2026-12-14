@@ -57,8 +57,9 @@ export function renderMarkdown(report: ReturnType<typeof buildReport>) {
     "## Capabilities",
     "",
     "- Codex app and image input — [scanner preview](sessions/T08.md) and [live verification](sessions/T31.md#hosted-verification).",
-    "- Repository skills and CLI app-server discovery — [skill checks](sessions/T04S.md) and [vision tuning](sessions/T39.md).",
-    "- Scheduled task and GitHub Actions — [automation guide](../automate/automations.md), [measurement history](screenshots/github/nightly.png) and [workflow runs](screenshots/github/actions.png).",
+    "- Repository skills and CLI app-server discovery — [three project skills](screenshots/codex/T31-skills.png), [skill checks](sessions/T04S.md) and [vision tuning](sessions/T39.md).",
+    "- Codex scheduled task — [schedule and previous runs](screenshots/codex/T31-scheduled.png). The nightly review was paused in the December 14 capture. [Automation guide](../automate/automations.md)",
+    "- GitHub Actions — [measurement history](screenshots/github/nightly.png) and [workflow runs](screenshots/github/actions.png).",
     "- GitHub review requests — [PR #18](" +
       repoUrl +
       "/pull/18#issuecomment-7463060640), [PR #31](" +
