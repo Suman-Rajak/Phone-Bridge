@@ -1,5 +1,5 @@
 {
-  "head": "641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e",
+  "head": "95a7882b35b095ae68bde519908e23da93793058",
   "commits": [
     {
       "sha": "18f545c8865cae1812b376d9d1a6040223a13cf5",
@@ -1042,6 +1042,22 @@
         "Codex-Why": "Preserve the distinct per-device connection readings and reconcile H3 coverage.",
         "Codex-Capabilities": "exec, github-actions"
       }
+    },
+    {
+      "sha": "95a7882b35b095ae68bde519908e23da93793058",
+      "parents": [
+        "641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e"
+      ],
+      "date": "2026-12-14",
+      "subject": "T29: Complete the physical pairing matrix and close the T30 dependency (#46)",
+      "trailers": {
+        "Codex-Stage": "Test",
+        "Codex-Surface": "app",
+        "Codex-Model": "GPT-6.3 Astra",
+        "Codex-Effort": "high",
+        "Codex-Why": "Check both hotspot readings against the physical matrix and documentation requirements.",
+        "Codex-Capabilities": "exec, github-actions"
+      }
     }
   ],
   "stages": [
@@ -1124,7 +1140,8 @@
         "74cc2b281ca56526519911ab855828d3365ebeae",
         "fea1944f7cae91504eab200cd20c0db62a7abb9e",
         "196552a4bc14f46c23c813cb2e6ffe393c8d0a7e",
-        "641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e"
+        "641b6b16acf9a01f8fe0ee6876e7bd9c7299e71e",
+        "95a7882b35b095ae68bde519908e23da93793058"
       ]
     },
     {

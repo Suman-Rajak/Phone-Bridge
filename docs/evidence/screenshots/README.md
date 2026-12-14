@@ -14,6 +14,8 @@ Historical screenshots document earlier designs. Their dates identify the last G
 
 [Codex model and effort, 2026-12-04](codex/T31-model.png) shows the PhoneBridge thread with unrelated projects cropped out.
 
+The maintainer supplied two Codex screenshots on 2026-12-14. The [project skills](codex/T31-skills.png) show Add Protocol Message, Bug Fix and Vision Bench. The [scheduled review](codex/T31-scheduled.png) shows the daily 2:45 AM schedule, the review instructions and previous runs. The task was paused at capture time.
+
 | View                                                                  | Capture or Git date |
 | --------------------------------------------------------------------- | ------------------- |
 | [Production home](app/T31-live-home.png)                              | 2026-12-13          |

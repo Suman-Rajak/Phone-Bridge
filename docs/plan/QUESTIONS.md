@@ -2,7 +2,7 @@
 
 ## H8 — Codex interface screenshots (T27E)
 
-The [model and effort screenshot](../evidence/screenshots/codex/T31-model.png) is indexed. Desktop capture was unavailable during the submission audit. Please supply cropped screenshots of the PhoneBridge skills and scheduled-task settings, plus cloud tasks if used. Exclude unrelated chats, account details and secrets.
+**Resolved on 2026-12-14.** The maintainer supplied the [project skills](../evidence/screenshots/codex/T31-skills.png) and [scheduled review](../evidence/screenshots/codex/T31-scheduled.png) alongside the indexed [model and effort screenshot](../evidence/screenshots/codex/T31-model.png). The maintainer chose to skip cloud task evidence.
 
 ## H7 — Submission video and final review (T31)
 
