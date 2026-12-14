@@ -238,4 +238,8 @@ Next are the [T29 physical runs](../test/device-matrix.md#t29--browser-coverage)
 
 ## T29 · Safari pairing (2026-12-14)
 
-The [Safari run](../test/device-matrix.md#t29--browser-coverage) passed on the same Wi-Fi with Windows 11 Brave. Pairing took about 2 seconds and the reported RTT was 25.0 ms. Only the two Android Chrome runs remain for H3. [PR #44](https://github.com/Suman-Rajak/Phone-Bridge/pull/44)
+The [Safari run](../test/device-matrix.md#t29--browser-coverage) passed on the same Wi-Fi with Windows 11 Brave. Pairing took about 2 seconds and the reported RTT was 25.0 ms. [PR #44](https://github.com/Suman-Rajak/Phone-Bridge/pull/44)
+
+## T29 · Android Chrome on Wi-Fi (2026-12-14)
+
+The [Redmi 15C and Windows Chrome run](../test/device-matrix.md#t29--browser-coverage) passed in about 1–2 seconds. The laptop reported 42.0 ms RTT and the phone reported 185.0 ms RTT. The last H3 check pairs Android Chrome with Windows Edge over the phone’s hotspot. [PR #45](https://github.com/Suman-Rajak/Phone-Bridge/pull/45)
