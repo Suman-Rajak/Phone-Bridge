@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-25",
+  "device": "GitHub-hosted Ubuntu runner",
+  "revision": "35672b0547bd578bf2ba0df56c60ef8f09492506",
+  "run": "https://github.com/Suman-Rajak/Phone-Bridge/actions/runs/51864065664",
+  "dataset": "SmartDoc 2015 Challenge 1 official sample",
+  "mode": "preview",
+  "frames": 9,
+  "meanIoU": 0.9599784430866934,
+  "baseline": 0.9599784430866934,
+  "tolerance": 0.02,
+  "passed": true
+}
