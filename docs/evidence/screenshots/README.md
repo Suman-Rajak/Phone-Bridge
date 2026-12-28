@@ -18,30 +18,30 @@ The maintainer supplied two Codex screenshots on 2026-12-14. The [project skills
 
 | View                                                                  | Capture or Git date |
 | --------------------------------------------------------------------- | ------------------- |
-| [Pairing with an expired local QR code](app/pairing.png)              | 2026-12-21          |
-| [Connection details and channel state](app/doctor.png)                | 2026-12-21          |
-| [Phone detecting the synthetic page](app/overlay.png)                 | 2026-12-21          |
-| [Page tray and editing tools](app/tray.png)                           | 2026-12-21          |
-| [PDF export and final size](app/pdf.png)                              | 2026-12-21          |
-| [Show on screen](app/show.png)                                        | 2026-12-21          |
-| [Slide with a sensor-driven laser](app/laser.png)                     | 2026-12-21          |
-| [Phone speaker view](app/speaker.png)                                 | 2026-12-21          |
-| [Received text and copy controls](app/clipboard.png)                  | 2026-12-21          |
-| [Verified file transfers](app/files.png)                              | 2026-12-21          |
-| [Browser capability checks](app/diagnostics.png)                      | 2026-12-21          |
-| [Built with Codex](app/codex.png)                                     | 2026-12-21          |
-| [Drawing on the whiteboard](app/ink.png)                              | 2026-12-21          |
-| [Placing a signature on a page](app/sign.png)                         | 2026-12-21          |
-| [Results on a laptop](app/results-laptop.png)                         | 2026-12-21          |
-| [Results on a phone](app/results-phone.png)                           | 2026-12-21          |
-| [Commit history](github/commits.png)                                  | 2026-12-21          |
-| [Pull requests](github/pulls.png)                                     | 2026-12-21          |
-| [GitHub Actions runs](github/actions.png)                             | 2026-12-21          |
-| [Nightly measurement history](github/nightly.png)                     | 2026-12-21          |
-| [Repository README](github/readme.png)                                | 2026-12-21          |
-| [Security review request on PR #18](github/review-18.png)             | 2026-12-21          |
-| [Pairing review request on PR #31](github/review-31.png)              | 2026-12-21          |
-| [Results review request on PR #38](github/review-38.png)              | 2026-12-21          |
+| [Pairing with an expired local QR code](app/pairing.png)              | 2026-12-28          |
+| [Connection details and channel state](app/doctor.png)                | 2026-12-28          |
+| [Phone detecting the synthetic page](app/overlay.png)                 | 2026-12-28          |
+| [Page tray and editing tools](app/tray.png)                           | 2026-12-28          |
+| [PDF export and final size](app/pdf.png)                              | 2026-12-28          |
+| [Show on screen](app/show.png)                                        | 2026-12-28          |
+| [Slide with a sensor-driven laser](app/laser.png)                     | 2026-12-28          |
+| [Phone speaker view](app/speaker.png)                                 | 2026-12-28          |
+| [Received text and copy controls](app/clipboard.png)                  | 2026-12-28          |
+| [Verified file transfers](app/files.png)                              | 2026-12-28          |
+| [Browser capability checks](app/diagnostics.png)                      | 2026-12-28          |
+| [Built with Codex](app/codex.png)                                     | 2026-12-28          |
+| [Drawing on the whiteboard](app/ink.png)                              | 2026-12-28          |
+| [Placing a signature on a page](app/sign.png)                         | 2026-12-28          |
+| [Results on a laptop](app/results-laptop.png)                         | 2026-12-28          |
+| [Results on a phone](app/results-phone.png)                           | 2026-12-28          |
+| [Commit history](github/commits.png)                                  | 2026-12-28          |
+| [Pull requests](github/pulls.png)                                     | 2026-12-28          |
+| [GitHub Actions runs](github/actions.png)                             | 2026-12-28          |
+| [Nightly measurement history](github/nightly.png)                     | 2026-12-28          |
+| [Repository README](github/readme.png)                                | 2026-12-28          |
+| [Security review request on PR #18](github/review-18.png)             | 2026-12-28          |
+| [Pairing review request on PR #31](github/review-31.png)              | 2026-12-28          |
+| [Results review request on PR #38](github/review-38.png)              | 2026-12-28          |
 | [Production home](app/T31-live-home.png)                              | 2026-12-13          |
 | [Production sample deck](app/T31-live-slides.png)                     | 2026-12-13          |
 | [Production speaker controls](app/T31-live-speaker.png)               | 2026-12-13          |
